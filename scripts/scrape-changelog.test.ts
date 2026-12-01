@@ -760,6 +760,19 @@ describe('isSubprocessFlagBullet', () => {
     ]);
     expect([...real.keys()]).toContain('cli_flag:--hostname');
   });
+
+  it("does not register `gh api`'s `--input` as a Claude Code flag", () => {
+    // The 2.1.333 bullet, verbatim. `claude --input` fails with "unknown option".
+    const bullet =
+      '- Fixed pull requests opened with `gh api` being left out of the pull request count and session link when the command was multi-line, quoted its path, or used `--input`';
+    const keys = [...collectChangelogSymbols([{ version: '2.1.333', bullets: [bullet] }]).keys()];
+    expect(keys).not.toContain('cli_flag:--input');
+    // A bullet that introduces a real `--input` flag still registers it.
+    const real = collectChangelogSymbols([
+      { version: '2.1.400', bullets: ['- Added `--input` flag to read a file'] },
+    ]);
+    expect([...real.keys()]).toContain('cli_flag:--input');
+  });
 });
 
 describe('enrichSymbols', () => {
