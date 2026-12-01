@@ -54,3 +54,18 @@ jobs:
             reference pages (`provenance: docs`). Regenerated `data/docs.json`
             and the dataset. Review the diff before merge.
           labels: automated, docs
+
+  # Announce a failed run as a deduplicated GitHub issue, as the changelog workflow
+  # does. This run is weekly, so a failure here is otherwise easy to miss.
+  notify-failure:
+    needs: refresh
+    if: failure()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: $/.github/actions/report-ci-failure
