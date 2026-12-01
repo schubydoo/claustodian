@@ -164,10 +164,65 @@ describe('extractModMethods', () => {
     expect(extractModMethods(extra, '2.1.326')).toEqual([...METHODS, '$.ui.extra'].sort());
   });
 
+  it('reads a call spread with arguments, declarations and an export, as 2.1.333 writes it', () => {
+    // 2.1.333: `...J5i(e)`, whose function declares helpers and then returns the methods.
+    const table = TABLE.replace('};', ',...R(e)};');
+    const fn = 'function R(e){let n=1,r=(g)=>{return{run:g}};return{"ui.extra":r(n)}}';
+    expect(extractModMethods(table + fn, '2.1.333')).toEqual([...METHODS, '$.ui.extra'].sort());
+    expect(extractModMethods(`${table}${fn}export{R};`, '2.1.333')).toContain('$.ui.extra');
+    expect(extractModMethods(`${table}${fn}export{R as q};`, '2.1.333')).toContain('$.ui.extra');
+    expect(extractModMethods(`${table}function R(e){return{}}`, '2.1.333')).toEqual(METHODS);
+  });
+
+  it('reads a function that returns `Object()` as an empty object, as 2.1.333 writes it', () => {
+    const table = TABLE.replace('};', ',...R()};') + 'function R(){return Object()}';
+    const uses = 'var k=Object.keys({}),o=f(Object),i=k instanceof Object;';
+    expect(extractModMethods(table + uses, '2.1.333')).toEqual(METHODS);
+    for (const bound of [
+      'var Object=f;',
+      'function Object(){}',
+      'function g(Object){}',
+      'class Object{}',
+      'Object=f;',
+      'var{Object}=x;',
+      'import{Object}from"./x.js";',
+    ]) {
+      expect(() => extractModMethods(table + bound, '2.1.333'), bound).toThrow(/cannot read/);
+    }
+    const args = TABLE.replace('};', ',...R()};') + 'function R(){return Object({"ui.x":1})}';
+    expect(() => extractModMethods(args, '2.1.333')).toThrow(/cannot read/);
+  });
+
+  it('reads a spread of a top-level variable that holds an object, as 2.1.333 writes it', () => {
+    const table = TABLE.replace('};', ',...V};');
+    const read = (rest: string) => extractModMethods(table + rest, '2.1.333');
+    expect(read('var V={"ui.extra":{run:1}};')).toEqual([...METHODS, '$.ui.extra'].sort());
+    expect(read('var q=1,V={"ui.extra":{run:1}};')).toContain('$.ui.extra');
+    const NAME = /a spread of V, whose name is not only one top-level variable and this spread/;
+    for (const [rest, reason] of [
+      ['', NAME], // declared in another chunk
+      ['import{V}from"./x.js";', NAME],
+      ['function f(){var V={"ui.extra":{run:1}}}', NAME], // not top-level
+      ['var V={};V["ui.extra"]={run:1};', NAME], // a later write
+      ['var V={};Object.assign(V,x);', NAME], // a later mutation
+      ['var V={};V={"ui.extra":{run:1}};', NAME], // a reassignment
+      ['var V={};function f(V){}', NAME], // shadowed
+      ['var V={};export{V};', NAME], // another chunk can write to its properties
+      ['var V={};var V={};', NAME], // declared twice
+      ['var{V}=x;', NAME], // destructured
+      ['var V;', /a spread of V, whose value is not an object literal/],
+      ['var V=f();', /a spread of V, whose value is not an object literal/],
+      ['var V={...S};', /a spread in a spread of V/],
+      ['var V={other:1};', /a Identifier key in a spread of V/],
+    ] as const) {
+      expect(() => read(rest), rest).toThrow(reason);
+    }
+  });
+
   it('refuses a call spread it cannot resolve to one returned object', () => {
     const spread = TABLE.replace('};', ',...R()};');
     const NAME = /a spread of R\(\), whose name is not only one top-level function and this call/;
-    const BODY = /a spread of R\(\), whose body is not one returned object/;
+    const BODY = /a spread of R\(\), whose body is not declarations and one returned object/;
     const fn = 'function R(){return{}}';
     for (const [rest, reason] of [
       ['', NAME], // declared in another chunk, or not at all
@@ -183,7 +238,10 @@ describe('extractModMethods', () => {
       [`${fn}class R{}`, NAME], // a class
       [`${fn}try{}catch(R){}`, NAME], // a catch parameter
       [`${fn}R=()=>({"ui.x":{run:1}});`, NAME], // a reassignment
-      ['function R(){let a=1;return{}}', BODY], // more than one statement
+      ['function R(){if(a)return{};return{}}', BODY], // a second return
+      ['function R(){a();return{}}', BODY], // a statement that is not a declaration
+      ['function R(){return{};let a=1}', BODY], // the return is not last
+      ['function R(){}', BODY], // no return
       ['function R(){return a}', BODY], // not an object literal
       ['async function R(){return{"ui.x":{run:1}}}', BODY], // returns a Promise
       ['function* R(){return{"ui.x":{run:1}}}', BODY], // returns an iterator
@@ -192,8 +250,10 @@ describe('extractModMethods', () => {
     ] as const) {
       expect(() => extractModMethods(spread + rest, '2.1.326'), rest).toThrow(reason);
     }
-    const withArgument = TABLE.replace('};', ',...R(1)};') + 'function R(){return{}}';
-    expect(() => extractModMethods(withArgument, '2.1.326')).toThrow(/^mod lane: .*cannot read/);
+    for (const callee of ['a.R()', '{}', 'R``', 'new R()', '(0,R)()']) {
+      const other = TABLE.replace('};', `,...${callee}};`) + fn;
+      expect(() => extractModMethods(other, '2.1.333'), callee).toThrow(/cannot read/);
+    }
   });
 
   it('refuses two tables, because the rule can no longer tell which is the API', () => {
@@ -296,6 +356,70 @@ describe('extractControlAndModMethods', () => {
 });
 
 describe('extractModRenderSites', () => {
+  it('reads every site a "but" clause names before one "which", as 2.1.331 writes them', () => {
+    const read = (clause: string) =>
+      extractModRenderSites(
+        'var S=B(["AbovePrompt","BesidePrompt"]).describe("A component a plugin may draw through ' +
+          `\`ui.render\`: one name per render site (src/render.ts), but ${clause}");`,
+        '2.1.333'
+      ).sites;
+    expect(
+      read(
+        '`AbovePromptList` and `BesidePromptList`, which the engine asks itself while it draws ' +
+          "`AbovePrompt` and `BesidePrompt`, `Backdrop`, which a surface asks for as `Theme`'s " +
+          '`backdrop`, `CommandRow`, which a ui_render alone names, and `Ask`, `StatusLine`, ' +
+          '`Placeholder`, `Underlay` and `UnderlayList`, which the terminal alone draws.'
+      )
+    ).toEqual([
+      'AbovePrompt',
+      'AbovePromptList',
+      'Ask',
+      'Backdrop',
+      'BesidePrompt',
+      'BesidePromptList',
+      'CommandRow',
+      'Placeholder',
+      'StatusLine',
+      'Underlay',
+      'UnderlayList',
+    ]);
+    // A list this rule cannot read whole would lose the names before the last.
+    for (const clause of [
+      '`Ask` (terminal), `Underlay`, which the terminal draws.',
+      '`Pane`, which it opens, and `Ask` (terminal), `Underlay`, which the terminal draws.',
+      'also `Ask` plus `Underlay`, which the terminal draws.',
+      '`Ask` (terminal), `Underlay`, which the terminal draws, and the `Pane`, which it opens.',
+    ]) {
+      expect(() => read(clause), clause).toThrow(/cannot read as a render site/);
+    }
+  });
+
+  it('skips the one call that draws a site a mod names itself, as 2.1.333 writes it', () => {
+    const one = SITE_CALLS(['Pane']) + SITE_ENUM(['Pane', 'Spinner']);
+    const exported = 'var K={};yo(K,{NamedRowSite:()=>yg,default:()=>K});';
+    const draws = (site: string, name = 'yg') =>
+      `function ${name}(d){let{site:m}=d;return Y.useRenderInput(${site},j,z)}`;
+    const read = (rest: string) => extractModRenderSites(one + rest, '2.1.333');
+    expect(read(exported + draws('m.component'))).toEqual({
+      sites: ['Pane', 'Spinner'],
+      listed: true,
+    });
+    for (const rest of [
+      draws('m.component'), // not exported as NamedRowSite
+      exported + draws('m.component', 'other'), // another function
+      exported + draws('m[component]'), // a computed member
+      exported + draws('m.name'),
+      exported + draws('m'),
+      exported + draws('f().component'),
+      exported.replace('()=>yg', 'yg') + draws('m.component'), // not a getter
+      exported.replace('()=>yg', '()=>f()') + draws('m.component'),
+      exported.replace('NamedRowSite', 'PlacedSite') + draws('m.component'),
+      exported + 'function yg(){}Y.useRenderInput(m.component,j,z);', // outside it
+    ]) {
+      expect(() => read(rest), rest).toThrow(/cannot read as a render site/);
+    }
+  });
+
   it('reads each useRenderInput site before the enum ships, unlisted', () => {
     expect(extractModRenderSites(SITE_CALLS(['ToolUse', 'Spinner']), '2.1.250')).toEqual({
       sites: ['Spinner', 'ToolUse'],

@@ -26,6 +26,9 @@
  * the events only the new shape names would read as removed. The 2.1.242 mods event
  * array is such an array, with spreads and dotted names, and it passes.
  *
+ * The exception is RUNNER_LABELS, which are not hook events. An array that holds one is
+ * never the list, and its other names are checked.
+ *
  * FLOOR. The list first ships in HOOK_EVENT_FLOOR. Below it the lane asserts nothing.
  * At or after it, no list throws, because downstream zero events reads as every event
  * removed at once.
@@ -41,6 +44,15 @@ export const HOOK_EVENT_FLOOR = '1.0.23';
 
 /** A hook event's name: `PreToolUse`, `SessionStart`. */
 const HOOK_EVENT_NAME = /^[A-Z][A-Za-z]*$/;
+
+/**
+ * Names the hook runner gives the commands of two settings keys, `statusLine` and
+ * `fileSuggestion`, which it runs as it runs a hook. No hook can be registered for them.
+ * From 2.1.333 a set of runner names holds them beside `PreToolUse`:
+ *
+ *   sia=new Set(["UserPromptSubmit","PreToolUse", …,"StatusLine","FileSuggestion"])
+ */
+const RUNNER_LABELS: ReadonlySet<string> = new Set(['StatusLine', 'FileSuggestion']);
 
 /** One chunk's evidence: each candidate list, and the events of every other array. */
 export interface HookEvidence {
@@ -66,8 +78,10 @@ export function collectHookEvidence(program: Node): HookEvidence {
     const events = values.filter(
       (value): value is string => value !== undefined && HOOK_EVENT_NAME.test(value)
     );
-    if (events.length === elements.length && events.includes('PostToolUse')) lists.push(events);
-    else others.push(events);
+    const labelled = events.some((name) => RUNNER_LABELS.has(name));
+    if (events.length === elements.length && events.includes('PostToolUse') && !labelled) {
+      lists.push(events);
+    } else others.push(events.filter((name) => !RUNNER_LABELS.has(name)));
   });
   return { lists, others };
 }
