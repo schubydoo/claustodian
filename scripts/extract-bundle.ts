@@ -1723,13 +1723,13 @@ export function withVariableSkills(
 ): BundleSymbol[] {
   const known = new Set(symbols.filter((s) => s.type === 'command').map((s) => s.symbol));
   const added: BundleSymbol[] = [];
-  for (const { symbol, description, alias } of skills) {
+  for (const { symbol, description, alias, registry } of skills) {
     if (known.has(symbol)) continue;
     added.push({
       symbol,
       type: 'command',
       category: categorize(symbol, 'command'),
-      evidence: alias ? 'command-alias' : 'skill-registry',
+      evidence: alias ? 'command-alias' : registry ? 'command-registry' : 'skill-registry',
       ...(description ? { description } : {}),
     });
   }

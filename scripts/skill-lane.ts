@@ -39,6 +39,20 @@
  * a spread or computed key after it, rejects the entry. Anything else is a miss,
  * never a guess. The name must also fit the skill grammar (`[a-z][a-z0-9-]+`).
  *
+ * From 2.1.333 the name and the aliases can also be properties of an object, followed
+ * the same way, if no chunk writes a property of that object. An alias can be a
+ * variable too:
+ *   chunk A: var Uvo={name:"doctor",aliases:["checkup"]};export{Uvo}
+ *   chunk B: Mu({name:Uvo.name,aliases:Uvo.aliases,menuDescription:…})
+ *   chunk C: Mu({name:B9,aliases:[Exn],menuDescription:…})
+ *
+ * COMMAND FACTORIES. From 2.1.333 a command can be a call to a function that spreads
+ * its one argument into the command object, so the name and the `type` marker of
+ * extractCommands stand apart:
+ *   function ZWt(e){return{...e,type:"local",…}}   ZWt({name:"stickers",…})
+ * The call is a command when its function is exactly that (isCommandFactory), declared
+ * once in the same chunk, and the name in the argument is a literal.
+ *
  * This lane is additive. A name the literal rule finds keeps its evidence and its
  * description; see withVariableSkills.
  */
@@ -50,10 +64,14 @@ const SKILL_NAME = /^[a-z][a-z0-9-]+$/;
 
 /** One variable-named skill entry, before its name is resolved. */
 interface Entry {
-  ref: string;
+  /** The `name` value: a variable, a property of one (`U.name`), or a string. */
+  name: Node;
   scope: Scope;
   description: string | undefined;
-  aliases: string[];
+  /** The `aliases` value: an array, or a property of a variable (`U.aliases`). */
+  aliases: Node | undefined;
+  /** The call that builds the entry, for a command; see COMMAND FACTORIES. */
+  factory?: string;
 }
 
 /** What one chunk contributes; see collectSkillEvidence. */
@@ -63,6 +81,10 @@ export interface SkillEvidence {
   root: Scope;
   /** Bindings an assignment or update may change, so they hold no single literal. */
   written: Set<Binding>;
+  /** Bindings whose object this chunk writes a property of, or deletes one from. */
+  mutated: Set<Binding>;
+  /** Functions that build a command from their one argument, by binding. */
+  factories: Set<Binding>;
   /** Module path → the export names this chunk imports from it. */
   importNames: Map<string, Set<string>>;
   /** Export name → the local it publishes. */
@@ -74,6 +96,8 @@ export interface VariableSkill {
   symbol: string;
   description?: string;
   alias: boolean;
+  /** Set when a command factory built it, so it is no skill. */
+  registry?: 'command';
 }
 
 /** A property's key as written, or undefined for a computed key or a spread. */
@@ -113,13 +137,54 @@ function entryDescription(props: Node[]): string | undefined {
   return staticString(ret?.argument);
 }
 
-/** True when no later key of the object can replace the `name` at `index`. */
-function nameIsFinal(props: Node[], index: number): boolean {
+/** True when no later key of the object can replace the `key` at `index`. */
+function isFinal(props: Node[], index: number, key: string): boolean {
   return props.every((p, i) => {
     if (i === index) return true;
-    if (keyName(p) === 'name') return false;
+    if (keyName(p) === key) return false;
     return i < index || (p.type !== 'SpreadElement' && !p.computed);
   });
+}
+
+/** The value of `key` in an object literal, when nothing later in it can replace it. */
+function finalValue(object: unknown, key: string): Node | undefined {
+  if (!isNode(object) || object.type !== 'ObjectExpression') return undefined;
+  const props = object.properties as Node[];
+  const index = props.findIndex((p) => keyName(p) === key && p.kind === 'init');
+  return index !== -1 && isFinal(props, index, key) ? (props[index]?.value as Node) : undefined;
+}
+
+/** `U` and `name` of a plain `U.name`. */
+function member(n: unknown): { object: string; key: string } | undefined {
+  if (!isNode(n) || n.type !== 'MemberExpression' || n.computed === true) return undefined;
+  const object = n.object as Node;
+  return object.type === 'Identifier'
+    ? { object: object.name as string, key: (n.property as Node).name as string }
+    : undefined;
+}
+
+const COMMAND_TYPES: ReadonlySet<unknown> = new Set(['local', 'local-jsx', 'prompt']);
+
+/**
+ * True for `function Z(e){return{...e,type:"local",…}}`: its one argument, spread into a
+ * command. The type is written after the spread, and nothing after it adds a name.
+ */
+function isCommandFactory(fn: Node): boolean {
+  const [param, ...more] = fn.params as Node[];
+  if (fn.async === true || fn.generator === true) return false;
+  if (param?.type !== 'Identifier' || more.length > 0) return false;
+  const [statement] = (fn.body as Node).body as Node[];
+  const object = statement?.type === 'ReturnStatement' ? statement.argument : undefined;
+  if (!isNode(object) || object.type !== 'ObjectExpression') return false;
+  const props = object.properties as Node[];
+  const spreads = props.filter((p) => p.type === 'SpreadElement' || p.computed === true);
+  const argument = spreads[0]?.argument as Node | undefined;
+  if (spreads.length !== 1 || argument?.type !== 'Identifier' || argument.name !== param.name) {
+    return false;
+  }
+  if (props.some((p) => ['name', 'aliases', 'description'].includes(keyName(p) ?? '')))
+    return false;
+  return COMMAND_TYPES.has(staticString(finalValue(object, 'type')));
 }
 
 /** Every variable-named skill entry, write, import and export in one chunk. */
@@ -128,12 +193,46 @@ export function collectSkillEvidence(program: Node): SkillEvidence {
   const writes: { name: string; scope: Scope; value: string | undefined }[] = [];
   const importNames = new Map<string, Set<string>>();
   const exports = new Map<string, string>();
+  const mutations: { name: string; scope: Scope }[] = [];
+  const functions: { node: Node; scope: Scope }[] = [];
+  const variables: { name: string; scope: Scope }[] = [];
   const root = walkScopes(program, (node, scope) => {
+    if (node.type === 'VariableDeclarator') {
+      const id = node.id as Node;
+      if (id.type === 'Identifier' && node.init) variables.push({ name: id.name as string, scope });
+      return;
+    }
+    if (node.type === 'FunctionDeclaration') {
+      functions.push({ node, scope });
+      return;
+    }
+    if (node.type === 'CallExpression') {
+      const callee = node.callee as Node;
+      const [object, ...more] = node.arguments as Node[];
+      const name = finalValue(object, 'name');
+      if (callee.type !== 'Identifier' || more.length > 0 || staticString(name) === undefined)
+        return;
+      const description = staticString(finalValue(object, 'description'));
+      const aliases = finalValue(object, 'aliases');
+      entries.push({
+        name: name as Node,
+        scope,
+        description,
+        aliases,
+        factory: callee.name as string,
+      });
+      return;
+    }
+    if (node.type === 'UnaryExpression' && node.operator === 'delete') {
+      const target = node.argument as Node;
+      const object = target.type === 'MemberExpression' ? (target.object as Node) : undefined;
+      if (object?.type === 'Identifier') mutations.push({ name: object.name as string, scope });
+      return;
+    }
     if (node.type === 'ObjectExpression') {
       const props = node.properties as Node[];
-      const index = props.findIndex((p) => keyName(p) === 'name' && p.kind === 'init');
-      const value = props[index]?.value as Node | undefined;
-      if (value?.type !== 'Identifier' || !nameIsFinal(props, index)) return;
+      const value = finalValue(node, 'name');
+      if (!value || (value.type !== 'Identifier' && !member(value))) return;
       const marked = props.some((p) => {
         const k = keyName(p);
         if (k === 'menuDescription' || k === 'whenToUse') return true;
@@ -144,18 +243,11 @@ export function collectSkillEvidence(program: Node): SkillEvidence {
         return v.type === 'UnaryExpression' && v.operator === '!' && arg?.value === 0;
       });
       if (!marked || props.some((p) => keyName(p) === 'phases')) return;
-      const list = props.find((p) => keyName(p) === 'aliases')?.value as Node | undefined;
-      const aliases =
-        list?.type === 'ArrayExpression'
-          ? (list.elements as unknown[])
-              .map(staticString)
-              .filter((a): a is string => a !== undefined && SKILL_NAME.test(a))
-          : [];
       entries.push({
-        ref: value.name as string,
+        name: value,
         scope,
         description: entryDescription(props),
-        aliases,
+        aliases: props.find((p) => keyName(p) === 'aliases')?.value as Node | undefined,
       });
       return;
     }
@@ -164,6 +256,9 @@ export function collectSkillEvidence(program: Node): SkillEvidence {
       if (left.type === 'Identifier') {
         const value = node.operator === '=' ? staticString(node.right) : undefined;
         writes.push({ name: left.name as string, scope, value });
+      } else if (left.type === 'MemberExpression') {
+        const object = left.object as Node;
+        if (object.type === 'Identifier') mutations.push({ name: object.name as string, scope });
       } else {
         // `({n}=o)` or `[n]=a` writes every name of the pattern.
         for (const name of patternNames(left, [])) writes.push({ name, scope, value: undefined });
@@ -210,7 +305,31 @@ export function collectSkillEvidence(program: Node): SkillEvidence {
       written.add(binding);
     }
   }
-  return { entries, root, written, importNames, exports };
+  const mutated = new Set<Binding>();
+  for (const { name, scope } of mutations) {
+    const binding = lookup(name, scope);
+    if (binding) mutated.add(binding);
+  }
+  // A function name declared twice, or also a variable, could call either.
+  const declared = new Map<Binding, Node[]>();
+  for (const { node, scope } of functions) {
+    const binding = lookup((node.id as Node).name as string, scope);
+    if (binding) declared.set(binding, [...(declared.get(binding) ?? []), node]);
+  }
+  const assigned = new Set(variables.map(({ name, scope }) => lookup(name, scope)));
+  const factories = new Set<Binding>();
+  for (const [binding, nodes] of declared) {
+    const [only] = nodes as [Node];
+    if (
+      nodes.length === 1 &&
+      !assigned.has(binding) &&
+      !written.has(binding) &&
+      isCommandFactory(only)
+    ) {
+      factories.add(binding);
+    }
+  }
+  return { entries, root, written, mutated, factories, importNames, exports };
 }
 
 /**
@@ -233,37 +352,87 @@ export function resolveVariableSkills(chunks: readonly SkillEvidence[]): Variabl
     const matches = chunks.filter((c) => [...names].every((n) => c.exports.has(n)));
     if (matches.length === 1) chunkBySource.set(source, matches[0] as SkillEvidence);
   }
-  const literal = (chunk: SkillEvidence, binding: Binding | undefined): string | undefined => {
-    if (!binding || chunk.written.has(binding)) return undefined;
-    const value = staticString(binding.init);
-    return value !== undefined && SKILL_NAME.test(value) ? value : undefined;
-  };
-  const resolve = (chunk: SkillEvidence, entry: Entry): string | undefined => {
-    const binding = lookup(entry.ref, entry.scope);
-    if (!binding?.imported) return literal(chunk, binding);
+  /** The binding a name in `chunk` refers to, and the chunk that declares it. */
+  const follow = (
+    chunk: SkillEvidence,
+    name: string,
+    scope: Scope
+  ): { owner: SkillEvidence; binding: Binding } | undefined => {
+    const binding = lookup(name, scope);
+    if (!binding) return undefined;
+    if (!binding.imported) return { owner: chunk, binding };
     const owner = chunkBySource.get(binding.imported.source);
     const local = owner?.exports.get(binding.imported.name);
     // An export of an import (`import{a}…;export{a}`) is not followed further.
     const target = owner && local !== undefined ? lookup(local, owner.root) : undefined;
-    return target?.imported ? undefined : literal(owner as SkillEvidence, target);
+    return owner && target && !target.imported ? { owner, binding: target } : undefined;
+  };
+  /** Every binding whose object some chunk writes a property of, imports followed. */
+  const mutated = new Set<Binding>();
+  for (const chunk of chunks) {
+    for (const binding of chunk.mutated) {
+      const owner = binding.imported && chunkBySource.get(binding.imported.source);
+      const local = binding.imported && owner?.exports.get(binding.imported.name);
+      const target = owner && local !== undefined ? lookup(local, owner.root) : binding;
+      if (target) mutated.add(target);
+    }
+  }
+  /** The value a variable, or a property of one, holds: an expression and where it is. */
+  const value = (
+    chunk: SkillEvidence,
+    node: Node,
+    scope: Scope
+  ): { node: Node; chunk: SkillEvidence; scope: Scope } | undefined => {
+    const from = member(node);
+    if (!from && node.type !== 'Identifier') return { node, chunk, scope };
+    const found = follow(chunk, from ? from.object : (node.name as string), scope);
+    if (!found || found.owner.written.has(found.binding) || mutated.has(found.binding)) {
+      return undefined;
+    }
+    const { owner, binding } = found;
+    const init = from ? finalValue(binding.init, from.key) : undefined;
+    const held = from ? init : binding.init;
+    return isNode(held) ? { node: held, chunk: owner, scope: binding.scope } : undefined;
+  };
+  const literal = (chunk: SkillEvidence, node: Node, scope: Scope): string | undefined => {
+    const text = staticString(value(chunk, node, scope)?.node);
+    return text !== undefined && SKILL_NAME.test(text) ? text : undefined;
+  };
+  const aliasesOf = (chunk: SkillEvidence, entry: Entry): string[] => {
+    const list = entry.aliases && value(chunk, entry.aliases, entry.scope);
+    if (list?.node.type !== 'ArrayExpression') return [];
+    return (list.node.elements as Array<Node | null>)
+      .map((alias) => (alias ? literal(list.chunk, alias, list.scope) : undefined))
+      .filter((alias): alias is string => alias !== undefined);
   };
 
   const names = new Map<string, string | undefined>();
   const aliases = new Set<string>();
+  const commands = new Set<string>();
   for (const chunk of chunks) {
     for (const entry of chunk.entries) {
-      const name = resolve(chunk, entry);
+      if (entry.factory !== undefined) {
+        const factory = lookup(entry.factory, entry.scope);
+        if (!factory || !chunk.factories.has(factory)) continue;
+      }
+      const name = literal(chunk, entry.name, entry.scope);
       if (name === undefined) continue;
       const key = `/${name}`;
+      if (entry.factory !== undefined) commands.add(key);
       if (!names.has(key) || (names.get(key) === undefined && entry.description)) {
         names.set(key, entry.description);
       }
-      for (const alias of entry.aliases) aliases.add(`/${alias}`);
+      for (const alias of aliasesOf(chunk, entry)) aliases.add(`/${alias}`);
     }
   }
   const out: VariableSkill[] = [];
   for (const [symbol, description] of names) {
-    out.push({ symbol, alias: false, ...(description ? { description } : {}) });
+    out.push({
+      symbol,
+      alias: false,
+      ...(description ? { description } : {}),
+      ...(commands.has(symbol) ? { registry: 'command' as const } : {}),
+    });
   }
   for (const symbol of aliases) if (!names.has(symbol)) out.push({ symbol, alias: true });
   // Each symbol is listed once, so no two compare equal.

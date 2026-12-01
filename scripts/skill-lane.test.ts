@@ -26,6 +26,94 @@ describe('resolveVariableSkills', () => {
     ]);
   });
 
+  it('resolves an alias that is a variable, as 2.1.333 writes /loop', () => {
+    const owner = 'var B9="loop",Exn="proactive";export{B9,Exn};';
+    const user =
+      'import{B9,Exn}from"/$bunfs/root/chunk-x.js";M({name:B9,menuDescription:"m",aliases:[Exn,"two",f(),q,...r]});';
+    expect(skills(owner, user)).toEqual([
+      { symbol: '/loop', alias: false, description: 'm' },
+      { symbol: '/proactive', alias: true },
+      { symbol: '/two', alias: true },
+    ]);
+    const written = owner.replace('export', 'Exn="other";export');
+    expect(skills(written, user).map((x) => x.symbol)).toEqual(['/loop', '/two']);
+  });
+
+  it('resolves a name and aliases held by an object, as 2.1.333 writes /doctor', () => {
+    const owner =
+      'var U={name:"doctor",aliases:["checkup"]};function c(o){return o===U.name}export{U,c};';
+    const user =
+      'import{U,c}from"/$bunfs/root/chunk-x.js";function S(){M({name:U.name,aliases:U.aliases,menuDescription:"m"})}';
+    const both = [
+      { symbol: '/checkup', alias: true },
+      { symbol: '/doctor', alias: false, description: 'm' },
+    ];
+    expect(skills(owner, user)).toEqual(both);
+    const array = 'var B="one",A=["two"];M({name:B,aliases:A,menuDescription:"m"});';
+    expect(skills(array).map((x) => x.symbol)).toEqual(['/one', '/two']);
+    expect(skills(`${array}A[0]="x";`).map((x) => x.symbol)).toEqual(['/one']);
+    const same =
+      'var U={name:"doctor",aliases:["checkup"]};M({name:U.name,aliases:U.aliases,menuDescription:"m"})';
+    expect(skills(same)).toEqual(both);
+    for (const [from, to] of [
+      ['export', 'U.name="x";export'], // a property write
+      ['export', 'U["name"]="x";export'],
+      ['export', 'delete U.name;export'],
+      ['export', 'U.name+="x";export'],
+      ['export', 'U=f();export'], // a reassignment
+      ['{name', '{...z,name'], // which could not replace it, but see the next
+      ['"]}', '"],...z}'], // a later spread
+      ['"]}', '"],[k]:1}'], // a later computed key
+      ['"]}', '"],name:"y"}'], // a second name
+      ['name:"doctor"', 'name:f()'],
+      ['name:"doctor"', 'get name(){return"doctor"}'],
+      ['{name:"doctor",aliases:["checkup"]}', 'f()'],
+    ] as const) {
+      const got = skills(owner.replace(from, to), user);
+      expect(got, to).toEqual(to === '{...z,name' ? both : []);
+    }
+    expect(skills(owner, user.replace('function S', 'U.name="x";function S'))).toEqual([]);
+    expect(skills(owner, user, 'import{U}from"/$bunfs/root/chunk-x.js";U.name="x";')).toEqual([]);
+    expect(skills(owner, user.replace('U.name', 'U[name]'))).toEqual([]);
+    expect(skills(owner, user.replace('U.name', 'U.title'))).toEqual([]);
+  });
+
+  it('reads a command a factory builds from its argument, as 2.1.333 writes /stickers', () => {
+    const fn =
+      'function Z(e){return{...e,type:"local",isEnabled:()=>U(e.name),load:async()=>({})}}';
+    const call = 'var l=[a,Z({name:"stickers",description:"Check it",aliases:["st"]}),b];';
+    expect(skills(call + fn)).toEqual([
+      { symbol: '/st', alias: true },
+      { symbol: '/stickers', alias: false, description: 'Check it', registry: 'command' },
+    ]);
+    for (const [from, to] of [
+      ['type:"local"', 'type:"text"'], // not a command type
+      ['type:"local"', 'type:t'],
+      ['...e,type:"local"', 'type:"local",...e'], // the argument can replace the type
+      ['...e,type', '...e,name:"x",type'], // the factory replaces the name
+      ['...e,type', '...e,...z,type'],
+      ['...e,type', '...e,[k]:1,type'],
+      ['...e,type', '...z,type'], // not the argument
+      ['return{', 'q();return{'],
+      ['function Z(e)', 'async function Z(e)'],
+      ['function Z(e)', 'function* Z(e)'],
+      ['function Z(e)', 'function Z({e})'],
+      ['function Z(e)', 'function Z(e,f)'],
+      ['function Z(e)', 'function Y(e)'], // unbound
+    ] as const) {
+      expect(skills(call + fn.replace(from, to)), to).toEqual([]);
+    }
+    expect(skills(`${call}${fn}Z=q;`)).toEqual([]); // reassigned
+    expect(skills(`${call}${fn}${fn}`)).toEqual([]); // declared twice
+    expect(skills(`var Z=q;${fn}${call}`)).toEqual([]); // also a variable, before
+    expect(skills(`${fn}var Z=q;${call}`)).toEqual([]); // and after
+    expect(skills(`${fn}function g(Z){${call}}`)).toEqual([]); // shadowed
+    expect(skills(fn + call.replace('"stickers"', 'n'))).toEqual([]);
+    expect(skills(fn + call.replace('"stickers"', '"Not One"'))).toEqual([]);
+    expect(skills(fn + call.replace('"]}', '"],...z}'))).toEqual([]);
+    expect(skills(`${fn}Z({name:"a1"},1);Z(...q);Z(q);Z();`)).toEqual([]);
+  });
+
   it('skips a built-in workflow, which carries whenToUse and phases', () => {
     const src =
       'function VG(H,$){w.push({source:"built-in",...$,script:H})}' +
