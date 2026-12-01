@@ -66,7 +66,7 @@ import {
   type DocsHistory,
   type DocsText,
 } from './docs-history.js';
-import { assertOfficialDocs, DOCS_BASE, type DocsIndex } from './fetch-docs.js';
+import { assertOfficialDocs, docUrl, type DocsIndex } from './fetch-docs.js';
 import { applyChangelogDeprecations, applyChangelogRemovals } from './removals.js';
 import { compareVersionsAsc, type ExtractedSymbolType, runCli, loadChangelog } from './lib.js';
 import { scopesFor } from './symbol-scopes.js';
@@ -1499,7 +1499,7 @@ export function enrichSymbols(
         confidence: hasMin ? 'high' : 'medium',
         description: entry.description,
         description_source: entry.description ? 'docs' : undefined,
-        source_url: `${DOCS_BASE}${entry.doc_page}.md`,
+        source_url: docUrl(entry.doc_page),
         // A page-declared category wins over the name-based guess. categorize()
         // sees only the symbol name, so it cannot tell a `~/.claude.json`
         // global-config key from a `settings.json` one — they look identical and

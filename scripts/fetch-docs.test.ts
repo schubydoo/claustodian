@@ -22,6 +22,25 @@ import {
   symbolFromCell,
   symbolsFromCell,
 } from './fetch-docs.js';
+import { MODS_TYPES_PAGE, MODS_TYPES_URL } from './mods-types.js';
+import { modsTypes } from './mods-types.fixture.js';
+
+/** Type declarations that clear the page floor and the floor of each type. */
+function mockModsTypes(): string {
+  const many = (n: number, line: (i: number) => string) =>
+    Array.from({ length: n }, (_, i) => line(i)).join('\n');
+  return modsTypes({
+    methods: many(PAGE_MIN_SYMBOLS[MODS_TYPES_PAGE] ?? 0, (i) => `mock${i}: { call: () => void };`),
+    events: many(
+      TYPE_MIN_SYMBOLS.mod_event ?? 0,
+      (i) => `/** A mocked event fires. */\n'mock.event${i}': X;`
+    ),
+    elements: many(
+      TYPE_MIN_SYMBOLS.mod_element ?? 0,
+      (i) => `MockEl${String.fromCharCode(65 + i)}: X;`
+    ),
+  });
+}
 
 /**
  * A synthetic page body that clears the page's yield floor, so `main` reaches the
@@ -31,6 +50,7 @@ import {
 function mockPageBody(url: string): string {
   // The whole slug, not the last segment: `plugins/cli-reference` must not read
   // as `cli-reference`.
+  if (url === MODS_TYPES_URL) return mockModsTypes();
   const page = url.slice(DOCS_BASE.length).replace(/\.md$/, '');
   const floor = PAGE_MIN_SYMBOLS[page as keyof typeof PAGE_MIN_SYMBOLS] ?? 0;
   const rows = Array.from({ length: floor }, (_, i) => i);
@@ -50,28 +70,11 @@ function mockPageBody(url: string): string {
     ].join('\n');
   }
   if (page === 'plugins/mods/reference') {
-    // One namespace row per method keeps the yield equal to the floor, and the
-    // events clear their type floor.
-    const events = Array.from({ length: TYPE_MIN_SYMBOLS.mod_event ?? 0 }, (_, i) => i);
-    const sites = Array.from({ length: TYPE_MIN_SYMBOLS.mod_render_site ?? 0 }, (_, i) => i);
-    const elements = Array.from({ length: TYPE_MIN_SYMBOLS.mod_element ?? 0 }, (_, i) => i);
     return [
-      '## Elements',
-      '| Element | Main props |',
-      '| :- | :- |',
-      ...elements.map((i) => `| \`MockEl${String.fromCharCode(65 + i)}\` | none |`),
       '## Render sites',
-      '| Site | `e.props` |',
+      '| Site | Rendered on |',
       '| :- | :- |',
-      ...sites.map((i) => `| \`MockSite${String.fromCharCode(65 + i)}\` | none |`),
-      '## Events',
-      '| Event | Fires when |',
-      '| :- | :- |',
-      ...events.map((i) => `| \`mock.event${i}\` | A mocked event fires |`),
-      '## Mods API methods',
-      '| Namespace | Methods |',
-      '| :- | :- |',
-      ...rows.map((i) => `| \`$.mock${i}\` | \`call\` |`),
+      ...rows.map((i) => `| \`MockSite${String.fromCharCode(65 + i)}\` | none |`),
     ].join('\n');
   }
   const cell = (i: number): string => {
@@ -1243,220 +1246,6 @@ describe('buildDocsIndex — per-scope descriptions', () => {
   });
 });
 
-describe('parseDocPage — mods reference', () => {
-  // Rows copied verbatim from the mods reference page, plus an events table and a
-  // later section, which must contribute nothing.
-  const MODS_PAGE = [
-    '# Mods reference',
-    '## Events',
-    '| Event | Fires when | A hook can return |',
-    '| :- | :- | :- |',
-    '| [`tool.call`](/docs/en/plugins/mods/events#guard) | A tool is about to run | `next(e)` |',
-    '## Mods API methods',
-    'The mods API is the `$` argument every hook receives.',
-    '| Namespace | Methods |',
-    '| :- | :- |',
-    "| `$.plugin` | `name`, `root`: this plugin's name and directory |",
-    '| [`$.ui`](/docs/en/plugins/mods/interface#pick-where-to-draw) | `resolve`, [`place`](/docs/en/plugins/mods/interface#place-a-row-in-the-transcript), `toast`, `blit`, `view`. `view` requires Claude Code v2.1.300 or later and `place` v2.1.314 or later. |',
-    "| `$.agent` | `register`, `spawn`, `list`. `list()` returns this session's subagents and teammates, each with a `status` of `pending`, `running`, `waiting`, `idle`, `completed`, `failed`, or `killed`, where `idle` and `waiting` require Claude Code v2.1.289 or later. |",
-    '| [`$.state`](/docs/en/plugins/mods/interface#keep-a-value-in-\\$-state) | Reactive state: `get`, `set`, with the helpers `atom`, `read`, `update`, `derive`, and `memberOf` imported from `claude-code` |',
-    '| `$.telemetry` | `log`, `mark`. A record is sent only when Claude Code or a built-in mod makes the call. |',
-    '## Render sites',
-    '| Site | `e.props` |',
-    '| :- | :- |',
-    '| `Pane` | `title`, `$.fake.site` |',
-  ].join('\n');
-
-  const parsed = () => parseDocPage('plugins/mods/reference', MODS_PAGE);
-
-  const methods = () => parsed().filter((e) => e.type === 'mod_method');
-
-  it('reads each namespace row as one mod_method per listed method', () => {
-    expect(methods().map((e) => e.symbol)).toEqual([
-      '$.plugin.name',
-      '$.plugin.root',
-      '$.ui.resolve',
-      '$.ui.place',
-      '$.ui.toast',
-      '$.ui.blit',
-      '$.ui.view',
-      '$.agent.register',
-      '$.agent.spawn',
-      '$.agent.list',
-      '$.state.get',
-      '$.state.set',
-      '$.telemetry.log',
-      '$.telemetry.mark',
-    ]);
-  });
-
-  it('takes only the leading method list, not words from the notes after it', () => {
-    const symbols = methods().map((e) => e.symbol);
-    for (const word of ['pending', 'idle', 'atom', 'memberOf', 'claude-code']) {
-      expect(symbols.some((s) => s.endsWith(`.${word}`))).toBe(false);
-    }
-  });
-
-  it('dates nothing from a version that a row note gives for something else', () => {
-    // `$.agent` says statuses require v2.1.289; that is not when `list` appeared.
-    expect(methods().every((e) => e.doc_min_version === null)).toBe(true);
-  });
-
-  it('reads a list whose first method is a link', () => {
-    const page = [
-      '## Mods API methods',
-      '| Namespace | Methods |',
-      '| :- | :- |',
-      '| `$.ui` | [`toast`](/docs/x), `status` |',
-    ].join('\n');
-    expect(parseDocPage('plugins/mods/reference', page).map((e) => e.symbol)).toEqual([
-      '$.ui.toast',
-      '$.ui.status',
-    ]);
-  });
-
-  it('reads a list ending in "or", and names written as calls', () => {
-    const page = [
-      '## Mods API methods',
-      '| Namespace | Methods |',
-      '| :- | :- |',
-      '| `$.a` | `one`, `two`, or `three` |',
-      '| `$.c` | `list()`, `get()` |',
-    ].join('\n');
-    expect(parseDocPage('plugins/mods/reference', page).map((e) => e.symbol)).toEqual([
-      '$.a.one',
-      '$.a.two',
-      '$.a.three',
-      '$.c.list',
-      '$.c.get',
-    ]);
-  });
-
-  it('refuses a row in the methods table that it cannot read', () => {
-    // The page's floor catches a large loss; a single unreadable row would otherwise
-    // drop its methods without a word.
-    for (const row of [
-      '| `$.ui` | `get_all`, `status` |',
-      // A readable prefix must not hide an unreadable name later in the list.
-      '| `$.ui` | `toast`, `get_all`, `status` |',
-      // A link the list cannot read must not end the list early either.
-      '| `$.ui` | `toast`, [see the guide](/docs/x), `status` |',
-      '| `$.ui` | `toast`, [`get_all`](/docs/x), `status` |',
-      // Prose that starts with a link is not a method list.
-      '| `$.ui` | See [the guide](/docs/x): `toast` |',
-      '| $.ui | `toast` |',
-      '| `$.ui` |',
-      '|',
-    ]) {
-      const page = ['## Mods API methods', '| Namespace | Methods |', '| :- | :- |', row].join(
-        '\n'
-      );
-      expect(() => parseDocPage('plugins/mods/reference', page)).toThrow(/Mods API methods/);
-    }
-  });
-
-  it('has a coverage floor, so an emptied section fails instead of reading as removals', () => {
-    expect(PAGE_MIN_SYMBOLS['plugins/mods/reference']).toBeGreaterThan(0);
-  });
-});
-
-describe('parseDocPage — mods reference events', () => {
-  // Rows copied verbatim from the page's Events section, with a field table between
-  // two event tables, as the page has under `tool.check` and `skill.prompt`.
-  const EVENTS_PAGE = [
-    '## Events',
-    '### Tools',
-    '| Event | Fires when | A hook can return |',
-    '| :- | :- | :- |',
-    '| [`tool.call`](/docs/en/plugins/mods/events#guard-or-change-a-tool-call) | A tool is about to run | `next(e)`, `{ deny: reason }`, or `{ result }` |',
-    '#### Source and frontmatter fields on `skill.prompt`',
-    '| Field | Type | What it holds |',
-    '| :- | :- | :- |',
-    '| `e.source` | string | Who provides the skill |',
-    '### Prompts and what Claude reads',
-    '| Event | Fires when | A hook can return |',
-    '| :- | :- | :- |',
-    '| `prompt.fill`, `prompt.suggest` | Text is about to go into the prompt box as a draft, or as a dim suggestion | `next(e)` with changed text |',
-    '| `prompt.mention` | Claude Code is about to read a file that a prompt @-mentions. Requires Claude Code v2.1.290 or later. | `next({ ...e, path })` to read a different file, or `{ deny: reason }` |',
-    '### Interface',
-    '| Event | Fires when |',
-    '| :- | :- |',
-    '| `ui.close` | A pane is about to close. `e.id` is the pane. |',
-    '## Mods API methods',
-    '| Namespace | Methods |',
-    '| :- | :- |',
-    '| `$.ui` | `close` |',
-  ].join('\n');
-  const events = () =>
-    parseDocPage('plugins/mods/reference', EVENTS_PAGE).filter((e) => e.type === 'mod_event');
-
-  it('reads every event of every Events table, two names to a row where the row has two', () => {
-    expect(events().map((e) => e.symbol)).toEqual([
-      'tool.call',
-      'prompt.fill',
-      'prompt.suggest',
-      'prompt.mention',
-      'ui.close',
-    ]);
-  });
-
-  it('reads no name from a table of event fields', () => {
-    expect(events().some((e) => e.symbol.startsWith('e.'))).toBe(false);
-  });
-
-  it('describes each event with when it fires, and dates it from a version in that cell', () => {
-    const byName = new Map(events().map((e) => [e.symbol, e]));
-    expect(byName.get('tool.call')).toMatchObject({
-      description: 'A tool is about to run',
-      doc_min_version: null,
-    });
-    expect(byName.get('prompt.mention')?.doc_min_version).toBe('2.1.290');
-  });
-
-  it('refuses a row of an Events table that names no event', () => {
-    const page = [
-      '## Events',
-      '| Event | Fires when |',
-      '| :- | :- |',
-      '| tool.call | A tool is about to run |',
-    ].join('\n');
-    expect(() => parseDocPage('plugins/mods/reference', page)).toThrow(/Events table/);
-  });
-
-  it('reads an event table that moved under another heading', () => {
-    const page = [
-      '## Interface events',
-      '| Event | Fires when |',
-      '| :- | :- |',
-      '| `ui.close` | A pane is about to close |',
-      '## Render sites',
-      '| Site | `e.props` |',
-      '| :- | :- |',
-      '| `Pane` | `title` |',
-    ].join('\n');
-    expect(
-      parseDocPage('plugins/mods/reference', page)
-        .filter((e) => e.type === 'mod_event')
-        .map((e) => e.symbol)
-    ).toEqual(['ui.close']);
-  });
-
-  it('refuses a table in the Events section whose header it does not know', () => {
-    // A renamed event table would otherwise drop its events without a word.
-    const page = [
-      '## Events',
-      '| Event name | Fires when |',
-      '| :- | :- |',
-      '| `ui.close` | A pane is about to close |',
-    ].join('\n');
-    expect(() => parseDocPage('plugins/mods/reference', page)).toThrow(/neither an event table/);
-  });
-
-  it('has its own floor, so an emptied Events section fails beside a full method table', () => {
-    expect(TYPE_MIN_SYMBOLS.mod_event).toBeGreaterThan(0);
-  });
-});
-
 describe('parseDocPage — mods reference render sites', () => {
   const sites = (page: string) =>
     parseDocPage('plugins/mods/reference', page)
@@ -1556,54 +1345,6 @@ describe('parseDocPage — mods reference render sites', () => {
       '```',
     ].join('\n');
     expect(sites(page)).toEqual([]);
-  });
-});
-
-describe('parseDocPage — mods reference elements', () => {
-  const elements = (page: string) =>
-    parseDocPage('plugins/mods/reference', page)
-      .filter((e) => e.type === 'mod_element')
-      .map((e) => e.symbol);
-  const ELEMENTS = [
-    '## Elements',
-    '| Element | Main props | Terminal |',
-    '| :- | :- | :-: |',
-    '| [`Box`](/docs/en/plugins/mods/interface#build-a-tree-from-elements) | `key` | ✓ |',
-    '| `Svg` | An SVG document | |',
-    '',
-    '### `Box` border styles',
-    '| `borderStyle` | What the terminal draws |',
-    '| :- | :- |',
-    "| `'single'` | Thin lines |",
-  ];
-
-  it('reads the Element table, linked or plain, and skips the prop tables', () => {
-    expect(elements(ELEMENTS.join('\n'))).toEqual(['Box', 'Svg']);
-  });
-
-  it('refuses a table headed like an element table, and reads a version note', () => {
-    const split = [
-      ...ELEMENTS.slice(0, 4),
-      '',
-      '| Desktop element | x |',
-      '| :- | :- |',
-      '| `Svg` | y |',
-    ];
-    expect(() => elements(split.join('\n'))).toThrow(/headed like an element table/);
-    const noted = ELEMENTS.map((l) =>
-      l.startsWith('| `Svg`') ? '| `Svg` | Requires Claude Code v2.1.290 or later | |' : l
-    );
-    const svg = parseDocPage('plugins/mods/reference', noted.join('\n')).find(
-      (e) => e.symbol === 'Svg'
-    );
-    expect(svg?.doc_min_version).toBe('2.1.290');
-  });
-
-  it('refuses a second Element table, and a cell holding more than one name', () => {
-    const second = [...ELEMENTS, '', '| Element | x |', '| :- | :- |', '| `Fake` | y |'];
-    expect(() => elements(second.join('\n'))).toThrow(/second Element table/);
-    const odd = ELEMENTS.map((l) => (l.startsWith('| `Svg`') ? '| `Svg` (or `Box`) | x | |' : l));
-    expect(() => elements(odd.join('\n'))).toThrow(/other than an element name/);
   });
 });
 
