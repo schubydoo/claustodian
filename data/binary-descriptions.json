@@ -93,6 +93,12 @@
         "description": "environments"
       }
     ],
+    "beta_header:evaluate-safeguards-2026-11-21-grffcm": [
+      {
+        "from": "2.1.333",
+        "description": "evaluate_safeguards"
+      }
+    ],
     "beta_header:extended-cache-ttl-2025-04-11": [
       {
         "from": "2.1.129",
@@ -527,6 +533,10 @@
       {
         "from": "2.1.326",
         "description": "Read the initialize control request from stdin during startup so its launch-scoped fields (plugins, mcpServers) apply like their command-line flags. Pass it only from the process that writes that request as the first stdin line at spawn (only works with --input-format=stream-json)"
+      },
+      {
+        "from": "2.1.333",
+        "description": "Read the initialize control request from stdin during startup so its launch-scoped fields (plugins, mcpServers) apply like their command-line flags. Pass it only from the process that writes that request as the first stdin line, at spawn or as soon as it can (only works with --input-format=stream-json)"
       }
     ],
     "cli_flag:--ax-screen-reader": [
@@ -1091,6 +1101,12 @@
         "description": "Input format (only works with --print): \"text\" (default), or \"stream-json\" (realtime streaming input)"
       }
     ],
+    "cli_flag:--instruction-dirs": [
+      {
+        "from": "2.1.333",
+        "description": "Load instruction files from these added directories, given as a JSON list of absolute paths. A path that is not also an added directory loads nothing (SDK use only)"
+      }
+    ],
     "cli_flag:--interactive": [
       {
         "from": "2.1.124",
@@ -1159,6 +1175,12 @@
       {
         "from": "2.1.323",
         "description": "When the teammate was launched, then the public key that checks the team lead's messages"
+      }
+    ],
+    "cli_flag:--locked-off": [
+      {
+        "from": "2.1.333",
+        "description": "Include built-in plugins your organization's settings turn off (requires --json)"
       }
     ],
     "cli_flag:--maintenance": [
@@ -5029,6 +5051,10 @@
       {
         "from": "2.1.323",
         "description": "@internal Read from the flag settings only, for a host that sends /compact below the automatic threshold: the main conversation starts its background compaction summary at this many tokens, when that is sooner than it would by itself, so that /compact finds it ready. A window set below the billing boundary compacts without a background summary, and this does not change that."
+      },
+      {
+        "from": "2.1.333",
+        "description": "@internal Read from the flag settings only, for a host that sends /compact below the automatic threshold: the main conversation starts its background compaction summary at this many tokens, when that is sooner than it would by itself, so that /compact finds it ready. Once the prompt cache has expired, that summary can also compact the conversation, unless idleCompaction is false. A window set below the billing boundary compacts without a background summary, and this does not change that."
       }
     ],
     "config_key:precomputeCompactionEnabled": [
