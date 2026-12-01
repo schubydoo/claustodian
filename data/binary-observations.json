@@ -3964,7 +3964,7 @@
       "symbol": "/checkup",
       "type": "command",
       "first_seen": "2.1.205",
-      "last_seen": "2.1.332",
+      "last_seen": "2.1.333",
       "removed_in": null,
       "named_first_seen": null
     },
@@ -4176,7 +4176,7 @@
       "symbol": "/doctor",
       "type": "command",
       "first_seen": "0.2.9",
-      "last_seen": "2.1.332",
+      "last_seen": "2.1.333",
       "removed_in": null
     },
     {
@@ -4668,7 +4668,7 @@
       "symbol": "/proactive",
       "type": "command",
       "first_seen": "2.1.105",
-      "last_seen": "2.1.332",
+      "last_seen": "2.1.333",
       "removed_in": null,
       "named_first_seen": null
     },
@@ -4698,7 +4698,7 @@
       "symbol": "/radio",
       "type": "command",
       "first_seen": "2.1.132",
-      "last_seen": "2.1.332",
+      "last_seen": "2.1.333",
       "removed_in": null
     },
     {
@@ -4964,7 +4964,7 @@
       "symbol": "/stickers",
       "type": "command",
       "first_seen": "2.0.32",
-      "last_seen": "2.1.332",
+      "last_seen": "2.1.333",
       "removed_in": null
     },
     {

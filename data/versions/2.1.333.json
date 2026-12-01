@@ -32258,8 +32258,7 @@
       "status": "active",
       "provenance": "changelog",
       "confidence": "high",
-      "description": "Added `agent.spawn` for teammates, one agent id across plugin hook events, and idle and waiting states in `$.agent.list()`",
-      "description_source": "changelog",
+      "description": "",
       "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "mods"
     },
@@ -32379,8 +32378,7 @@
       "status": "active",
       "provenance": "changelog",
       "confidence": "high",
-      "description": "Added `dispose()` to what a mod's `$.command.register`, `$.tool.register` and `$.agent.register` calls return",
-      "description_source": "changelog",
+      "description": "",
       "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "mods"
     },
@@ -32573,8 +32571,7 @@
       "status": "active",
       "provenance": "changelog",
       "confidence": "high",
-      "description": "Added compare-and-set for files in mods: `$.fs.stat` returns a `version`, and `$.fs.write` and `$.fs.remove` accept `ifVersion`",
-      "description_source": "changelog",
+      "description": "",
       "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "mods"
     },
@@ -32599,8 +32596,7 @@
       "status": "active",
       "provenance": "changelog",
       "confidence": "high",
-      "description": "Added compare-and-set for files in mods: `$.fs.stat` returns a `version`, and `$.fs.write` and `$.fs.remove` accept `ifVersion`",
-      "description_source": "changelog",
+      "description": "",
       "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "mods"
     },
@@ -32612,8 +32608,7 @@
       "status": "active",
       "provenance": "changelog",
       "confidence": "high",
-      "description": "Added compare-and-set for files in mods: `$.fs.stat` returns a `version`, and `$.fs.write` and `$.fs.remove` accept `ifVersion`",
-      "description_source": "changelog",
+      "description": "",
       "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "mods"
     },
@@ -32698,8 +32693,7 @@
       "status": "active",
       "provenance": "changelog",
       "confidence": "high",
-      "description": "Added prompt caching to `$.model.complete` for mods: `prompt` and `system` take blocks of text, and `cache: true` on a block caches the request up to it",
-      "description_source": "changelog",
+      "description": "",
       "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "mods"
     },
@@ -32860,8 +32854,7 @@
       "status": "active",
       "provenance": "changelog",
       "confidence": "high",
-      "description": "Added `consent` to `$.prompt.submit` and `next.origin.isByPerson` for mods: a prompt sent in answer to your press, typed command or answer counts as a turn you started",
-      "description_source": "changelog",
+      "description": "",
       "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "mods"
     },
@@ -32982,8 +32975,7 @@
       "status": "active",
       "provenance": "changelog",
       "confidence": "high",
-      "description": "Added a `session.state` event for mods (busy, waiting, idle), with `state` on `$.session.info()`; existing `*` and `session.*` hooks start hearing it",
-      "description_source": "changelog",
+      "description": "",
       "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "mods"
     },
@@ -33020,8 +33012,7 @@
       "status": "active",
       "provenance": "changelog",
       "confidence": "high",
-      "description": "Added `name` and `data` to the rows a mod appends with `$.session.append`, read back with `$.session.messages({ name })`; a named row may have no content",
-      "description_source": "changelog",
+      "description": "",
       "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "mods"
     },
@@ -33190,8 +33181,7 @@
       "status": "active",
       "provenance": "changelog",
       "confidence": "high",
-      "description": "Added `lasts: \"transcript\"` to `$.state.set`, so a mod's value comes back on resume and fork, follows a rewind and survives compaction",
-      "description_source": "changelog",
+      "description": "",
       "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "mods"
     },
@@ -33335,8 +33325,7 @@
       "status": "active",
       "provenance": "changelog",
       "confidence": "high",
-      "description": "Added `isDeferred` to `$.tool.register` for mods: `false` lists the tool's schema in the prompt from the start instead of behind tool search",
-      "description_source": "changelog",
+      "description": "",
       "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "mods"
     },
@@ -33420,8 +33409,7 @@
       "status": "active",
       "provenance": "changelog",
       "confidence": "high",
-      "description": "Added `wait` to `$.ui.open` for mods: the call resolves when the pane closes, with the `value` passed to `$.ui.close`",
-      "description_source": "changelog",
+      "description": "",
       "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "mods"
     },
@@ -33604,8 +33592,7 @@
       "status": "active",
       "provenance": "changelog",
       "confidence": "high",
-      "description": "Added `place`, `key` and `priority` options to `$.ui.toast`, so a mod can keep, replace and remove one line on the notification bar",
-      "description_source": "changelog",
+      "description": "",
       "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "mods"
     },
