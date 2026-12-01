@@ -1675,6 +1675,12 @@ describe('extractParamEnvVars — chunks of the code-split era', () => {
 });
 
 describe('withVariableSkills', () => {
+  it('labels a command a factory builds as a registered command', () => {
+    expect(withVariableSkills([], [{ symbol: '/st', alias: false, registry: 'command' }])).toEqual([
+      { symbol: '/st', type: 'command', category: 'command', evidence: 'command-registry' },
+    ]);
+  });
+
   const read = [
     { symbol: '/schedule', type: 'command', category: 'command', evidence: 'skill-registry' },
   ] as const;
