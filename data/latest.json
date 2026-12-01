@@ -1,5 +1,5 @@
 {
-  "claudeCodeVersion": "2.1.332",
+  "claudeCodeVersion": "2.1.333",
   "schemaVersion": "1.0.0",
   "symbols": [
     {
@@ -193,6 +193,19 @@
       "provenance": "binary",
       "confidence": "medium",
       "description": "environments",
+      "source_url": null,
+      "category": "betas",
+      "description_source": "binary"
+    },
+    {
+      "symbol": "evaluate-safeguards-2026-11-21-grffcm",
+      "type": "beta_header",
+      "first_seen": "2.1.333",
+      "removed_in": null,
+      "status": "active",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "evaluate_safeguards",
       "source_url": null,
       "category": "betas",
       "description_source": "binary"
@@ -1093,7 +1106,7 @@
       "status": "active",
       "provenance": "changelog",
       "confidence": "high",
-      "description": "Read the initialize control request from stdin during startup so its launch-scoped fields (plugins, mcpServers) apply like their command-line flags. Pass it only from the process that writes that request as the first stdin line at spawn (only works with --input-format=stream-json)",
+      "description": "Read the initialize control request from stdin during startup so its launch-scoped fields (plugins, mcpServers) apply like their command-line flags. Pass it only from the process that writes that request as the first stdin line, at spawn or as soon as it can (only works with --input-format=stream-json)",
       "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "cli-internal",
       "description_source": "binary"
@@ -2615,6 +2628,19 @@
       "category": "cli"
     },
     {
+      "symbol": "--instruction-dirs",
+      "type": "cli_flag",
+      "first_seen": "2.1.333",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "Load instruction files from these added directories, given as a JSON list of absolute paths. A path that is not also an added directory loads nothing (SDK use only)",
+      "source_url": null,
+      "category": "cli-internal",
+      "description_source": "binary"
+    },
+    {
       "symbol": "--interactive",
       "type": "cli_flag",
       "first_seen": "2.1.124",
@@ -2790,6 +2816,18 @@
       ]
     },
     {
+      "symbol": "--launch-model-request",
+      "type": "cli_flag",
+      "first_seen": "2.1.333",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "cli-internal"
+    },
+    {
       "symbol": "--lead-verify-key",
       "type": "cli_flag",
       "first_seen": "2.1.323",
@@ -2829,6 +2867,19 @@
       "scopes": [
         "self-hosted-runner"
       ]
+    },
+    {
+      "symbol": "--locked-off",
+      "type": "cli_flag",
+      "first_seen": "2.1.333",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "Include built-in plugins your organization's settings turn off (requires --json)",
+      "source_url": null,
+      "category": "cli-internal",
+      "description_source": "binary"
     },
     {
       "symbol": "--log-file",
@@ -4004,7 +4055,7 @@
       "status": "active",
       "provenance": "changelog",
       "confidence": "high",
-      "description": "Start in restricted mode. Use it when an evaluation harness drives `claude` on a shared machine and Claude Code must not run commands or read that machine's user and project settings. Claude Code removes the built-in tools that run commands or code, and WebFetch, unless you name them individually in `--tools`, not through the `default` preset. It also confines the built-in file tools to the working directories, loads only managed settings and `--settings`, refuses `bypassPermissions`, and refuses to create cloud sessions. Requires Claude Code v2.1.248 or later",
+      "description": "Restricted mode for evaluation harnesses: removes WebFetch and built-in tools that run commands or code. Hooks, plugins, and MCP servers you pass with flags can still run commands. To keep a removed tool, name it individually in `--tools`. Confines built-in file tools to the working directories and some of Claude Code's own files, loads only managed settings and `--settings`, and refuses `bypassPermissions` and new cloud sessions. Requires v2.1.248 or later",
       "description_source": "docs",
       "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "cli"
@@ -5744,7 +5795,7 @@
       "status": "active",
       "provenance": "changelog",
       "confidence": "high",
-      "description": "Authorize design-system access for `/design-sync` with your claude.ai account. Sign in with `/design-login` whenever `/design-sync` or `/design consent` tells you to. This sign-in is for the standalone Claude Design site at claude.ai/design, which closes by December 14, 2026; see Migrate from standalone Claude Design to Claude",
+      "description": "Authorize design-system access for `/design-sync` with your claude.ai account. Sign in with `/design-login` whenever `/design-sync` or `/design consent` tells you to. This sign-in is for the standalone Claude Design site at claude.ai/design, which closes by December 14, 2026; see Move from standalone Claude Design to Claude",
       "description_source": "docs",
       "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "command"
@@ -5770,7 +5821,7 @@
       "status": "active",
       "provenance": "changelog",
       "confidence": "high",
-      "description": "**Skill.** Convert your repo's React design system and upload it to Claude Design, so designs it produces use your real components. Optionally name the design system, for example `/design-sync Acme DS`. A first-time sync verifies every component and can take a few hours on a large repo. Available on the Anthropic API. It needs claude.ai, which the CLI doesn't contact on Amazon Bedrock, Google Cloud's Agent Platform, Microsoft Foundry, or Claude Platform on AWS, or through a Claude apps gateway. The command is unavailable there. This command uploads to the standalone claude.ai/design site, which closes by December 14, 2026; see Migrate from standalone Claude Design to Claude",
+      "description": "**Skill.** Publish your repo's React design system to claude.ai as a Design System artifact. Optionally name the design system, for example `/design-sync Acme DS`. Publishing an artifact requires Claude Code v2.1.329 or later and a session that meets the requirements. Otherwise, the sync stops or uploads to standalone claude.ai/design. The command is unavailable on third-party providers and through a Claude apps gateway",
       "description_source": "docs",
       "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "command"
@@ -6425,11 +6476,11 @@
       "first_seen": "2.1.260",
       "removed_in": null,
       "status": "active",
-      "provenance": "docs",
+      "provenance": "changelog",
       "confidence": "high",
       "description": "Load the reference Claude works from to write a mod. Claude can load it on its own when you ask for a mod. This is a skill from a built-in plugin, which you can turn off in `/plugin`. Requires Claude Code v2.1.287 or later",
       "description_source": "docs",
-      "source_url": "https://code.claude.com/docs/en/commands.md",
+      "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "command"
     },
     {
@@ -8579,7 +8630,7 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "Set the deadline for dialogs Claude Code forwards to a remote client, such as a Remote Control or SDK host, and for the approval dialog for a held cross-session message. On Claude Code v2.1.236 or later, the same deadline bounds the mid-session Fable usage-credits consent prompt in a session that may have nobody at the terminal. When no answer arrives before the deadline, Claude Code cancels the dialog and continues with its no-action default. Requires Claude Code v2.1.224 or later.",
+      "description": "Set the deadline for dialogs Claude Code forwards to a remote client, such as a Remote Control or SDK host, and for the approval dialog for a held cross-session message. Requires Claude Code v2.1.224 or later. On Claude Code v2.1.236 or later, the same deadline applies to the mid-session Fable usage-credits consent prompt in some sessions.",
       "description_source": "docs",
       "source_url": "https://code.claude.com/docs/en/settings-reference.md",
       "category": "settings"
@@ -8779,7 +8830,7 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "medium",
-      "description": "Keep scripts from running when people preview an HTML file in the desktop app's Browser pane from an SSH or WSL session. External browsing in that pane is unaffected.",
+      "description": "Keep scripts from running when people open an HTML file in an SSH or WSL session, in the desktop app's Browser pane or **Files** pane. With the key set to `true`, the file pane shows the file as code. External browsing in the Browser pane is unaffected.",
       "description_source": "docs",
       "source_url": "https://code.claude.com/docs/en/settings-reference.md",
       "category": "settings"
@@ -9131,7 +9182,7 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "Have Claude Code snapshot files before each edit so `/rewind` can restore them. Appears in `/config` as **Rewind code (checkpoints)**, and toggling it there writes this key to your user settings.",
+      "description": "Have Claude Code snapshot the files Claude edits so `/rewind` can restore them. Appears in `/config` as **Rewind code (checkpoints)**, and toggling it there writes this key to your user settings.",
       "description_source": "docs",
       "source_url": "https://code.claude.com/docs/en/settings-reference.md",
       "category": "settings"
@@ -10014,7 +10065,7 @@
       "status": "needs_review",
       "provenance": "binary",
       "confidence": "medium",
-      "description": "@internal Read from the flag settings only, for a host that sends /compact below the automatic threshold: the main conversation starts its background compaction summary at this many tokens, when that is sooner than it would by itself, so that /compact finds it ready. A window set below the billing boundary compacts without a background summary, and this does not change that.",
+      "description": "@internal Read from the flag settings only, for a host that sends /compact below the automatic threshold: the main conversation starts its background compaction summary at this many tokens, when that is sooner than it would by itself, so that /compact finds it ready. Once the prompt cache has expired, that summary can also compact the conversation, unless idleCompaction is false. A window set below the billing boundary compacts without a background summary, and this does not change that.",
       "source_url": null,
       "category": "settings-internal",
       "description_source": "binary"
@@ -11089,7 +11140,7 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "Underline misspelled words in the prompt input as you type, using a spell checker you install. Claude Code checks only the text in the input box. Check spelling as you type covers installing aspell, hunspell, or ispell and what the checker covers. Requires Claude Code v2.1.235 or later.",
+      "description": "Underline misspelled words in the prompt input as you type, using a spell checker you install. Claude Code checks only the text in the input box. Check spelling as you type covers installing aspell, hunspell, or ispell and what the checker covers.",
       "description_source": "docs",
       "source_url": "https://code.claude.com/docs/en/settings-reference.md",
       "category": "settings"
@@ -11618,7 +11669,7 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "Claude Code sets your terminal tab's title. By default it uses a title it generates from the conversation, and once you give the session a name with `/rename` or `--name`, the tab shows that name instead. Set this key to `false` to keep the generated title on the tab even after you name the session. The name itself still applies, so `/resume <name>` and the session picker find it.",
+      "description": "Claude Code sets your terminal tab's title. By default it uses a title it generates from the conversation, and once you give the session a name with `/rename` or `--name`, the tab shows that name instead. Set this key to `false` to keep the generated title on the tab after you name the session. The name itself still applies, so `/resume <name>` and the session picker find it.",
       "description_source": "docs",
       "source_url": "https://code.claude.com/docs/en/settings-reference.md",
       "category": "settings"
@@ -13312,6 +13363,21 @@
       "direction": "host_to_cli"
     },
     {
+      "symbol": "set_host_prompt_open",
+      "type": "control_message",
+      "first_seen": "2.1.333",
+      "removed_in": null,
+      "status": "active",
+      "provenance": "binary",
+      "confidence": "high",
+      "description": "@internal Says that the session waits on a prompt that the host draws by itself, such as an approval inside one of its own tools (true), or no longer does (false). While true and Remote Control is on, the session is reported as waiting, with nothing to answer remotely. True lasts 90 seconds, so the host repeats it while the prompt stays open. Acknowledged with an empty success; an older CLI answers an unknown-subtype error.",
+      "description_source": "binary",
+      "source_url": null,
+      "category": "control-protocol",
+      "family": "control_request",
+      "direction": "host_to_cli"
+    },
+    {
       "symbol": "set_max_thinking_tokens",
       "type": "control_message",
       "first_seen": "2.0.22",
@@ -13894,6 +13960,21 @@
       "direction": "host_to_cli"
     },
     {
+      "symbol": "ui_view",
+      "type": "control_message",
+      "first_seen": "2.1.333",
+      "removed_in": null,
+      "status": "active",
+      "provenance": "binary",
+      "confidence": "high",
+      "description": "@internal Agent-originated: a plugin's `$.ui.view` reached the bottom of the `ui.view` chain in a headless session, raised by a press's own handler while it ran (a `ui.view` hook can hold it past the press, or pass it down more than once); the app shows that agent's transcript, or closes it, and answers `{shown}`. Sent only to the client whose `client_id` the press carried, when its ui_attach named `ui_view` under `answers`, and never handed to another client. Unanswered within 5 s, or unparsable, resolves the plugin `{deny}`; an error-shaped reply does not settle it. Over a remote session transport it is sent, and its answer taken, under the rules of ui_copy.",
+      "description_source": "binary",
+      "source_url": null,
+      "category": "control-protocol",
+      "family": "control_request",
+      "direction": "cli_to_host"
+    },
+    {
       "symbol": "ultrareview_launch",
       "type": "control_message",
       "first_seen": "2.1.111",
@@ -13929,7 +14010,7 @@
       "removed_in": null,
       "status": "active",
       "provenance": "binary",
-      "confidence": "low",
+      "confidence": "medium",
       "description": "",
       "source_url": null,
       "category": "control-protocol",
@@ -15469,6 +15550,18 @@
       "category": "claude-code"
     },
     {
+      "symbol": "CLAUDE_BG_LAUNCH_MODEL_REQUEST",
+      "type": "env_var",
+      "first_seen": "2.1.333",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
       "symbol": "CLAUDE_BG_MEMORY_TOGGLED_OFF",
       "type": "env_var",
       "first_seen": "2.1.147",
@@ -15825,7 +15918,7 @@
       "status": "active",
       "provenance": "changelog",
       "confidence": "high",
-      "description": "Path to a file that an external tool, such as a screen-lock listener, creates when you unlock your screen and deletes when you lock it. While the file exists, Claude Code skips Remote Control mobile push notifications, so you stop getting pushes while you are actively using the computer. When the file is absent or unreadable, notifications are sent as normal. Claude Code checks the file once per push-triggering event rather than polling it. Requires Claude Code v2.1.181 or later",
+      "description": "Path to a file that an external tool, such as a screen-lock listener, creates when you unlock your screen and deletes when you lock it. Outside server mode, use it to skip Remote Control mobile push notifications for permission prompts and questions while the file exists. Requires Claude Code v2.1.181 or later",
       "description_source": "docs",
       "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "claude-code"
@@ -16883,6 +16976,18 @@
       "symbol": "CLAUDE_CODE_AUTO_MODE_TIER",
       "type": "env_var",
       "first_seen": "2.1.286",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
+      "symbol": "CLAUDE_CODE_AWAIT_FIRST_MESSAGE",
+      "type": "env_var",
+      "first_seen": "2.1.333",
       "removed_in": null,
       "status": "needs_review",
       "provenance": "binary",
@@ -18701,6 +18806,30 @@
       "category": "claude-code"
     },
     {
+      "symbol": "CLAUDE_CODE_DISABLE_IN_PLACE_DELTAS",
+      "type": "env_var",
+      "first_seen": "2.1.333",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
+      "symbol": "CLAUDE_CODE_DISABLE_IN_PROCESS_SHELL_READS",
+      "type": "env_var",
+      "first_seen": "2.1.333",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
       "symbol": "CLAUDE_CODE_DISABLE_LAUNCHER_SIGN_IN",
       "type": "env_var",
       "first_seen": "2.1.307",
@@ -19007,7 +19136,7 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "Set to `1` to send the `PushNotification` tool's desktop notification even while you are typing in or focused on the terminal. By default the tool skips both the desktop notification and the mobile push when it detects recent keyboard activity or terminal focus. This variable disables only that local check, so the server can still suppress the mobile push when it detects that you are active. Requires Claude Code v2.1.193 or later",
+      "description": "Set to `1` to keep receiving the `PushNotification` tool's desktop notification while you are typing in or focused on the terminal. The server can still suppress the mobile push when it detects that you are active. Requires Claude Code v2.1.193 or later",
       "description_source": "docs",
       "source_url": "https://code.claude.com/docs/en/env-vars.md",
       "category": "claude-code"
@@ -19134,6 +19263,19 @@
       "confidence": "medium",
       "description": "",
       "source_url": null,
+      "category": "claude-code"
+    },
+    {
+      "symbol": "CLAUDE_CODE_DISABLE_POWERSHELL_PARSER_OVERLAP",
+      "type": "env_var",
+      "first_seen": "2.1.333",
+      "removed_in": null,
+      "status": "active",
+      "provenance": "changelog",
+      "confidence": "high",
+      "description": "Added `CLAUDE_CODE_DISABLE_POWERSHELL_PARSER_OVERLAP=1` to stop a slow PowerShell parser before its retry starts, so the two don't run together",
+      "description_source": "changelog",
+      "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "claude-code"
     },
     {
@@ -19350,6 +19492,18 @@
       "symbol": "CLAUDE_CODE_DISABLE_SUBAGENT_HANDBACK",
       "type": "env_var",
       "first_seen": "2.1.317",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
+      "symbol": "CLAUDE_CODE_DISABLE_SUBAGENT_NAMES",
+      "type": "env_var",
+      "first_seen": "2.1.333",
       "removed_in": null,
       "status": "needs_review",
       "provenance": "binary",
@@ -20504,7 +20658,7 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "Set to `1` to force strikethrough rendering for `~~text~~` in Claude's responses when your terminal supports it but is not auto-detected, such as over SSH without `TERM_PROGRAM` forwarded. Without this, undetected terminals show the literal `~~` markers instead of rendering the text as strikethrough. Requires Claude Code v2.1.186 or later",
+      "description": "Set to `1` to force strikethrough rendering for `~~text~~` in Claude's responses when your terminal supports it but is not auto-detected, such as over SSH without `TERM_PROGRAM` forwarded. Without this, undetected terminals show the literal `~~` markers instead of rendering the text as strikethrough",
       "description_source": "docs",
       "source_url": "https://code.claude.com/docs/en/env-vars.md",
       "category": "claude-code"
@@ -21136,6 +21290,18 @@
       "category": "claude-code"
     },
     {
+      "symbol": "CLAUDE_CODE_HOST_FIRST_TURN_PLUGIN_FETCH_TIMEOUT_MS",
+      "type": "env_var",
+      "first_seen": "2.1.333",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
       "symbol": "CLAUDE_CODE_HOST_GATEWAY_LINEAGE",
       "type": "env_var",
       "first_seen": "2.1.281",
@@ -21151,6 +21317,30 @@
       "symbol": "CLAUDE_CODE_HOST_GUARDS_ARTIFACTS_MCP",
       "type": "env_var",
       "first_seen": "2.1.312",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
+      "symbol": "CLAUDE_CODE_HOST_KEEPS_ROUTE",
+      "type": "env_var",
+      "first_seen": "2.1.333",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
+      "symbol": "CLAUDE_CODE_HOST_KEPT_ENV",
+      "type": "env_var",
+      "first_seen": "2.1.333",
       "removed_in": null,
       "status": "needs_review",
       "provenance": "binary",
@@ -22054,6 +22244,18 @@
       "category": "claude-code"
     },
     {
+      "symbol": "CLAUDE_CODE_MCP_SERVE_CHILD",
+      "type": "env_var",
+      "first_seen": "2.1.333",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
       "symbol": "CLAUDE_CODE_MCP_SERVE_ENABLED_PLUGINS",
       "type": "env_var",
       "first_seen": "2.1.304",
@@ -22184,6 +22386,18 @@
       "description": "How long in milliseconds the first turn of a non-interactive session waits for MCP servers that are still connecting, in place of the default first-turn wait. In a self-hosted environment, it changes only how long the wait lasts. Some servers keep a wait of their own regardless of the value; Connection timing lists them. Set to `0` to skip the wait for every other server. Requires Claude Code v2.1.274 or later",
       "description_source": "docs",
       "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
+      "category": "claude-code"
+    },
+    {
+      "symbol": "CLAUDE_CODE_MCP_TOOL_DISCOVERY",
+      "type": "env_var",
+      "first_seen": "2.1.333",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
       "category": "claude-code"
     },
     {
@@ -22656,7 +22870,7 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "Timeout in milliseconds for the OpenTelemetry exporter to finish on shutdown (default: 2000). Increase if metrics are dropped at exit. See Monitoring",
+      "description": "Timeout in milliseconds for the OpenTelemetry exporter to finish on shutdown (default: 2000). See Monitoring",
       "description_source": "docs",
       "source_url": "https://code.claude.com/docs/en/env-vars.md",
       "category": "claude-code"
@@ -23011,7 +23225,7 @@
       "status": "active",
       "provenance": "changelog",
       "confidence": "high",
-      "description": "Controls whether a mod reloads when its files change. By default, mods in skills directories reload in any session that takes more than one prompt, non-interactive included. Mods in `--plugin-dir` directories reload only in interactive terminal sessions. Set to `1` to reload them as skills-directory mods do, or `0` to turn reloading off everywhere. Requires Claude Code v2.1.287 or later",
+      "description": "Controls whether a mod reloads when its code changes. By default, mods in skills directories reload in any session that takes more than one prompt, non-interactive included. Mods in `--plugin-dir` directories reload only in interactive terminal sessions. Set to `1` to reload them as skills-directory mods do, or `0` to turn reloading off everywhere. Requires Claude Code v2.1.287 or later",
       "description_source": "docs",
       "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "claude-code"
@@ -23488,6 +23702,18 @@
       "symbol": "CLAUDE_CODE_QUEUED_NOTIFICATIONS_BY_POLL",
       "type": "env_var",
       "first_seen": "2.1.329",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
+      "symbol": "CLAUDE_CODE_QUIET_GIRAFFE",
+      "type": "env_var",
+      "first_seen": "2.1.333",
       "removed_in": null,
       "status": "needs_review",
       "provenance": "binary",
@@ -24705,6 +24931,18 @@
       "symbol": "CLAUDE_CODE_SHOW_HIDDEN_CHARACTERS",
       "type": "env_var",
       "first_seen": "2.1.326",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
+      "symbol": "CLAUDE_CODE_SIDE_CHAT",
+      "type": "env_var",
+      "first_seen": "2.1.333",
       "removed_in": null,
       "status": "needs_review",
       "provenance": "binary",
@@ -26291,7 +26529,7 @@
       "status": "active",
       "provenance": "changelog",
       "confidence": "high",
-      "description": "Deadline in milliseconds before Claude Code cancels a dialog it forwards to a remote client such as a Remote Control or SDK host, or the approval dialog for a held cross-session message; permission prompts and `AskUserQuestion` questions use their own flows and aren't governed by it. On Claude Code v2.1.236 or later, it also bounds the mid-session Fable usage-credits consent prompt in a session that may be running unattended. Control inbound messages and non-interactive sessions cover the full held-message expiry rules, including the cases where the deadline doesn't apply. Overrides the `dialogExpiry` setting. `0` or a negative value disables the deadline. Ignored in project and local settings",
+      "description": "Deadline in milliseconds for the dialogs that `dialogExpiry` covers. Overrides that setting. For held cross-session messages, see Control inbound messages and non-interactive sessions. `0` or a negative value disables the deadline. Ignored in project and local settings",
       "description_source": "docs",
       "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "claude-code"
@@ -26537,6 +26775,18 @@
       "category": "claude-code"
     },
     {
+      "symbol": "CLAUDE_CODE_WEBFETCH_SILENCE_MS",
+      "type": "env_var",
+      "first_seen": "2.1.333",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
       "symbol": "CLAUDE_CODE_WEBFETCH_USE_CCR_PROXY",
       "type": "env_var",
       "first_seen": "2.1.169",
@@ -26673,6 +26923,18 @@
       "symbol": "CLAUDE_CODE_WITTY_DEWDROP",
       "type": "env_var",
       "first_seen": "2.1.307",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
+      "symbol": "CLAUDE_CODE_WOBBLY_TOUCAN",
+      "type": "env_var",
+      "first_seen": "2.1.333",
       "removed_in": null,
       "status": "needs_review",
       "provenance": "binary",
@@ -27571,6 +27833,18 @@
       "symbol": "CLAUDE_RUNNER_GIT_MOUNT_URL",
       "type": "env_var",
       "first_seen": "2.1.224",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
+      "symbol": "CLAUDE_RUNNER_HOST_DISABLES_AUTO_MODE",
+      "type": "env_var",
+      "first_seen": "2.1.333",
       "removed_in": null,
       "status": "needs_review",
       "provenance": "binary",
@@ -28614,6 +28888,18 @@
       "description_source": "docs",
       "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "other"
+    },
+    {
+      "symbol": "GCE_METADATA_HOST",
+      "type": "env_var",
+      "first_seen": "0.2.9",
+      "removed_in": null,
+      "status": "active",
+      "provenance": "changelog",
+      "confidence": "high",
+      "description": "",
+      "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
+      "category": "cloud"
     },
     {
       "symbol": "GOOGLE_APPLICATION_CREDENTIALS",
@@ -30324,7 +30610,7 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "medium",
-      "description": "Override region for Claude Opus 5 when using Google Cloud's Agent Platform. Added in v2.1.219",
+      "description": "Override region for Claude Opus 5 when using Google Cloud's Agent Platform",
       "description_source": "docs",
       "source_url": "https://code.claude.com/docs/en/env-vars.md",
       "category": "other"
@@ -30338,7 +30624,7 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "medium",
-      "description": "Override region for Claude Sonnet 5 when using Google Cloud's Agent Platform. Added in v2.1.197",
+      "description": "Override region for Claude Sonnet 5 when using Google Cloud's Agent Platform",
       "description_source": "docs",
       "source_url": "https://code.claude.com/docs/en/env-vars.md",
       "category": "other"
@@ -30352,7 +30638,7 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "medium",
-      "description": "Override region for Claude Fable 5 when using Google Cloud's Agent Platform. Added in v2.1.170",
+      "description": "Override region for Claude Fable 5 when using Google Cloud's Agent Platform",
       "description_source": "docs",
       "source_url": "https://code.claude.com/docs/en/env-vars.md",
       "category": "other"
@@ -30887,7 +31173,7 @@
       "provenance": "docs",
       "confidence": "high",
       "description": "",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -30899,7 +31185,7 @@
       "provenance": "docs",
       "confidence": "high",
       "description": "",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -30911,7 +31197,7 @@
       "provenance": "docs",
       "confidence": "high",
       "description": "",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -30923,7 +31209,7 @@
       "provenance": "docs",
       "confidence": "high",
       "description": "",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -30935,7 +31221,7 @@
       "provenance": "docs",
       "confidence": "high",
       "description": "",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -30947,7 +31233,7 @@
       "provenance": "docs",
       "confidence": "high",
       "description": "",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -30959,7 +31245,7 @@
       "provenance": "docs",
       "confidence": "high",
       "description": "",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -30971,7 +31257,7 @@
       "provenance": "docs",
       "confidence": "high",
       "description": "",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -30980,10 +31266,10 @@
       "first_seen": "2.1.323",
       "removed_in": null,
       "status": "active",
-      "provenance": "binary",
-      "confidence": "medium",
+      "provenance": "docs",
+      "confidence": "high",
       "description": "",
-      "source_url": null,
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -30995,7 +31281,7 @@
       "provenance": "docs",
       "confidence": "high",
       "description": "",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -31007,7 +31293,7 @@
       "provenance": "docs",
       "confidence": "high",
       "description": "",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -31019,7 +31305,7 @@
       "provenance": "docs",
       "confidence": "high",
       "description": "",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -31031,7 +31317,7 @@
       "provenance": "docs",
       "confidence": "high",
       "description": "",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -31043,7 +31329,7 @@
       "provenance": "docs",
       "confidence": "high",
       "description": "",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -31054,9 +31340,9 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "A subagent type is offered to Claude",
+      "description": "Fires when the engine offers an agent type to the model, in the agent listing and again at dispatch; `next(e)` resolves to `{ isOffered: true }`.",
       "description_source": "docs",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -31065,10 +31351,11 @@
       "first_seen": "2.1.329",
       "removed_in": null,
       "status": "active",
-      "provenance": "binary",
-      "confidence": "medium",
-      "description": "",
-      "source_url": null,
+      "provenance": "docs",
+      "confidence": "high",
+      "description": "Fires before an agent's report reaches its parent, for each run that ends or is stopped.",
+      "description_source": "docs",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -31079,9 +31366,9 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "A subagent or an agent team teammate is about to start, or a subagent that finished or stopped is about to run again. For a teammate, `e.isTeammate` is `true`. For a resumed run, `e.resume` is set.",
+      "description": "Fires when the Agent tool, or a workflow script's `agent()` (`e.workflow`), is about to start an agent, its model not yet resolved.",
       "description_source": "docs",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -31092,9 +31379,9 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "Claude Code composes commit or pull request attribution text",
+      "description": "Fires when the engine composes a git text the model is to write (`kind`: `commit`, `pr`, `exemption`, `remedy`); `next(e)` resolves to `{ text }`.",
       "description_source": "docs",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -31105,9 +31392,9 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "Once for each command, for the command list",
+      "description": "Fires once per command, when the engine lists it for the typeahead and `/help`; `next(e)` resolves to `{ description, argumentHint, isHidden }`.",
       "description_source": "docs",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -31118,9 +31405,9 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "A command is about to run",
+      "description": "Fires when a slash command is about to run (`/name args` typed, or a plugin's `$.command.run`); `next(e)` resolves to `{ text }`, its output.",
       "description_source": "docs",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -31131,9 +31418,9 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "Once for each `/config` row",
+      "description": "Fires once per `/config` row, when the menu lists it and for `$.config.list`; `next(e)` resolves to `{ label, description, isHidden }`.",
       "description_source": "docs",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -31144,9 +31431,9 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "A `/config` row is about to change",
+      "description": "Fires when a `/config` row is about to change, from the menu or a plugin's `$.config.set`; `next(e)` resolves to `{ value }` once written.",
       "description_source": "docs",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -31157,9 +31444,9 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "The mods API is being built for this mod",
+      "description": "Runs while `$` is being built, once per load or reload of this plugin and before any other hook of it; `next(e)` resolves to `$` built so far.",
       "description_source": "docs",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -31170,9 +31457,9 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "A hooks module is about to load, or, on v2.1.326 or later, a plugin without one. `e.uses` lists the module's events, mods API calls, environment variables, and state, as `claude plugin validate` prints them. Each call is written without the `$.` prefix, such as `fs.read`.",
+      "description": "Fires once per hooks module about to join the chain, at load (the set folded and built, nothing swapped in) and at reload; core allows.",
       "description_source": "docs",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -31183,9 +31470,9 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "Claude Code adds a message of its own for Claude, such as a reminder. `e.type` names the kind, and for the kinds the types declare, `e.detail` holds the facts the text was written from.",
+      "description": "Fires once per message the engine injects for the model on its own (a reminder, a mode transition, a mentioned file), before its row is stored.",
       "description_source": "docs",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -31196,9 +31483,9 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "The user types in the prompt box and a word ends at the cursor. `e.token` is that word. Claude Code doesn't wait for the hook: its own autocomplete rows show first.",
+      "description": "Fires as the person types in the main prompt box, for the token at the cursor; `next(e)` resolves to `{ suggestions }`, rows for the typeahead.",
       "description_source": "docs",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -31207,10 +31494,11 @@
       "first_seen": "2.1.300",
       "removed_in": null,
       "status": "active",
-      "provenance": "binary",
-      "confidence": "medium",
-      "description": "",
-      "source_url": null,
+      "provenance": "docs",
+      "confidence": "high",
+      "description": "Fires after the main prompt box's text changed and no `prompt.edit` carried it: a recalled history entry, a clear, a plugin's fill.",
+      "description_source": "docs",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -31221,9 +31509,9 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "Claude Code renders a system prompt",
+      "description": "Fires when the engine renders a system prompt; `next(e)` resolves to `{ sections }`, each `{ id, text, scope }`, in the order they are sent.",
       "description_source": "docs",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -31234,9 +31522,9 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "Once for each conversation, for the context sent with the first message",
+      "description": "Fires once per conversation, when the engine computes the context blocks its first user message carries; `next(e)` resolves to `{ blocks }`.",
       "description_source": "docs",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -31247,9 +31535,9 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "The user edits the prompt box",
+      "description": "Fires when the person edits the main prompt box: a key the editor took as an edit, or a paste; `next(e)` resolves the box the editor shows.",
       "description_source": "docs",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -31260,9 +31548,9 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "Text is about to go into the prompt box as a draft, or as a dim suggestion",
+      "description": "Fires when a text is about to be put in the prompt box as the person's draft (a plugin's `$.prompt.fill`); `next(e)` writes it by `e.mode`.",
       "description_source": "docs",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -31273,9 +31561,9 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "Claude Code is about to read a file that a prompt @-mentions. Requires Claude Code v2.1.290 or later.",
+      "description": "Fires once per path a prompt names after an `@`, a directory aside, before the engine reads it; `next(e)` reads it and resolves `{ type }`.",
       "description_source": "docs",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -31286,9 +31574,9 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "Once for each named section of the system prompt. `e.name` is the section's `id` in `prompt.compose`.",
+      "description": "Fires once per named section of the system prompt, when the engine assembles it; `next(e)` resolves to `{ text }` as core computed it.",
       "description_source": "docs",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -31299,9 +31587,9 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "A prompt is submitted",
+      "description": "Fires when a prompt is submitted, before the turn starts.",
       "description_source": "docs",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -31312,9 +31600,9 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "Text is about to go into the prompt box as a draft, or as a dim suggestion",
+      "description": "Fires when a text is proposed as the prompt box's dim suggestion, Tab to take: the engine's guess after a turn, or a plugin's `$.prompt.suggest`.",
       "description_source": "docs",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -31325,9 +31613,9 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "Once for each row the conversation keeps, such as a prompt, a response block, a tool result, or a notice, before it's stored",
+      "description": "Fires once per row a conversation of this session keeps (a prompt, a response block, a tool result, a notice), before it is stored.",
       "description_source": "docs",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -31338,9 +31626,9 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "Another app connects to or disconnects from the session",
+      "description": "Fires when a remote client joins the session's roster of attached surfaces: it said so (ui_attach), or it first asked to draw.",
       "description_source": "docs",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -31351,9 +31639,9 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "The conversation is about to be compacted",
+      "description": "Fires when the conversation is about to be compacted (`/compact`, the threshold, a plugin, or ahead of time); `next(e)` resolves `{ messages }`.",
       "description_source": "docs",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -31364,9 +31652,9 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "Another app connects to or disconnects from the session",
+      "description": "Fires when a client leaves the roster: it detached, or the session ended with it attached (`e.reason`).",
       "description_source": "docs",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -31377,9 +31665,22 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "The session ends, or `/clear`, `/resume`, or `/branch` runs. `e.reason` is `clear`, `resume`, `logout`, `prompt_input_exit`, or `other`. `/branch` reports `resume`.",
+      "description": "Fires once when the session ends (exit, /clear, resume, logout, signal, a `-p` run done), after its SessionEnd settings hooks; `e.reason` says which.",
       "description_source": "docs",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
+      "category": "mods"
+    },
+    {
+      "symbol": "session.load",
+      "type": "mod_event",
+      "first_seen": "2.1.333",
+      "removed_in": null,
+      "status": "active",
+      "provenance": "docs",
+      "confidence": "high",
+      "description": "Fires when the conversation is about to be swapped: a resume, a clear, a branch or a rewind, the person's or a plugin's `$.session.load`.",
+      "description_source": "docs",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -31390,9 +31691,9 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "After each turn, and when a plan limit's percent used changes",
+      "description": "Fires when the engine measures the session and a unit moved: after each main-thread turn, and when a rate-limit window moves a whole point.",
       "description_source": "docs",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -31403,9 +31704,9 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "A message arrives from, or is about to go to, another agent or session. See Send and receive messages between sessions.",
+      "description": "Fires when a delivery reaches the session, before it is queued: a relay's event, a peer's message, a Remote Control prompt, room events; `{ text }`.",
       "description_source": "docs",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -31416,9 +31717,9 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "A message arrives from, or is about to go to, another agent or session. See Send and receive messages between sessions.",
+      "description": "Fires when a plain-text message is about to leave this conversation for another agent or session (the SendMessage tool, or `$.session.send`).",
       "description_source": "docs",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -31429,9 +31730,22 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "Once for each loaded mod, before the first prompt, and again after a reload of that mod. Not after `/clear`, `/resume`, or `/branch`.",
+      "description": "Fires once per process for each loaded plugin, before the first prompt, then once per fresh load of one (never `/clear`); `next(e)` is `{ cwd }`.",
       "description_source": "docs",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
+      "category": "mods"
+    },
+    {
+      "symbol": "session.state",
+      "type": "mod_event",
+      "first_seen": "2.1.333",
+      "removed_in": null,
+      "status": "active",
+      "provenance": "docs",
+      "confidence": "high",
+      "description": "Fires when what the session is doing changes: `busy`, `waiting` on the person (`e.waitingFor` says on what) or `idle`.",
+      "description_source": "docs",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -31442,9 +31756,9 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "The user stops Claude, such as with Esc during a turn. Requires Claude Code v2.1.326 or later.",
+      "description": "Fires when the person presses Stop: Esc or Ctrl+C on a turn, a client's Stop, Ctrl+C at an idle prompt where it stops running scripts.",
       "description_source": "docs",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -31455,9 +31769,9 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "A mod calls `$.settings.read`, or Claude Code builds the session's merged settings. Requires Claude Code v2.1.304 or later on Claude Code's own read and for `e.layers`",
+      "description": "The argument of `$.settings.read({ source })`, and the layers the read is made of, which the engine fills; rewritable, deniable.",
       "description_source": "docs",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -31468,9 +31782,9 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "A skill's text is expanded for Claude",
+      "description": "Fires when the engine expands a skill's prompt for the model (`/name`, the Skill tool, a preload); `next(e)` resolves to `{ text }` as computed.",
       "description_source": "docs",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -31481,9 +31795,9 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "A telemetry record is about to be logged, or one use of a feature is marked. In a mod you install, give a telemetry hook the filter `{ to: 'collector' }`, as in `on('telemetry.log', { to: 'collector' }, hook)`. Without the filter, the mod fails `claude plugin validate`. `*` doesn't match these events.",
+      "description": "Fires when a record is about to be logged to the destination `e.to` names: a plugin's `$.telemetry.log`, or the engine's own events.",
       "description_source": "docs",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -31494,9 +31808,9 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "A telemetry record is about to be logged, or one use of a feature is marked. In a mod you install, give a telemetry hook the filter `{ to: 'collector' }`, as in `on('telemetry.log', { to: 'collector' }, hook)`. Without the filter, the mod fails `claude plugin validate`. `*` doesn't match these events.",
+      "description": "Fires when one use of a feature is marked (`$.telemetry.mark`), as the CLI's own feature events mark one; always for `anthropic`, no `to`.",
       "description_source": "docs",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -31507,9 +31821,9 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "A tool is about to run",
+      "description": "Fires when the engine is about to run a tool.",
       "description_source": "docs",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -31520,9 +31834,9 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "Claude Code decides whether a tool call may run, after the `tool.call` and `PreToolUse` hooks. `next(e)` resolves to the decision the rules, the permission mode, and those hooks reached.",
+      "description": "Fires when the engine decides whether a tool call may run, after the `tool.call` and PreToolUse hooks and before the mode settles an ask.",
       "description_source": "docs",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -31533,9 +31847,9 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "Once for each tool, when its description is first sent to Claude. A second time for an MCP tool when Claude loads it through tool search, with `e.description` set to the text Claude reads for the loaded tool.",
+      "description": "Fires when the engine first renders the tool's schema in a session; `next(e)` resolves to `{ description, isDeferred? }`.",
       "description_source": "docs",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -31546,9 +31860,9 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "Auto mode is about to ask its classifier about a call. Requires Claude Code v2.1.326 or later.",
+      "description": "Fires when auto mode is about to ask its classifier about a call, after every rule, hook and check that only a person may answer.",
       "description_source": "docs",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -31559,9 +31873,9 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "Claude Code builds Claude's tool list, and again when Claude calls a tool. Requires Claude Code v2.1.328 or later.",
+      "description": "Fires once per tool before a loop's first request, and again when its model calls the tool; `next(e)` resolves to `{ isOffered: true }`.",
       "description_source": "docs",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -31572,9 +31886,9 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "An allowed call is about to run. Requires Claude Code v2.1.326 or later.",
+      "description": "Fires when a call has been allowed and is about to run: after `tool.call`, PreToolUse, `tool.check` and whoever settled an ask; never for a refusal.",
       "description_source": "docs",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -31585,9 +31899,21 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "A turn ended",
+      "description": "Fires when a model turn has ended, at the point its duration is reported; `next(e)` resolves to `{ text }`, the answer.",
       "description_source": "docs",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
+      "category": "mods"
+    },
+    {
+      "symbol": "turn.recache",
+      "type": "mod_event",
+      "first_seen": "2.1.333",
+      "removed_in": null,
+      "status": "active",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
       "category": "mods"
     },
     {
@@ -31598,9 +31924,9 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "A turn begins",
+      "description": "Fires when a model turn begins, main's or a subagent's (`e.agentId`), before its first model call; `next(e)` resolves to `{ turnId }`.",
       "description_source": "docs",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -31611,9 +31937,9 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "One request is about to go to the model",
+      "description": "Fires when the engine is about to send a model request of a turn, main's or a subagent's (`e.agentId`); `next(e)` resolves to the whole response.",
       "description_source": "docs",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -31624,9 +31950,9 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "A pane is about to close. `e.id` is the pane and `e.origin.kind` is `plugin`, `person`, or `unload`.",
+      "description": "The argument of `$.ui.close({ id })` with `origin` `plugin`; the engine raises it too, for the person (`person`) and an unload (`unload`).",
       "description_source": "docs",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -31637,9 +31963,9 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "A `Client` element your mod drew failed to load, draw, or run. `e.phase` is `load`, `render`, or `run`, and `e.reason` is the error message. Requires Claude Code v2.1.289 or later.",
+      "description": "Fires when a `Client` THIS plugin drew failed on a surface: its module did not load, its drawing failed, or its code failed after it had drawn.",
       "description_source": "docs",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -31650,9 +31976,9 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "The focused control or the scroll position of a pane or the band is about to change",
+      "description": "Fires before a site's focus ring moves: the person's Tab, arrows or click in a `Pane` or the band; an `autoFocus` element taking it; `$.ui.focus`.",
       "description_source": "docs",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -31663,9 +31989,22 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "A `Button`, `Input`, or `Select` a mod drew is used",
+      "description": "Fires when an `Input` a render hook drew changes or is submitted; `e` is `{ plugin, element, component, surface, kind, value }`.",
       "description_source": "docs",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
+      "category": "mods"
+    },
+    {
+      "symbol": "ui.key",
+      "type": "mod_event",
+      "first_seen": "2.1.333",
+      "removed_in": null,
+      "status": "active",
+      "provenance": "docs",
+      "confidence": "high",
+      "description": "Fires in the terminal for a key pressed at the prompt, in a `Pane` or in the band, before anything on screen handles it.",
+      "description_source": "docs",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -31676,9 +32015,9 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "A `Client` element posts data to its mod",
+      "description": "Fires when a `Client` THIS plugin drew posts from its surface module (`surface.post(data)`); only this plugin's hooks see it.",
       "description_source": "docs",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -31687,10 +32026,11 @@
       "first_seen": "2.1.332",
       "removed_in": null,
       "status": "active",
-      "provenance": "binary",
-      "confidence": "medium",
-      "description": "",
-      "source_url": null,
+      "provenance": "docs",
+      "confidence": "high",
+      "description": "Fires in the terminal before one of Claude Code's own upsell or hint toasts shows; `next(e)` resolves to `{ isShown: true }`.",
+      "description_source": "docs",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -31701,9 +32041,9 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "The user clicks a part of your mod's backdrop that the app doesn't cover. Requires Claude Code v2.1.326 or later.",
+      "description": "Fires when the person clicks or taps the backdrop where no part of the app covers it.",
       "description_source": "docs",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -31714,9 +32054,9 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "A `Button`, `Input`, or `Select` a mod drew is used",
+      "description": "Fires when a `Button` a render hook drew is pressed on a surface; `e` is `{ plugin, element, component, surface }`, `element` the button's `key`.",
       "description_source": "docs",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -31727,9 +32067,9 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "A render site is about to be drawn",
+      "description": "Fires when the engine is about to draw a component: once per input value (props, viewport width), plugin load or `$.ui.invalidate(\"ui.render\")`.",
       "description_source": "docs",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -31740,9 +32080,9 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "Mods load, once for each app, render site, and mod. The result is the element table that `$.ui.resolve(e)` reads.",
+      "description": "Fires when the plugins load (not per draw), once per surface, component and plugin: `e` names the surface and component, never the props.",
       "description_source": "docs",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -31753,9 +32093,9 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "The focused control or the scroll position of a pane or the band is about to change",
+      "description": "Fires before a site's window moves: the person's wheel or scroll keys on a `Pane` body or the `AbovePrompt` band, at its edges too; `$.ui.scroll`.",
       "description_source": "docs",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -31766,15 +32106,40 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "A `Button`, `Input`, or `Select` a mod drew is used",
+      "description": "Fires when a `Select` a render hook drew is picked from; `e` is `{ plugin, element, component, surface, value }`.",
       "description_source": "docs",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
       "symbol": "ui.tip",
       "type": "mod_event",
       "first_seen": "2.1.332",
+      "removed_in": null,
+      "status": "active",
+      "provenance": "docs",
+      "confidence": "high",
+      "description": "Fires in the terminal when the spinner's next tip is due, once a submission has settled; `next(e)` resolves to `{ id }`, null for no tip.",
+      "description_source": "docs",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
+      "category": "mods"
+    },
+    {
+      "symbol": "ui.title",
+      "type": "mod_event",
+      "first_seen": "2.1.333",
+      "removed_in": null,
+      "status": "active",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "mods"
+    },
+    {
+      "symbol": "ui.verbs",
+      "type": "mod_event",
+      "first_seen": "2.1.333",
       "removed_in": null,
       "status": "active",
       "provenance": "binary",
@@ -31789,10 +32154,11 @@
       "first_seen": "2.1.330",
       "removed_in": null,
       "status": "active",
-      "provenance": "binary",
-      "confidence": "medium",
-      "description": "",
-      "source_url": null,
+      "provenance": "docs",
+      "confidence": "high",
+      "description": "Fires when the engine asks which version control system a folder uses; `next(e)` resolves to the working copy (VcsWorkingCopy) or null.",
+      "description_source": "docs",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -31801,10 +32167,11 @@
       "first_seen": "2.1.330",
       "removed_in": null,
       "status": "active",
-      "provenance": "binary",
-      "confidence": "medium",
-      "description": "",
-      "source_url": null,
+      "provenance": "docs",
+      "confidence": "high",
+      "description": "Fires when a mod asks what changed in a working copy, as `/diff` does where `vcs.detect` names a system other than Git; match it on `vcs`.",
+      "description_source": "docs",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -31813,10 +32180,11 @@
       "first_seen": "2.1.330",
       "removed_in": null,
       "status": "active",
-      "provenance": "binary",
-      "confidence": "medium",
-      "description": "",
-      "source_url": null,
+      "provenance": "docs",
+      "confidence": "high",
+      "description": "Fires when a working copy is needed, before anything is made: for a subagent run with `isolation: \"worktree\"` (the Agent tool, a workflow's `agent()`), or for a session: by EnterWorktree, the `--worktree` flag, a Remote Control spawn in a worktree, or an app that is about to open one.",
+      "description_source": "docs",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -31825,10 +32193,11 @@
       "first_seen": "2.1.330",
       "removed_in": null,
       "status": "active",
-      "provenance": "binary",
-      "confidence": "medium",
-      "description": "",
-      "source_url": null,
+      "provenance": "docs",
+      "confidence": "high",
+      "description": "Fires when the working copies of the repository holding `path` are asked for: EnterWorktree is to enter one by its path, a mod calls `$.vcs.list`, or a session recorded in a mod's copy is resumed after a restart.",
+      "description_source": "docs",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -31837,10 +32206,11 @@
       "first_seen": "2.1.330",
       "removed_in": null,
       "status": "active",
-      "provenance": "binary",
-      "confidence": "medium",
-      "description": "",
-      "source_url": null,
+      "provenance": "docs",
+      "confidence": "high",
+      "description": "Fires when the engine would take a working copy away: it read clean with nothing unpublished, or what it holds is to be discarded (`isDiscard`).",
+      "description_source": "docs",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -31849,10 +32219,11 @@
       "first_seen": "2.1.330",
       "removed_in": null,
       "status": "active",
-      "provenance": "binary",
-      "confidence": "medium",
-      "description": "",
-      "source_url": null,
+      "provenance": "docs",
+      "confidence": "high",
+      "description": "Fires when the engine asks what changed in a working copy and what removing it would lose: the subagent or the Remote Control session that worked there ended, ExitWorktree is to remove the session's, or the session is exiting inside it.",
+      "description_source": "docs",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -31864,7 +32235,7 @@
       "provenance": "docs",
       "confidence": "high",
       "description": "",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -31876,7 +32247,7 @@
       "provenance": "docs",
       "confidence": "high",
       "description": "",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -31910,10 +32281,10 @@
       "first_seen": "2.1.242",
       "removed_in": null,
       "status": "active",
-      "provenance": "docs",
+      "provenance": "changelog",
       "confidence": "high",
       "description": "",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "mods"
     },
     {
@@ -31925,7 +32296,7 @@
       "provenance": "docs",
       "confidence": "high",
       "description": "",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -31937,7 +32308,7 @@
       "provenance": "docs",
       "confidence": "high",
       "description": "",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -31949,7 +32320,7 @@
       "provenance": "docs",
       "confidence": "high",
       "description": "",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -31961,7 +32332,7 @@
       "provenance": "docs",
       "confidence": "high",
       "description": "",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -31973,7 +32344,7 @@
       "provenance": "docs",
       "confidence": "high",
       "description": "",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -31985,7 +32356,7 @@
       "provenance": "docs",
       "confidence": "high",
       "description": "",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -31997,7 +32368,7 @@
       "provenance": "docs",
       "confidence": "high",
       "description": "",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -32006,10 +32377,11 @@
       "first_seen": "2.1.265",
       "removed_in": null,
       "status": "active",
-      "provenance": "docs",
+      "provenance": "changelog",
       "confidence": "high",
-      "description": "",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "description": "Added `dispose()` to what a mod's `$.command.register`, `$.tool.register` and `$.agent.register` calls return",
+      "description_source": "changelog",
+      "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "mods"
     },
     {
@@ -32021,7 +32393,7 @@
       "provenance": "docs",
       "confidence": "high",
       "description": "",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -32033,7 +32405,7 @@
       "provenance": "docs",
       "confidence": "high",
       "description": "",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -32045,7 +32417,7 @@
       "provenance": "docs",
       "confidence": "high",
       "description": "",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -32069,7 +32441,7 @@
       "provenance": "docs",
       "confidence": "high",
       "description": "",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -32082,6 +32454,42 @@
       "confidence": "high",
       "description": "",
       "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
+      "category": "mods"
+    },
+    {
+      "symbol": "$.feedback.discard",
+      "type": "mod_method",
+      "first_seen": "2.1.333",
+      "removed_in": null,
+      "status": "active",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "mods"
+    },
+    {
+      "symbol": "$.feedback.draft",
+      "type": "mod_method",
+      "first_seen": "2.1.333",
+      "removed_in": null,
+      "status": "active",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "mods"
+    },
+    {
+      "symbol": "$.feedback.review",
+      "type": "mod_method",
+      "first_seen": "2.1.333",
+      "removed_in": null,
+      "status": "active",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
       "category": "mods"
     },
     {
@@ -32105,7 +32513,20 @@
       "provenance": "docs",
       "confidence": "high",
       "description": "",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
+      "category": "mods"
+    },
+    {
+      "symbol": "$.fs.copy",
+      "type": "mod_method",
+      "first_seen": "2.1.333",
+      "removed_in": null,
+      "status": "active",
+      "provenance": "changelog",
+      "confidence": "high",
+      "description": "Added `$.fs.remove`, `$.fs.rename`, `$.fs.copy` and byte writes on `$.fs.write` for mods",
+      "description_source": "changelog",
+      "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "mods"
     },
     {
@@ -32117,7 +32538,7 @@
       "provenance": "docs",
       "confidence": "high",
       "description": "",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -32129,7 +32550,7 @@
       "provenance": "docs",
       "confidence": "high",
       "description": "",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -32141,7 +32562,33 @@
       "provenance": "docs",
       "confidence": "high",
       "description": "",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
+      "category": "mods"
+    },
+    {
+      "symbol": "$.fs.remove",
+      "type": "mod_method",
+      "first_seen": "2.1.333",
+      "removed_in": null,
+      "status": "active",
+      "provenance": "changelog",
+      "confidence": "high",
+      "description": "Added compare-and-set for files in mods: `$.fs.stat` returns a `version`, and `$.fs.write` and `$.fs.remove` accept `ifVersion`",
+      "description_source": "changelog",
+      "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
+      "category": "mods"
+    },
+    {
+      "symbol": "$.fs.rename",
+      "type": "mod_method",
+      "first_seen": "2.1.333",
+      "removed_in": null,
+      "status": "active",
+      "provenance": "changelog",
+      "confidence": "high",
+      "description": "Added `$.fs.remove`, `$.fs.rename`, `$.fs.copy` and byte writes on `$.fs.write` for mods",
+      "description_source": "changelog",
+      "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "mods"
     },
     {
@@ -32150,10 +32597,11 @@
       "first_seen": "2.1.242",
       "removed_in": null,
       "status": "active",
-      "provenance": "docs",
+      "provenance": "changelog",
       "confidence": "high",
-      "description": "",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "description": "Added compare-and-set for files in mods: `$.fs.stat` returns a `version`, and `$.fs.write` and `$.fs.remove` accept `ifVersion`",
+      "description_source": "changelog",
+      "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "mods"
     },
     {
@@ -32162,10 +32610,11 @@
       "first_seen": "2.1.267",
       "removed_in": null,
       "status": "active",
-      "provenance": "docs",
+      "provenance": "changelog",
       "confidence": "high",
-      "description": "",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "description": "Added compare-and-set for files in mods: `$.fs.stat` returns a `version`, and `$.fs.write` and `$.fs.remove` accept `ifVersion`",
+      "description_source": "changelog",
+      "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "mods"
     },
     {
@@ -32177,6 +32626,19 @@
       "provenance": "changelog",
       "confidence": "high",
       "description": "",
+      "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
+      "category": "mods"
+    },
+    {
+      "symbol": "$.http.stream",
+      "type": "mod_method",
+      "first_seen": "2.1.333",
+      "removed_in": null,
+      "status": "active",
+      "provenance": "changelog",
+      "confidence": "high",
+      "description": "Added `$.http.stream` for mods to read a response body as it arrives, `{ base64 }` request bodies on `$.http.fetch`, and `timeoutMs` (up to ten minutes) and `redirect: \"manual\"` on `$.http.fetch`",
+      "description_source": "changelog",
       "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "mods"
     },
@@ -32213,7 +32675,7 @@
       "provenance": "docs",
       "confidence": "high",
       "description": "",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -32254,6 +32716,19 @@
       "category": "mods"
     },
     {
+      "symbol": "$.model.stream",
+      "type": "mod_method",
+      "first_seen": "2.1.333",
+      "removed_in": null,
+      "status": "active",
+      "provenance": "changelog",
+      "confidence": "high",
+      "description": "Added `$.model.stream` for mods: a model completion read piece by piece as it is written",
+      "description_source": "changelog",
+      "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
+      "category": "mods"
+    },
+    {
       "symbol": "$.plugin.name",
       "type": "mod_method",
       "first_seen": "2.1.301",
@@ -32263,7 +32738,7 @@
       "provenance": "docs",
       "confidence": "medium",
       "description": "",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -32276,7 +32751,7 @@
       "provenance": "docs",
       "confidence": "medium",
       "description": "",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -32288,7 +32763,7 @@
       "provenance": "docs",
       "confidence": "high",
       "description": "",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -32300,7 +32775,7 @@
       "provenance": "docs",
       "confidence": "high",
       "description": "",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -32325,7 +32800,7 @@
       "provenance": "docs",
       "confidence": "high",
       "description": "",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -32337,7 +32812,7 @@
       "provenance": "docs",
       "confidence": "high",
       "description": "",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -32359,10 +32834,10 @@
       "first_seen": "2.1.311",
       "removed_in": null,
       "status": "active",
-      "provenance": "binary",
-      "confidence": "medium",
+      "provenance": "docs",
+      "confidence": "high",
       "description": "",
-      "source_url": null,
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -32374,7 +32849,7 @@
       "provenance": "docs",
       "confidence": "high",
       "description": "",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -32383,10 +32858,11 @@
       "first_seen": "2.1.242",
       "removed_in": null,
       "status": "active",
-      "provenance": "docs",
+      "provenance": "changelog",
       "confidence": "high",
-      "description": "",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "description": "Added `consent` to `$.prompt.submit` and `next.origin.isByPerson` for mods: a prompt sent in answer to your press, typed command or answer counts as a turn you started",
+      "description_source": "changelog",
+      "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "mods"
     },
     {
@@ -32398,7 +32874,19 @@
       "provenance": "docs",
       "confidence": "high",
       "description": "",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
+      "category": "mods"
+    },
+    {
+      "symbol": "$.registration.dispose",
+      "type": "mod_method",
+      "first_seen": "2.1.333",
+      "removed_in": null,
+      "status": "active",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
       "category": "mods"
     },
     {
@@ -32419,10 +32907,22 @@
       "first_seen": "2.1.257",
       "removed_in": null,
       "status": "active",
-      "provenance": "docs",
+      "provenance": "changelog",
       "confidence": "high",
       "description": "",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
+      "category": "mods"
+    },
+    {
+      "symbol": "$.session.awake",
+      "type": "mod_method",
+      "first_seen": "2.1.333",
+      "removed_in": null,
+      "status": "active",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
       "category": "mods"
     },
     {
@@ -32434,7 +32934,7 @@
       "provenance": "docs",
       "confidence": "high",
       "description": "",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -32446,7 +32946,7 @@
       "provenance": "docs",
       "confidence": "high",
       "description": "",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -32458,7 +32958,7 @@
       "provenance": "docs",
       "confidence": "high",
       "description": "",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -32480,10 +32980,24 @@
       "first_seen": "2.1.326",
       "removed_in": null,
       "status": "active",
-      "provenance": "docs",
+      "provenance": "changelog",
       "confidence": "high",
-      "description": "",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "description": "Added a `session.state` event for mods (busy, waiting, idle), with `state` on `$.session.info()`; existing `*` and `session.*` hooks start hearing it",
+      "description_source": "changelog",
+      "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
+      "category": "mods"
+    },
+    {
+      "symbol": "$.session.load",
+      "type": "mod_method",
+      "first_seen": "2.1.333",
+      "removed_in": null,
+      "status": "active",
+      "provenance": "changelog",
+      "confidence": "high",
+      "description": "Added `$.session.load` for mods to resume, clear, branch or rewind the conversation between turns",
+      "description_source": "changelog",
+      "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "mods"
     },
     {
@@ -32492,10 +33006,10 @@
       "first_seen": "2.1.328",
       "removed_in": null,
       "status": "active",
-      "provenance": "binary",
-      "confidence": "medium",
+      "provenance": "docs",
+      "confidence": "high",
       "description": "",
-      "source_url": null,
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -32504,10 +33018,11 @@
       "first_seen": "2.1.242",
       "removed_in": null,
       "status": "active",
-      "provenance": "docs",
+      "provenance": "changelog",
       "confidence": "high",
-      "description": "",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "description": "Added `name` and `data` to the rows a mod appends with `$.session.append`, read back with `$.session.messages({ name })`; a named row may have no content",
+      "description_source": "changelog",
+      "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "mods"
     },
     {
@@ -32519,7 +33034,7 @@
       "provenance": "docs",
       "confidence": "high",
       "description": "",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -32531,7 +33046,7 @@
       "provenance": "docs",
       "confidence": "high",
       "description": "",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -32543,7 +33058,7 @@
       "provenance": "docs",
       "confidence": "high",
       "description": "",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -32555,7 +33070,7 @@
       "provenance": "docs",
       "confidence": "high",
       "description": "",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -32567,7 +33082,7 @@
       "provenance": "docs",
       "confidence": "high",
       "description": "",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -32576,10 +33091,10 @@
       "first_seen": "2.1.246",
       "removed_in": null,
       "status": "active",
-      "provenance": "binary",
-      "confidence": "medium",
+      "provenance": "docs",
+      "confidence": "high",
       "description": "",
-      "source_url": null,
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -32591,7 +33106,7 @@
       "provenance": "docs",
       "confidence": "high",
       "description": "",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -32603,7 +33118,7 @@
       "provenance": "docs",
       "confidence": "high",
       "description": "",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -32627,7 +33142,20 @@
       "provenance": "docs",
       "confidence": "high",
       "description": "",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
+      "category": "mods"
+    },
+    {
+      "symbol": "$.session.waitUntil",
+      "type": "mod_method",
+      "first_seen": "2.1.333",
+      "removed_in": null,
+      "status": "active",
+      "provenance": "changelog",
+      "confidence": "high",
+      "description": "Added `$.session.waitUntil` for mods, so `claude -p` and SDK runs wait up to 30 seconds at exit for work a mod registers",
+      "description_source": "changelog",
+      "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "mods"
     },
     {
@@ -32639,7 +33167,7 @@
       "provenance": "docs",
       "confidence": "high",
       "description": "",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -32651,7 +33179,7 @@
       "provenance": "docs",
       "confidence": "high",
       "description": "",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -32660,10 +33188,11 @@
       "first_seen": "2.1.281",
       "removed_in": null,
       "status": "active",
-      "provenance": "docs",
+      "provenance": "changelog",
       "confidence": "high",
-      "description": "",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "description": "Added `lasts: \"transcript\"` to `$.state.set`, so a mod's value comes back on resume and fork, follows a rewind and survives compaction",
+      "description_source": "changelog",
+      "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "mods"
     },
     {
@@ -32675,7 +33204,7 @@
       "provenance": "docs",
       "confidence": "high",
       "description": "",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -32687,7 +33216,7 @@
       "provenance": "docs",
       "confidence": "high",
       "description": "",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -32699,7 +33228,7 @@
       "provenance": "docs",
       "confidence": "high",
       "description": "",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -32711,7 +33240,7 @@
       "provenance": "docs",
       "confidence": "high",
       "description": "",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -32723,7 +33252,7 @@
       "provenance": "docs",
       "confidence": "high",
       "description": "",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -32735,7 +33264,7 @@
       "provenance": "docs",
       "confidence": "high",
       "description": "",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -32747,7 +33276,7 @@
       "provenance": "docs",
       "confidence": "high",
       "description": "",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -32759,7 +33288,7 @@
       "provenance": "docs",
       "confidence": "high",
       "description": "",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -32795,7 +33324,7 @@
       "provenance": "docs",
       "confidence": "high",
       "description": "",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -32820,7 +33349,19 @@
       "provenance": "docs",
       "confidence": "high",
       "description": "",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
+      "category": "mods"
+    },
+    {
+      "symbol": "$.turn.background",
+      "type": "mod_method",
+      "first_seen": "2.1.333",
+      "removed_in": null,
+      "status": "active",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
       "category": "mods"
     },
     {
@@ -32832,7 +33373,7 @@
       "provenance": "docs",
       "confidence": "high",
       "description": "",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -32844,13 +33385,13 @@
       "provenance": "docs",
       "confidence": "high",
       "description": "",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
-      "symbol": "$.ui.cancelNotify",
+      "symbol": "$.ui.browse",
       "type": "mod_method",
-      "first_seen": "2.1.321",
+      "first_seen": "2.1.333",
       "removed_in": null,
       "status": "active",
       "provenance": "binary",
@@ -32860,15 +33401,28 @@
       "category": "mods"
     },
     {
-      "symbol": "$.ui.close",
+      "symbol": "$.ui.cancelNotify",
       "type": "mod_method",
-      "first_seen": "2.1.265",
+      "first_seen": "2.1.321",
       "removed_in": null,
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
       "description": "",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
+      "category": "mods"
+    },
+    {
+      "symbol": "$.ui.close",
+      "type": "mod_method",
+      "first_seen": "2.1.265",
+      "removed_in": null,
+      "status": "active",
+      "provenance": "changelog",
+      "confidence": "high",
+      "description": "Added `wait` to `$.ui.open` for mods: the call resolves when the pane closes, with the `value` passed to `$.ui.close`",
+      "description_source": "changelog",
+      "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "mods"
     },
     {
@@ -32880,7 +33434,7 @@
       "provenance": "docs",
       "confidence": "high",
       "description": "",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -32892,7 +33446,7 @@
       "provenance": "docs",
       "confidence": "high",
       "description": "",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -32916,7 +33470,7 @@
       "provenance": "docs",
       "confidence": "high",
       "description": "",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -32928,7 +33482,7 @@
       "provenance": "docs",
       "confidence": "high",
       "description": "",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -32965,7 +33519,7 @@
       "provenance": "docs",
       "confidence": "high",
       "description": "",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -32977,7 +33531,20 @@
       "provenance": "docs",
       "confidence": "high",
       "description": "",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
+      "category": "mods"
+    },
+    {
+      "symbol": "$.ui.render",
+      "type": "mod_method",
+      "first_seen": "2.1.333",
+      "removed_in": null,
+      "status": "active",
+      "provenance": "changelog",
+      "confidence": "high",
+      "description": "Added `$.ui.render` so a mod can draw a component that other mods wrap, restyle or replace",
+      "description_source": "changelog",
+      "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "mods"
     },
     {
@@ -32989,7 +33556,7 @@
       "provenance": "docs",
       "confidence": "high",
       "description": "",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -33001,7 +33568,7 @@
       "provenance": "docs",
       "confidence": "high",
       "description": "",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -33026,7 +33593,7 @@
       "provenance": "docs",
       "confidence": "high",
       "description": "",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -33035,10 +33602,11 @@
       "first_seen": "2.1.242",
       "removed_in": null,
       "status": "active",
-      "provenance": "docs",
+      "provenance": "changelog",
       "confidence": "high",
-      "description": "",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "description": "Added `place`, `key` and `priority` options to `$.ui.toast`, so a mod can keep, replace and remove one line on the notification bar",
+      "description_source": "changelog",
+      "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "mods"
     },
     {
@@ -33060,10 +33628,10 @@
       "first_seen": "2.1.330",
       "removed_in": null,
       "status": "active",
-      "provenance": "binary",
-      "confidence": "medium",
+      "provenance": "docs",
+      "confidence": "high",
       "description": "",
-      "source_url": null,
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -33072,10 +33640,10 @@
       "first_seen": "2.1.330",
       "removed_in": null,
       "status": "active",
-      "provenance": "binary",
-      "confidence": "medium",
+      "provenance": "docs",
+      "confidence": "high",
       "description": "",
-      "source_url": null,
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -33084,10 +33652,10 @@
       "first_seen": "2.1.330",
       "removed_in": null,
       "status": "active",
-      "provenance": "binary",
-      "confidence": "medium",
+      "provenance": "docs",
+      "confidence": "high",
       "description": "",
-      "source_url": null,
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -33096,10 +33664,10 @@
       "first_seen": "2.1.330",
       "removed_in": null,
       "status": "active",
-      "provenance": "binary",
-      "confidence": "medium",
+      "provenance": "docs",
+      "confidence": "high",
       "description": "",
-      "source_url": null,
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -33108,10 +33676,10 @@
       "first_seen": "2.1.330",
       "removed_in": null,
       "status": "active",
-      "provenance": "binary",
-      "confidence": "medium",
+      "provenance": "docs",
+      "confidence": "high",
       "description": "",
-      "source_url": null,
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -33120,10 +33688,10 @@
       "first_seen": "2.1.330",
       "removed_in": null,
       "status": "active",
-      "provenance": "binary",
-      "confidence": "medium",
+      "provenance": "docs",
+      "confidence": "high",
       "description": "",
-      "source_url": null,
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -33135,7 +33703,7 @@
       "provenance": "docs",
       "confidence": "high",
       "description": "",
-      "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
     },
     {
@@ -33172,6 +33740,30 @@
       "confidence": "high",
       "description": "",
       "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "category": "mods"
+    },
+    {
+      "symbol": "Annotation",
+      "type": "mod_render_site",
+      "first_seen": "2.1.333",
+      "removed_in": null,
+      "status": "active",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "mods"
+    },
+    {
+      "symbol": "Ask",
+      "type": "mod_render_site",
+      "first_seen": "2.1.333",
+      "removed_in": null,
+      "status": "active",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
       "category": "mods"
     },
     {
@@ -33259,6 +33851,18 @@
       "category": "mods"
     },
     {
+      "symbol": "CommandRow",
+      "type": "mod_render_site",
+      "first_seen": "2.1.333",
+      "removed_in": null,
+      "status": "active",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "mods"
+    },
+    {
       "symbol": "ContextMenu",
       "type": "mod_render_site",
       "first_seen": "2.1.326",
@@ -33304,6 +33908,18 @@
       "confidence": "high",
       "description": "",
       "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "category": "mods"
+    },
+    {
+      "symbol": "Placeholder",
+      "type": "mod_render_site",
+      "first_seen": "2.1.333",
+      "removed_in": null,
+      "status": "active",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
       "category": "mods"
     },
     {
