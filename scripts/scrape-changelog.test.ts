@@ -776,6 +776,43 @@ describe('isSubprocessFlagBullet', () => {
 });
 
 describe('enrichSymbols', () => {
+  it('describes a mods method only with a bullet that opens with it', () => {
+    const described = (bullet: string, symbol: string) =>
+      enrichSymbols(
+        collectChangelogSymbols([{ version: '2.1.333', bullets: [bullet] }]),
+        { $generated_by: '', source_pages: [], symbols: [] },
+        '2.1.333'
+      ).find((r) => r.symbol === symbol);
+    for (const [bullet, symbol] of [
+      ['- Added `$.ui.notify` for mods: raises a notification', '$.ui.notify'],
+      ['- Added `$.ui.view({ agentId })` for mods: shows a transcript', '$.ui.view'],
+      ['- Added a `$.ui.thing` method for mods', '$.ui.thing'],
+      [
+        '- Added `$.fs.remove`, `$.fs.rename`, `$.fs.copy` and byte writes on `$.fs.write`',
+        '$.fs.copy',
+      ],
+      ['- Added `$.fs.remove` and `$.fs.rename` for mods', '$.fs.rename'],
+    ] as const) {
+      expect(described(bullet, symbol)?.description, bullet).toBe(bullet.slice(2));
+      expect(described(bullet, symbol)?.description_source).toBe('changelog');
+    }
+    // The bullet describes a change to the method, not the method.
+    for (const [bullet, symbol] of [
+      ['- Added `place`, `key` and `priority` options to `$.ui.toast`', '$.ui.toast'],
+      ['- Added prompt caching to `$.model.complete` for mods', '$.model.complete'],
+      ['- Added `$.fs.remove`, `$.fs.rename` and byte writes on `$.fs.write`', '$.fs.write'],
+      ['- Added `wait` to `$.ui.open` for mods', '$.ui.open'],
+    ] as const) {
+      const record = described(bullet, symbol);
+      expect(record?.description, bullet).toBe('');
+      expect(record?.description_source).toBeUndefined();
+      expect(record?.confidence).toBe('high');
+    }
+    // Another type keeps any introducing bullet.
+    const env = '- Added a way out: set `CLAUDE_CODE_OUT=1`';
+    expect(described(env, 'CLAUDE_CODE_OUT')?.description).toBe(env.slice(2));
+  });
+
   const blocks = [
     { version: '2.1.0', bullets: ['- Improved `--incident` behavior'] },
     {
