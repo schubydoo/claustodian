@@ -25,8 +25,14 @@ import {
   loadDocsHistory,
 } from './docs-history.js';
 import { runCli } from './lib.js';
+import { MODS_TYPES_PAGE, MODS_TYPES_URL, parseModsTypes } from './mods-types.js';
 
 export const DOCS_BASE = 'https://code.claude.com/docs/en/';
+
+/** The official URL a page is read from, which a record from it cites. */
+export function docUrl(page: string): string {
+  return page === MODS_TYPES_PAGE ? MODS_TYPES_URL : `${DOCS_BASE}${page}.md`;
+}
 
 /** Reference pages, in priority order — the first page to define a symbol wins. */
 export const DOC_PAGES = [
@@ -48,6 +54,8 @@ export const DOC_PAGES = [
   'settings',
   'settings-reference',
   'plugins/mods/reference',
+  // Not a docs page: the declarations the mods reference page points to for its lists.
+  MODS_TYPES_PAGE,
   'self-hosted-environments-reference',
   'monitoring-usage',
   'plugin-evals',
@@ -108,7 +116,8 @@ export const PAGE_MIN_SYMBOLS: Partial<Record<(typeof DOC_PAGES)[number], number
   'plugins/cli-reference': 10,
   'plugins/manifest-reference': 2,
   'remote-control': 1,
-  'plugins/mods/reference': 40,
+  'plugins/mods/reference': 11,
+  [MODS_TYPES_PAGE]: 90,
   'self-hosted-environments-reference': 25,
   'monitoring-usage': 10,
   'plugin-evals': 2,
@@ -119,14 +128,14 @@ export const PAGE_MIN_SYMBOLS: Partial<Record<(typeof DOC_PAGES)[number], number
 
 /**
  * Floors per symbol TYPE, for a type that shares a page with a larger one. The mods
- * reference page holds both its method table and its event tables, and the method
- * rows alone clear that page's floor, so an emptied Events section would pass it. The
+ * type declarations hold the methods, the events and the elements, and the methods alone
+ * clear that page's floor, so an emptied event list would pass it. The
  * hooks page has no page floor, so `hook_event` is its only guard. Set near half the
  * present yield, as the page floors are.
  */
 export const TYPE_MIN_SYMBOLS: Partial<Record<DocSymbolType, number>> = {
-  mod_method: 40,
-  mod_event: 20,
+  mod_method: 50,
+  mod_event: 30,
   mod_render_site: 8,
   mod_element: 6,
   hook_event: 16,
@@ -809,71 +818,6 @@ function assertReadableRow(
 }
 
 /**
- * The "Mods API methods" table of the mods reference page. Each row names a
- * namespace (`` `$.ui` ``, sometimes as a link) and lists its methods in backticks,
- * often followed by notes that backtick other words: `$.agent` lists status values,
- * and `$.state` names helper functions. So only the LEADING run of backticked words
- * (optionally written as calls, optionally as a link such as `$.ui`'s
- * [`place`](…)) joined by commas, "and" or "or" is read, which is the method list
- * on every row.
- *
- * No row dates a method: a version in a note (`$.agent`'s v2.1.289) dates the note.
- * The rows carry no per-method description either, so the description is empty and
- * the binary lane dates the record.
- */
-function parseModsReferencePage(page: string, markdown: string): DocEntry[] {
-  const entries: DocEntry[] = [];
-  let inSection = false;
-  for (const line of markdown.split('\n')) {
-    const heading = /^##\s+(.*)$/.exec(line);
-    if (heading) {
-      inSection = (heading[1] as string).trim() === 'Mods API methods';
-      continue;
-    }
-    if (!inSection || !/^\s*\|/.test(line) || /^\s*\|\s*:?-{1,}/.test(line)) continue;
-    const [namespaceCell, methodsCell] = splitTableRow(line)
-      .slice(1, -1)
-      .map((c) => c.trim());
-    if (namespaceCell === 'Namespace') continue; // the header row
-    const namespace = /`\$\.([a-z][a-zA-Z0-9]*)`/.exec(namespaceCell ?? '')?.[1];
-    const run =
-      /^[^`[]*((?:(?:`[a-z][a-zA-Z0-9]*(?:\(\))?`|\[`[a-z][a-zA-Z0-9]*(?:\(\))?`\]\([^)\s]*\))(?:,\s*(?:(?:and|or)\s+)?|\s+(?:and|or)\s+)?)+)/.exec(
-        methodsCell ?? ''
-      );
-    const leading = run?.[1];
-    // A list that stops at a backtick or a link stopped at a name it cannot read, so
-    // the rest of the list would be lost; the notes after a whole list start with prose.
-    // The prefix stops at `[` too, so a linked FIRST name is read as a link and not as
-    // a backticked name that ends the run at its `]`.
-    const cutShort = run !== null && /^[`[]/.test(run.input.slice(run[0].length));
-    // Every row of this table names methods, so a row this cannot read is a parser
-    // gap, not an empty row. The page floor only catches a large loss.
-    if (namespace === undefined || leading === undefined || cutShort) {
-      throw new Error(
-        `Docs page "${page}": a row of the "Mods API methods" table has no readable ` +
-          `namespace or method list: ${line.trim()}. Read the page and fix ` +
-          'parseModsReferencePage.'
-      );
-    }
-    for (const match of leading.matchAll(/`([a-z][a-zA-Z0-9]*)(?:\(\))?`/g)) {
-      entries.push({
-        symbol: `$.${namespace}.${match[1] as string}`,
-        type: 'mod_method',
-        description: '',
-        doc_min_version: null,
-        doc_page: page,
-      });
-    }
-  }
-  return [
-    ...entries,
-    ...parseModsEventTables(page, markdown),
-    ...parseModsRenderSiteTable(page, markdown),
-    ...parseModsElementTable(page, markdown),
-  ];
-}
-
-/**
  * The "Render sites" table of the mods reference page. Its first cell names one site
  * or more in backticks, joined by commas or "and" (`` `ToolUse`, `ToolResult`, `ToolGroup` ``,
  * sometimes as a link), and nothing else. One exception: the names can be followed by a
@@ -932,131 +876,6 @@ function parseModsRenderSiteTable(page: string, markdown: string): DocEntry[] {
         type: 'mod_render_site',
         description: '',
         doc_min_version: minVersion(line),
-        doc_page: page,
-      });
-    }
-  }
-  return entries;
-}
-
-/**
- * The "Elements" table of the mods reference page: the one table in that section
- * whose first header cell is "Element". Its first cell names one element in backticks,
- * plainly or as a link. The section also holds tables of props (`borderStyle`, spacing
- * steps, typography), which are not elements and are skipped by their header. A second
- * "Element" table, a table headed like one, and a first cell holding anything but an
- * element name stop the run. The records carry no description: the other cells list
- * props and apps. A "Requires Claude Code vX" note in the row dates the element.
- */
-function parseModsElementTable(page: string, markdown: string): DocEntry[] {
-  const entries: DocEntry[] = [];
-  const refuse = (what: string, line: string): never => {
-    throw new Error(
-      `Docs page "${page}": ${what}: ${line.trim()}. Read the page and fix parseModsElementTable.`
-    );
-  };
-  const cellOfName = /^(?:\[`([A-Za-z]+)`\]\([^)\s]*\)|`([A-Za-z]+)`)$/;
-  let inSection = false;
-  let inFence = false;
-  let inTable = false;
-  let elementTable = false;
-  let elementTables = 0;
-  for (const line of markdown.split('\n')) {
-    if (/^\s*(```|~~~)/.test(line)) inFence = !inFence;
-    if (inFence) continue;
-    if (!/^\s*\|/.test(line)) {
-      inTable = false;
-      const heading = /^##\s+(.*)$/.exec(line);
-      if (heading) inSection = (heading[1] as string).trim() === 'Elements';
-      continue;
-    }
-    if (!inSection || /^\s*\|\s*:?-{1,}/.test(line)) continue;
-    const nameCell = (splitTableRow(line).slice(1, -1)[0] ?? '').trim();
-    if (!inTable) {
-      inTable = true;
-      elementTable = nameCell === 'Element';
-      // A prop table is headed by the prop; a header that names elements some other way
-      // would hide a split of the Element table, so it stops the run.
-      if (!elementTable && /element/i.test(nameCell)) {
-        refuse('the Elements section holds a table headed like an element table', line);
-      }
-      if (elementTable && ++elementTables > 1)
-        refuse('the Elements section holds a second Element table', line);
-      continue;
-    }
-    if (!elementTable) continue;
-    const match = cellOfName.exec(nameCell);
-    if (!match)
-      refuse('a row of the Elements table holds something other than an element name', line);
-    entries.push({
-      symbol: (match?.[1] ?? match?.[2]) as string,
-      type: 'mod_element',
-      description: '',
-      doc_min_version: minVersion(line),
-      doc_page: page,
-    });
-  }
-  return entries;
-}
-
-/**
- * The event tables of the mods reference page: every table whose first header cell
- * is "Event", under whichever heading it sits, so a group moved out of "## Events"
- * keeps its events. The first cell names one event or more in backticks
- * (`` `prompt.fill`, `prompt.suggest` ``, sometimes as links), and the second says when
- * it fires, which is the description. The "## Events" section also holds tables of
- * event FIELDS (first header cell "Field"), whose `e.source` names are not events. Any
- * other header in that section stops the run, because a renamed event table would
- * otherwise drop its events without a word. So does a row that names no event, as for
- * the method table.
- */
-function parseModsEventTables(page: string, markdown: string): DocEntry[] {
-  const entries: DocEntry[] = [];
-  let inSection = false;
-  let inTable = false;
-  let eventTable = false;
-  for (const line of markdown.split('\n')) {
-    if (!/^\s*\|/.test(line)) {
-      // Any other line ends a table, a heading included.
-      inTable = false;
-      const heading = /^##\s+(.*)$/.exec(line);
-      if (heading) inSection = (heading[1] as string).trim() === 'Events';
-      continue;
-    }
-    if (/^\s*\|\s*:?-{1,}/.test(line)) continue;
-    const [nameCell, firesCell] = splitTableRow(line)
-      .slice(1, -1)
-      .map((c) => c.trim());
-    if (!inTable) {
-      // The first row of a table is its header.
-      inTable = true;
-      if (inSection && nameCell !== 'Event' && nameCell !== 'Field') {
-        throw new Error(
-          `Docs page "${page}": a table in the Events section has the header ` +
-            `${line.trim()}, which is neither an event table ("Event") nor a field ` +
-            'table ("Field"). Read the page and fix parseModsEventTables.'
-        );
-      }
-      eventTable = nameCell === 'Event';
-      continue;
-    }
-    if (!eventTable) continue;
-    const names = [...(nameCell ?? '').matchAll(/`([a-z][a-zA-Z0-9]*\.[a-z][a-zA-Z0-9]*)`/g)].map(
-      (match) => match[1] as string
-    );
-    const description = cleanCell(firesCell ?? '');
-    if (names.length === 0 || description.length < 3) {
-      throw new Error(
-        `Docs page "${page}": a row of an Events table has no readable event name or ` +
-          `description: ${line.trim()}. Read the page and fix parseModsEventTables.`
-      );
-    }
-    for (const symbol of names) {
-      entries.push({
-        symbol,
-        type: 'mod_event',
-        description,
-        doc_min_version: minVersion(firesCell ?? ''),
         doc_page: page,
       });
     }
@@ -1125,7 +944,8 @@ export function parseDocPage(
 ): DocEntry[] {
   if (page === 'settings') return parseSettingsPage(page, markdown, knownConfigKeys);
   if (page === 'settings-reference') return parseSettingsReferencePage(page, markdown);
-  if (page === 'plugins/mods/reference') return parseModsReferencePage(page, markdown);
+  if (page === 'plugins/mods/reference') return parseModsRenderSiteTable(page, markdown);
+  if (page === MODS_TYPES_PAGE) return parseModsTypes(markdown);
   const entries: DocEntry[] = [];
   const sections = PAGE_SYMBOL_SECTIONS[page];
   const sectionScopes = SECTION_SCOPES[page];
@@ -1330,7 +1150,7 @@ export function buildDocsIndex(
   );
   return {
     $generated_by: 'scripts/fetch-docs.ts',
-    source_pages: DOC_PAGES.map((p) => `${DOCS_BASE}${p}.md`),
+    source_pages: DOC_PAGES.map((p) => docUrl(p)),
     symbols,
   };
 }
@@ -1340,7 +1160,7 @@ export const OFFICIAL_DOC_PAGES: ReadonlySet<string> = new Set(DOC_PAGES);
 
 /** The exact `source_pages` a fetch-docs-produced index carries. */
 export function officialSourcePages(): string[] {
-  return DOC_PAGES.map((p) => `${DOCS_BASE}${p}.md`);
+  return DOC_PAGES.map((p) => docUrl(p));
 }
 
 /**
@@ -1378,7 +1198,7 @@ export function assertOfficialDocs(docs: DocsIndex): void {
         `Docs entry ${entry.symbol} references a non-official doc_page "${entry.doc_page}".`
       );
     }
-    if (!fetched.has(`${DOCS_BASE}${entry.doc_page}.md`)) {
+    if (!fetched.has(docUrl(entry.doc_page))) {
       throw new Error(
         `Docs entry ${entry.symbol} references doc_page "${entry.doc_page}", which the ` +
           'index did not fetch. Regenerate with "npm run fetch-docs".'
@@ -1403,7 +1223,7 @@ export function assertDocsCoverage(docs: DocsIndex): void {
       throw new Error(
         `Docs page "${page}" yielded ${found} of the ${floor} symbols its floor requires. ` +
           `Either the page was restructured and the parser no longer reads it, or the ` +
-          `symbols really went away. Read ${DOCS_BASE}${page}.md and fix the parser or ` +
+          `symbols really went away. Read ${docUrl(page)} and fix the parser or ` +
           `the floor in PAGE_MIN_SYMBOLS before publishing this as provenance:"docs".`
       );
     }
@@ -1422,7 +1242,7 @@ export function assertDocsCoverage(docs: DocsIndex): void {
 }
 
 async function fetchPage(page: string): Promise<{ page: string; markdown: string }> {
-  const url = `${DOCS_BASE}${page}.md`;
+  const url = docUrl(page);
   const response = await fetch(url);
   if (!response.ok) {
     throw new Error(`Failed to fetch ${url}: ${response.status} ${response.statusText}`);

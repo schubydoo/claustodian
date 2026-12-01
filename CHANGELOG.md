@@ -16,6 +16,20 @@ change instead. Check this file, not `schema-version.json`, to find out what is 
 
 ---
 
+## 2026-11-30
+
+### Changed
+
+- **The mods types cite the type declarations.** The mods reference page removed its
+  method, event and element tables. It now names the
+  [type declarations](https://github.com/anthropics/claude-code/blob/main/mods/types/claude-code.d.ts)
+  as the list of every mod event, method and prop. The docs lane reads that file. The
+  `source_url` of `mod_method`, `mod_event` and `mod_element` records with
+  `provenance: "docs"` changes to it. The `description` of a documented `mod_event` is
+  now the first sentence of its comment there. Render sites still cite the page.
+
+---
+
 ## 2026-11-24
 
 ### Fixed

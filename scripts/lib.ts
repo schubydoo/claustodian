@@ -13,7 +13,7 @@ import { pathToFileURL } from 'node:url';
  * lane modules share it without importing one another. The changelog lane
  * produces flags, commands, env vars and mod methods — its SYMBOL_PATTERNS classify
  * backticked tokens as those four and nothing else. The docs lane adds `config_key`
- * from the settings tables, the `mod_*` types from the mods reference (the changelog
+ * from the settings tables, the `mod_*` types from the mods reference and the type declarations it names (the changelog
  * lane produces only `mod_method` of those) and `hook_event` from the hooks reference,
  * and the binary lane alone produces `model` and `beta_header`. The binary
  * lane also reads settings keys out of the embedded zod schema. This is the SCHEMA's
