@@ -572,6 +572,23 @@ export function isIntroducingBullet(bullet: string): boolean {
   return INTRODUCING_RE.test(bulletDescription(bullet));
 }
 
+/** The backticked names an introducing bullet opens with: "Added `a`, `b` and `c` …". */
+const OPENING_NAMES = /^\s*(?:an?\s+|the\s+)?(?:`[^`]*`(?:,\s*(?:and\s+)?|\s+and\s+)?)+/i;
+
+/**
+ * Whether an introducing bullet describes `symbol`, so its text can be the description.
+ * A mods method must be among the names the bullet opens with. Any other mention is a
+ * change to a method that exists: "Added `place`, `key` and `priority` options to
+ * `$.ui.toast`" published as the description of `$.ui.toast`, in snapshots from long
+ * before the options. The other types are announced in freer wording and keep any
+ * introducing bullet.
+ */
+function bulletDescribes(text: string, symbol: string, type: string): boolean {
+  if (type !== 'mod_method') return true;
+  const opening = OPENING_NAMES.exec(text.replace(INTRODUCING_RE, ''))?.[0] ?? '';
+  return extractSymbols(opening).some((s) => s.type === type && s.symbol === symbol);
+}
+
 /**
  * A bullet that documents support for a *subprocess tool's own* flags (git's,
  * docker's, etc.), listing them as examples — those flags belong to that tool,
@@ -1466,7 +1483,9 @@ export function enrichSymbols(
     }
     // A docs row with no description (every mod_method row) must not erase the
     // changelog's. No other type has one: the generic parser drops such rows.
-    const description = doc?.description ? doc.description : introducing ? record.description : '';
+    const describes =
+      introducing && bulletDescribes(record.description, record.symbol, record.type);
+    const description = doc?.description ? doc.description : describes ? record.description : '';
     records.push(
       finalizeRecord({
         symbol: record.symbol,
