@@ -49,6 +49,9 @@ describe('resolveVariableSkills', () => {
       { symbol: '/doctor', alias: false, description: 'm' },
     ];
     expect(skills(owner, user)).toEqual(both);
+    const array = 'var B="one",A=["two"];M({name:B,aliases:A,menuDescription:"m"});';
+    expect(skills(array).map((x) => x.symbol)).toEqual(['/one', '/two']);
+    expect(skills(`${array}A[0]="x";`).map((x) => x.symbol)).toEqual(['/one']);
     const same =
       'var U={name:"doctor",aliases:["checkup"]};M({name:U.name,aliases:U.aliases,menuDescription:"m"})';
     expect(skills(same)).toEqual(both);
@@ -102,6 +105,8 @@ describe('resolveVariableSkills', () => {
     }
     expect(skills(`${call}${fn}Z=q;`)).toEqual([]); // reassigned
     expect(skills(`${call}${fn}${fn}`)).toEqual([]); // declared twice
+    expect(skills(`var Z=q;${fn}${call}`)).toEqual([]); // also a variable, before
+    expect(skills(`${fn}var Z=q;${call}`)).toEqual([]); // and after
     expect(skills(`${fn}function g(Z){${call}}`)).toEqual([]); // shadowed
     expect(skills(fn + call.replace('"stickers"', 'n'))).toEqual([]);
     expect(skills(fn + call.replace('"stickers"', '"Not One"'))).toEqual([]);

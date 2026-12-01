@@ -195,7 +195,13 @@ export function collectSkillEvidence(program: Node): SkillEvidence {
   const exports = new Map<string, string>();
   const mutations: { name: string; scope: Scope }[] = [];
   const functions: { node: Node; scope: Scope }[] = [];
+  const variables: { name: string; scope: Scope }[] = [];
   const root = walkScopes(program, (node, scope) => {
+    if (node.type === 'VariableDeclarator') {
+      const id = node.id as Node;
+      if (id.type === 'Identifier' && node.init) variables.push({ name: id.name as string, scope });
+      return;
+    }
     if (node.type === 'FunctionDeclaration') {
       functions.push({ node, scope });
       return;
@@ -310,10 +316,16 @@ export function collectSkillEvidence(program: Node): SkillEvidence {
     const binding = lookup((node.id as Node).name as string, scope);
     if (binding) declared.set(binding, [...(declared.get(binding) ?? []), node]);
   }
+  const assigned = new Set(variables.map(({ name, scope }) => lookup(name, scope)));
   const factories = new Set<Binding>();
   for (const [binding, nodes] of declared) {
     const [only] = nodes as [Node];
-    if (nodes.length === 1 && !binding.init && !written.has(binding) && isCommandFactory(only)) {
+    if (
+      nodes.length === 1 &&
+      !assigned.has(binding) &&
+      !written.has(binding) &&
+      isCommandFactory(only)
+    ) {
       factories.add(binding);
     }
   }
@@ -374,9 +386,11 @@ export function resolveVariableSkills(chunks: readonly SkillEvidence[]): Variabl
     const from = member(node);
     if (!from && node.type !== 'Identifier') return { node, chunk, scope };
     const found = follow(chunk, from ? from.object : (node.name as string), scope);
-    if (!found || found.owner.written.has(found.binding)) return undefined;
+    if (!found || found.owner.written.has(found.binding) || mutated.has(found.binding)) {
+      return undefined;
+    }
     const { owner, binding } = found;
-    const init = from && !mutated.has(binding) ? finalValue(binding.init, from.key) : undefined;
+    const init = from ? finalValue(binding.init, from.key) : undefined;
     const held = from ? init : binding.init;
     return isNode(held) ? { node: held, chunk: owner, scope: binding.scope } : undefined;
   };
