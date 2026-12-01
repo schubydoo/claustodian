@@ -706,11 +706,15 @@ export function subprocessFlagExamples(bullet: string): ReadonlySet<string> {
  * The bundle parses it only in that command's argument switch, and `claude
  * --hostname` fails with "unknown option". Its `GH_HOST` and `GH_REPO` are denylisted
  * for the same reason.
+ *
+ * `--input`: a flag of `gh api` too, in the 2.1.333 bullet about pull requests opened
+ * with it. `claude --input` fails with "unknown option".
  */
 const PHANTOM_FLAG_PROSE_USAGE: ReadonlyMap<string, RegExp> = new Map([
   ['--compact', /\b(?:after|before|during|following|upon|from|on|via)\s+`--compact`/i],
   ['--name', /`claude remote-control`.*`--name "/],
   ['--hostname', /`gh api`.*`--hostname`/],
+  ['--input', /`gh api`.*`--input`/],
 ]);
 
 interface CollectedSymbol {
