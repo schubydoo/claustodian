@@ -809,9 +809,8 @@ describe('enrichSymbols', () => {
       expect(record?.confidence).toBe('high');
     }
     // Another type keeps any introducing bullet.
-    expect(
-      described('- Added a way out: set `CLAUDE_CODE_OUT=1`', 'CLAUDE_CODE_OUT')?.description
-    ).not.toBe('');
+    const env = '- Added a way out: set `CLAUDE_CODE_OUT=1`';
+    expect(described(env, 'CLAUDE_CODE_OUT')?.description).toBe(env.slice(2));
   });
 
   const blocks = [
