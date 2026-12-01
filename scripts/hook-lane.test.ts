@@ -45,6 +45,19 @@ describe('extractHookEvents', () => {
     expect(() => extractHookEvents(src, '2.1.300')).toThrow(/Stop/);
   });
 
+  it('ignores the labels of settings commands, as the 2.1.333 runner set names them', () => {
+    const runner = 'var sia=["PreToolUse","PostToolUse","StatusLine","FileSuggestion"];';
+    expect(extractHookEvents(`${LIST} ${runner}`, '2.1.333')).toEqual(
+      extractHookEvents(LIST, '2.1.333')
+    );
+    // Such an array is never the list, however large, and it is still checked.
+    const large = runner.replace('"StatusLine"', '"Stop","A","B","C","D","StatusLine"');
+    expect(() => extractHookEvents(`${LIST} ${large}`, '2.1.333')).toThrow(
+      /names A, B, C, D beside/
+    );
+    expect(() => extractHookEvents(runner, '2.1.333')).toThrow(/no hook event list/);
+  });
+
   it('refuses a release at or after the floor with no list', () => {
     expect(() => extractHookEvents('var a=1;', HOOK_EVENT_FLOOR)).toThrow(/no hook event list/);
   });

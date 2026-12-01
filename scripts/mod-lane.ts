@@ -14,8 +14,8 @@
  * elsewhere (an identifier, a call), so the share of inline `{run}` values falls
  * from release to release. The size and the `run` share only PICK the table — see
  * collectModEvidence — and then every property in it must be a readable method key.
- * A spread `...R()` is read as the object that `R` returns, when `R` only returns an
- * object literal (spreadKeys). Any other spread throws.
+ * A spread of a call or of a variable is read as the object literal that it names, when
+ * nothing can change that object (spreadKeys). Any other spread throws.
  *
  * THE TABLE IS NOT THE WHOLE API. `ui.resolve` left it at 2.1.267 and is still a
  * method, served from the `$` client object instead. So the table proves a method
@@ -120,11 +120,14 @@ const RENDER_SITE_NAME = /^[A-Z][A-Za-z]*$/;
  * A site the enum's text names as left out of its array, from 2.1.323: "…one name
  * per render site of the hooks engine (…), but `AbovePromptList`, which the engine
  * asks itself while it draws `AbovePrompt`, and `Backdrop`, which a surface asks for
- * as `Theme`'s `backdrop`." Only a name followed by ", which" is an exception. The
- * clause also writes `AbovePrompt` (in the array) and `Theme` (not a site) in
- * backticks.
+ * as `Theme`'s `backdrop`." Only the names before a ", which" are exceptions. From
+ * 2.1.331 one "which" can follow several names: "`Ask`, `StatusLine` and `Underlay`,
+ * which the terminal alone draws". The list starts the clause or follows a comma, so a
+ * name the text says something else about ("while it draws `AbovePrompt`") and `Theme`
+ * (not a site) are not read. siteEnumOf refuses a list this does not match whole.
  */
-const EXCEPTED_SITE = /`([A-Z][A-Za-z]*)`, which /g;
+const EXCEPTED_SITES =
+  /, (?:but |and )?(`[A-Z][A-Za-z]*`(?:(?:, (?:and )?| and )`[A-Z][A-Za-z]*`)*), which /g;
 
 /** The text the bundle gives the render-site enum, from RENDER_SITE_ENUM_FLOOR. */
 const RENDER_SITE_DESCRIBE = /^(?:@internal )?A component a plugin may draw through `ui\.render`/;
@@ -192,7 +195,7 @@ export interface ModEvidence {
   siteEnums: Array<{ sites: string[]; unreadable: string[] }>;
   /** The first argument of each `X.useRenderInput` call that is a site name. */
   siteCalls: string[];
-  /** A note for each such call whose first argument is not a site name. */
+  /** A note for each such call whose first argument is not readable as a site. */
   siteCallsUnreadable: string[];
   /** Each candidate per-app element list object: every element name it holds. */
   elementLists: Array<{ elements: string[]; unreadable: string[] }>;
@@ -239,7 +242,7 @@ function elementListsOf(node: Node): { elements: string[]; unreadable: string[] 
  * The members of a described render-site enum, or undefined when `node` is not one:
  * `B([…]).describe("@internal A component a plugin may draw through `ui.render`…")`.
  * The members are the array's names and the exceptions its text names after ", but"
- * (EXCEPTED_SITE). Together they are the whole list. Without the exceptions, the
+ * (EXCEPTED_SITES). Together they are the whole list. Without the exceptions, the
  * text's own "but" turns 2.1.323 into a removal of `Backdrop`, which still draws.
  */
 function siteEnumOf(node: Node): { sites: string[]; unreadable: string[] } | undefined {
@@ -273,9 +276,13 @@ function siteEnumOf(node: Node): { sites: string[]; unreadable: string[] } | und
   const butAt = text.value.indexOf(', but ');
   if (butAt !== -1) {
     const clause = text.value.slice(butAt).split(/\.(?:\s|$)/)[0] as string;
-    const excepted = [...clause.matchAll(EXCEPTED_SITE)].map((m) => m[1] as string);
-    if (excepted.length === 0) unreadable.push('a "but" clause that names no site');
-    sites.push(...excepted);
+    const lists = [...clause.matchAll(EXCEPTED_SITES)].map((m) => m[1] as string);
+    if (lists.length === 0) unreadable.push('a "but" clause that names no site');
+    // Each name that starts an item of the clause must be in a list that was read.
+    if (/, (?:but |and )?`[A-Z]/.test(clause.replace(EXCEPTED_SITES, ' '))) {
+      unreadable.push('a "but" clause with a list of sites it cannot read');
+    }
+    sites.push(...lists.flatMap((list) => list.match(/[A-Z][A-Za-z]*/g) ?? []));
   }
   return { sites, unreadable };
 }
@@ -314,50 +321,94 @@ function stringValue(node: Node): string | undefined {
   return typeof cooked === 'string' ? cooked : undefined;
 }
 
-/** The name of a zero-argument call to a bare identifier, `R_o()`, else undefined. */
-function bareCallName(node: unknown): string | undefined {
-  if (!isNode(node) || node.type !== 'CallExpression') return undefined;
+/**
+ * A table spread that names its source: `...R_o()`, `...J5i(e)` (the arguments do not
+ * matter, see spreadKeys), or a bare variable, `...V1o`.
+ */
+type NamedSpread = { name: string; call: boolean };
+
+function namedSpread(node: unknown): NamedSpread | undefined {
+  if (!isNode(node)) return undefined;
+  if (node.type === 'Identifier') return { name: String(node.name), call: false };
+  if (node.type !== 'CallExpression') return undefined;
   const callee = node.callee as Node;
-  return callee.type === 'Identifier' && (node.arguments as unknown[]).length === 0
-    ? String(callee.name)
-    : undefined;
+  return callee.type === 'Identifier' ? { name: String(callee.name), call: true } : undefined;
 }
 
 /**
- * The object a table spread `...R_o()` adds, read as table properties. From 2.1.326 the
- * table spreads the result of a function that is `function R_o(){return{}}` in the
- * public build. The spread is readable only when `name` is a function declared at the
- * top of this chunk, its body is one `return` of an object literal, and the name
- * occurs in the chunk exactly twice: as that function's name and as this call. Any
- * other occurrence, such as a parameter, a destructured name, a class or catch
- * binding, or a reassignment, could change what the call returns, so it throws.
- * Every property of the object must then be readable as a method key, as a table's
- * own must.
+ * True for the one call that draws a mod's own site, from 2.1.333:
+ *
+ *   yo(Ki,{NamedRowSite:()=>yg,…}) … function yg(d){…X.useRenderInput(m.component,…)…}
+ *
+ * A mod names such a site itself, in a name that starts lowercase, and the release
+ * checks that before it renders `NamedRowSite`. So the call names no Claude Code site.
+ * Only that exported component may hold it: a computed site anywhere else could stand
+ * for sites this lane would then report as removed.
  */
-function spreadKeys(
-  name: string,
-  functions: ReadonlyMap<string, Node>,
-  occurrences: ReadonlyMap<string, number>
+function drawsModSite(
+  site: Node | undefined,
+  ancestors: readonly Node[],
+  namedRowSites: ReadonlySet<string>
+): boolean {
+  if (site?.type !== 'MemberExpression' || site.computed === true) return false;
+  if ((site.object as Node).type !== 'Identifier') return false;
+  if ((site.property as Node).name !== 'component') return false;
+  const top = ancestors[1];
+  return top?.type === 'FunctionDeclaration' && namedRowSites.has(String((top.id as Node).name));
+}
+
+/** `F` of the module export getter `NamedRowSite:()=>F`, which the minifier keeps named. */
+function namedRowSiteOf(node: Node): string | undefined {
+  if (node.type !== 'Property' || (node.key as Node).name !== 'NamedRowSite') return undefined;
+  const getter = node.value as Node;
+  if (getter.type !== 'ArrowFunctionExpression') return undefined;
+  const result = getter.body as Node;
+  return result.type === 'Identifier' ? String(result.name) : undefined;
+}
+
+/** What a chunk holds that a named spread is resolved against. */
+interface SpreadScope {
+  /** Functions declared at the top of the chunk. */
+  functions: ReadonlyMap<string, Node>;
+  /** The initial values of variables declared at the top of the chunk. */
+  variables: ReadonlyMap<string, unknown>;
+  /** How often each name occurs in the chunk. An export of it does not count. */
+  occurrences: ReadonlyMap<string, number>;
+  /** The names the chunk exports. */
+  exported: ReadonlySet<string>;
+  /** True when each `Object` in the chunk is a plain use of the global. */
+  globalObject: boolean;
+}
+
+/**
+ * The parents under which an identifier is only read. A binding or a reassignment of
+ * the name has another parent, so `Object` under these alone is the global.
+ */
+const READ_PARENTS: ReadonlySet<string> = new Set([
+  'MemberExpression',
+  'CallExpression',
+  'BinaryExpression',
+]);
+
+/** True for `Object()`, which is a new empty object. */
+function isEmptyObjectCall(node: Node | undefined): boolean {
+  if (node?.type !== 'CallExpression') return false;
+  const callee = node.callee as Node;
+  return (
+    callee.type === 'Identifier' &&
+    callee.name === 'Object' &&
+    (node.arguments as unknown[]).length === 0
+  );
+}
+
+/** Every property of `properties`, read as a method key or named as unreadable. */
+function methodKeys(
+  properties: readonly Node[],
+  spread: string
 ): { keys: string[]; unreadable: string[] } {
-  const spread = `a spread of ${name}()`;
-  const fn = functions.get(name);
-  if (!fn || occurrences.get(name) !== 2) {
-    return {
-      keys: [],
-      unreadable: [`${spread}, whose name is not only one top-level function and this call`],
-    };
-  }
-  const body = ((fn.body as Node).body ?? []) as Node[];
-  const [statement] = body;
-  const returned = statement?.type === 'ReturnStatement' ? (statement.argument as Node) : undefined;
-  // An async or generator function returns a Promise or an iterator, not the object.
-  const plain = fn.async !== true && fn.generator !== true;
-  if (!plain || body.length !== 1 || returned?.type !== 'ObjectExpression') {
-    return { keys: [], unreadable: [`${spread}, whose body is not one returned object`] };
-  }
   const keys: string[] = [];
   const unreadable: string[] = [];
-  for (const property of returned.properties as Node[]) {
+  for (const property of properties) {
     const key = literalKey(property);
     if (key !== undefined && METHOD_KEY.test(key)) keys.push(key);
     else unreadable.push(`${describeProperty(property)} in ${spread}`);
@@ -366,16 +417,73 @@ function spreadKeys(
 }
 
 /**
+ * The object a named table spread adds, read as table properties. The name must be
+ * declared at the top of this chunk and occur exactly twice: in its declaration and in
+ * this spread. An exported function also occurs in its export, which cannot change what a
+ * call returns. An exported variable is refused, because another chunk can write to the
+ * object it holds. Any other occurrence, such as a parameter, a destructured name, a
+ * class or catch binding, a reassignment, or a write to a property, could change what
+ * the spread adds, so it throws.
+ *
+ * A call is readable when its function is plain and its body is declarations, then one
+ * `return` of an object literal, so that literal is the only result:
+ *   2.1.326  ...R_o()    function R_o(){return{}}
+ *   2.1.333  ...J5i(e)   function J5i(e){let n=…,r=…;return{"fs.remove":r(…),…}}
+ *   2.1.333  ...B1o()    function B1o(){return Object()}
+ * A variable is readable when its initial value is an object literal:
+ *   2.1.333  ...V1o      var V1o={"feedback.review":{…},…}
+ * Every property must be readable as a method key, as a table's own must.
+ */
+function spreadKeys(
+  { name, call }: NamedSpread,
+  scope: SpreadScope
+): { keys: string[]; unreadable: string[] } {
+  const spread = `a spread of ${name}${call ? '()' : ''}`;
+  const refuse = (why: string) => ({ keys: [], unreadable: [`${spread}, whose ${why}`] });
+  const once = scope.occurrences.get(name) === 2;
+  if (!call) {
+    if (!once || scope.exported.has(name) || !scope.variables.has(name)) {
+      return refuse('name is not only one top-level variable and this spread');
+    }
+    const value = scope.variables.get(name);
+    if (!isNode(value) || value.type !== 'ObjectExpression') {
+      return refuse('value is not an object literal');
+    }
+    return methodKeys(value.properties as Node[], spread);
+  }
+  const fn = scope.functions.get(name);
+  if (!fn || !once) return refuse('name is not only one top-level function and this call');
+  const body = ((fn.body as Node).body ?? []) as Node[];
+  const last = body[body.length - 1];
+  const returned = last?.type === 'ReturnStatement' ? (last.argument as Node) : undefined;
+  // An async or generator function returns a Promise or an iterator, not the object.
+  const plain = fn.async !== true && fn.generator !== true;
+  const declares = body.slice(0, -1).every((s) => s.type === 'VariableDeclaration');
+  if (plain && declares) {
+    if (isEmptyObjectCall(returned) && scope.globalObject) return { keys: [], unreadable: [] };
+    if (returned?.type === 'ObjectExpression') {
+      return methodKeys(returned.properties as Node[], spread);
+    }
+  }
+  return refuse('body is not declarations and one returned object');
+}
+
+/**
  * One walk over `program` for both kinds of evidence. A table is an object literal
  * with at least MIN_TABLE_KEYS dotted keys, at least half of them `{run}` objects.
  * Selection ignores the properties it cannot read; modEvidenceFrom refuses them in
- * the table it picks. A spread of a zero-argument call is resolved after the walk
- * (spreadKeys), because the function it names can be declared after the table.
+ * the table it picks. A named spread is resolved after the walk (spreadKeys), because
+ * the function or variable it names can be declared after the table.
  */
 export function collectModEvidence(program: Node): ModEvidence {
-  const candidates: Array<ModTable & { spreads: string[] }> = [];
+  const candidates: Array<ModTable & { spreads: NamedSpread[] }> = [];
   const functions = new Map<string, Node>();
+  const variables = new Map<string, unknown>();
   const occurrences = new Map<string, number>();
+  let globalObject = true;
+  const exported = new Set<string>();
+  const namedRowSites = new Set<string>();
+  const computedSites: Array<{ site: Node | undefined; ancestors: Node[] }> = [];
   const eventArrays: ModEventArray[] = [];
   const names: string[] = [];
   const siteEnums: ModEvidence['siteEnums'] = [];
@@ -383,11 +491,21 @@ export function collectModEvidence(program: Node): ModEvidence {
   const siteCallsUnreadable: string[] = [];
   const elementLists: ModEvidence['elementLists'] = [];
   walk(program, (node, ancestors) => {
-    if (node.type === 'Identifier') {
+    const parent = ancestors[ancestors.length - 1];
+    if (node.type === 'Identifier' && parent?.type === 'ExportSpecifier') {
+      exported.add(String(node.name));
+    } else if (node.type === 'Identifier') {
       occurrences.set(String(node.name), (occurrences.get(String(node.name)) ?? 0) + 1);
+      if (node.name === 'Object' && !READ_PARENTS.has(String(parent?.type))) globalObject = false;
     }
+    if (node.type === 'VariableDeclarator' && ancestors[ancestors.length - 2] === program) {
+      const target = node.id as Node;
+      if (target.type === 'Identifier') variables.set(String(target.name), node.init);
+    }
+    const namedRowSite = namedRowSiteOf(node);
+    if (namedRowSite !== undefined) namedRowSites.add(namedRowSite);
     const id = node.type === 'FunctionDeclaration' ? (node.id as Node | null) : null;
-    if (id && ancestors[ancestors.length - 1] === program) functions.set(String(id.name), node);
+    if (id && parent === program) functions.set(String(id.name), node);
     const value = stringValue(node);
     if (value !== undefined && METHOD_KEY.test(value)) names.push(value);
     if (node.type === 'CallExpression') {
@@ -405,7 +523,7 @@ export function collectModEvidence(program: Node): ModEvidence {
           RENDER_SITE_NAME.test(site.value)
         ) {
           siteCalls.push(site.value);
-        } else siteCallsUnreadable.push(`a ${String(site?.type ?? 'missing')} argument`);
+        } else computedSites.push({ site, ancestors: [...ancestors] });
       }
       return;
     }
@@ -419,11 +537,10 @@ export function collectModEvidence(program: Node): ModEvidence {
     if (elementList) elementLists.push(elementList);
     const keys: string[] = [];
     const unreadable: string[] = [];
-    const spreads: string[] = [];
+    const spreads: NamedSpread[] = [];
     let runs = 0;
     for (const property of node.properties as Node[]) {
-      const spread =
-        property.type === 'SpreadElement' ? bareCallName(property.argument) : undefined;
+      const spread = property.type === 'SpreadElement' ? namedSpread(property.argument) : undefined;
       if (spread !== undefined) {
         spreads.push(spread);
         continue;
@@ -440,8 +557,14 @@ export function collectModEvidence(program: Node): ModEvidence {
       candidates.push({ keys, unreadable, spreads });
     }
   });
+  for (const { site, ancestors } of computedSites) {
+    if (!drawsModSite(site, ancestors, namedRowSites)) {
+      siteCallsUnreadable.push(`a ${String(site?.type ?? 'missing')} argument`);
+    }
+  }
+  const scope: SpreadScope = { functions, variables, occurrences, exported, globalObject };
   const tables = candidates.map(({ keys, unreadable, spreads }): ModTable => {
-    const read = spreads.map((name) => spreadKeys(name, functions, occurrences));
+    const read = spreads.map((spread) => spreadKeys(spread, scope));
     return {
       keys: [...keys, ...read.flatMap((r) => r.keys)],
       unreadable: [...unreadable, ...read.flatMap((r) => r.unreadable)],
