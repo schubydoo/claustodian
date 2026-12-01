@@ -197,7 +197,7 @@ describe('extractModMethods', () => {
     const table = TABLE.replace('};', ',...V};');
     const read = (rest: string) => extractModMethods(table + rest, '2.1.333');
     expect(read('var V={"ui.extra":{run:1}};')).toEqual([...METHODS, '$.ui.extra'].sort());
-    expect(read('var q=1,V={"ui.extra":{run:1}};export{V};')).toContain('$.ui.extra');
+    expect(read('var q=1,V={"ui.extra":{run:1}};')).toContain('$.ui.extra');
     const NAME = /a spread of V, whose name is not only one top-level variable and this spread/;
     for (const [rest, reason] of [
       ['', NAME], // declared in another chunk
@@ -207,6 +207,7 @@ describe('extractModMethods', () => {
       ['var V={};Object.assign(V,x);', NAME], // a later mutation
       ['var V={};V={"ui.extra":{run:1}};', NAME], // a reassignment
       ['var V={};function f(V){}', NAME], // shadowed
+      ['var V={};export{V};', NAME], // another chunk can write to its properties
       ['var V={};var V={};', NAME], // declared twice
       ['var{V}=x;', NAME], // destructured
       ['var V;', /a spread of V, whose value is not an object literal/],
@@ -249,7 +250,7 @@ describe('extractModMethods', () => {
     ] as const) {
       expect(() => extractModMethods(spread + rest, '2.1.326'), rest).toThrow(reason);
     }
-    for (const callee of ['a.R()', 'R``', 'new R()', '(0,R)()']) {
+    for (const callee of ['a.R()', '{}', 'R``', 'new R()', '(0,R)()']) {
       const other = TABLE.replace('};', `,...${callee}};`) + fn;
       expect(() => extractModMethods(other, '2.1.333'), callee).toThrow(/cannot read/);
     }
@@ -384,6 +385,8 @@ describe('extractModRenderSites', () => {
     ]);
     // A list this rule cannot read whole would lose the names before the last.
     for (const clause of [
+      '`Ask` (terminal), `Underlay`, which the terminal draws.',
+      '`Pane`, which it opens, and `Ask` (terminal), `Underlay`, which the terminal draws.',
       'also `Ask` plus `Underlay`, which the terminal draws.',
       '`Ask` (terminal), `Underlay`, which the terminal draws, and the `Pane`, which it opens.',
     ]) {
@@ -408,6 +411,8 @@ describe('extractModRenderSites', () => {
       exported + draws('m.name'),
       exported + draws('m'),
       exported + draws('f().component'),
+      exported.replace('()=>yg', 'yg') + draws('m.component'), // not a getter
+      exported.replace('()=>yg', '()=>f()') + draws('m.component'),
       exported.replace('NamedRowSite', 'PlacedSite') + draws('m.component'),
       exported + 'function yg(){}Y.useRenderInput(m.component,j,z);', // outside it
     ]) {

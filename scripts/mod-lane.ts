@@ -124,7 +124,7 @@ const RENDER_SITE_NAME = /^[A-Z][A-Za-z]*$/;
  * 2.1.331 one "which" can follow several names: "`Ask`, `StatusLine` and `Underlay`,
  * which the terminal alone draws". The list starts the clause or follows a comma, so a
  * name the text says something else about ("while it draws `AbovePrompt`") and `Theme`
- * (not a site) are not read. siteEnumOf refuses a ", which" this does not match.
+ * (not a site) are not read. siteEnumOf refuses a list this does not match whole.
  */
 const EXCEPTED_SITES =
   /, (?:but |and )?(`[A-Z][A-Za-z]*`(?:(?:, (?:and )?| and )`[A-Z][A-Za-z]*`)*), which /g;
@@ -242,7 +242,7 @@ function elementListsOf(node: Node): { elements: string[]; unreadable: string[] 
  * The members of a described render-site enum, or undefined when `node` is not one:
  * `B([…]).describe("@internal A component a plugin may draw through `ui.render`…")`.
  * The members are the array's names and the exceptions its text names after ", but"
- * (EXCEPTED_SITE). Together they are the whole list. Without the exceptions, the
+ * (EXCEPTED_SITES). Together they are the whole list. Without the exceptions, the
  * text's own "but" turns 2.1.323 into a removal of `Backdrop`, which still draws.
  */
 function siteEnumOf(node: Node): { sites: string[]; unreadable: string[] } | undefined {
@@ -278,7 +278,8 @@ function siteEnumOf(node: Node): { sites: string[]; unreadable: string[] } | und
     const clause = text.value.slice(butAt).split(/\.(?:\s|$)/)[0] as string;
     const lists = [...clause.matchAll(EXCEPTED_SITES)].map((m) => m[1] as string);
     if (lists.length === 0) unreadable.push('a "but" clause that names no site');
-    if (lists.length !== clause.split('`, which ').length - 1) {
+    // Each name that starts an item of the clause must be in a list that was read.
+    if (/, (?:but |and )?`[A-Z]/.test(clause.replace(EXCEPTED_SITES, ' '))) {
       unreadable.push('a "but" clause with a list of sites it cannot read');
     }
     sites.push(...lists.flatMap((list) => list.match(/[A-Z][A-Za-z]*/g) ?? []));
@@ -373,6 +374,8 @@ interface SpreadScope {
   variables: ReadonlyMap<string, unknown>;
   /** How often each name occurs in the chunk. An export of it does not count. */
   occurrences: ReadonlyMap<string, number>;
+  /** The names the chunk exports. */
+  exported: ReadonlySet<string>;
   /** True when each `Object` in the chunk is a plain use of the global. */
   globalObject: boolean;
 }
@@ -416,9 +419,11 @@ function methodKeys(
 /**
  * The object a named table spread adds, read as table properties. The name must be
  * declared at the top of this chunk and occur exactly twice: in its declaration and in
- * this spread. An export also names it, and cannot change it. Any other occurrence,
- * such as a parameter, a destructured name, a class or catch binding, a reassignment,
- * or a write to a property, could change what the spread adds, so it throws.
+ * this spread. An exported function also occurs in its export, which cannot change what a
+ * call returns. An exported variable is refused, because another chunk can write to the
+ * object it holds. Any other occurrence, such as a parameter, a destructured name, a
+ * class or catch binding, a reassignment, or a write to a property, could change what
+ * the spread adds, so it throws.
  *
  * A call is readable when its function is plain and its body is declarations, then one
  * `return` of an object literal, so that literal is the only result:
@@ -437,7 +442,7 @@ function spreadKeys(
   const refuse = (why: string) => ({ keys: [], unreadable: [`${spread}, whose ${why}`] });
   const once = scope.occurrences.get(name) === 2;
   if (!call) {
-    if (!once || !scope.variables.has(name)) {
+    if (!once || scope.exported.has(name) || !scope.variables.has(name)) {
       return refuse('name is not only one top-level variable and this spread');
     }
     const value = scope.variables.get(name);
@@ -476,6 +481,7 @@ export function collectModEvidence(program: Node): ModEvidence {
   const variables = new Map<string, unknown>();
   const occurrences = new Map<string, number>();
   let globalObject = true;
+  const exported = new Set<string>();
   const namedRowSites = new Set<string>();
   const computedSites: Array<{ site: Node | undefined; ancestors: Node[] }> = [];
   const eventArrays: ModEventArray[] = [];
@@ -486,7 +492,9 @@ export function collectModEvidence(program: Node): ModEvidence {
   const elementLists: ModEvidence['elementLists'] = [];
   walk(program, (node, ancestors) => {
     const parent = ancestors[ancestors.length - 1];
-    if (node.type === 'Identifier' && parent?.type !== 'ExportSpecifier') {
+    if (node.type === 'Identifier' && parent?.type === 'ExportSpecifier') {
+      exported.add(String(node.name));
+    } else if (node.type === 'Identifier') {
       occurrences.set(String(node.name), (occurrences.get(String(node.name)) ?? 0) + 1);
       if (node.name === 'Object' && !READ_PARENTS.has(String(parent?.type))) globalObject = false;
     }
@@ -554,7 +562,7 @@ export function collectModEvidence(program: Node): ModEvidence {
       siteCallsUnreadable.push(`a ${String(site?.type ?? 'missing')} argument`);
     }
   }
-  const scope: SpreadScope = { functions, variables, occurrences, globalObject };
+  const scope: SpreadScope = { functions, variables, occurrences, exported, globalObject };
   const tables = candidates.map(({ keys, unreadable, spreads }): ModTable => {
     const read = spreads.map((spread) => spreadKeys(spread, scope));
     return {
