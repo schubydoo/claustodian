@@ -28,6 +28,14 @@ change instead. Check this file, not `schema-version.json`, to find out what is 
   `provenance: "docs"` changes to it. The `description` of a documented `mod_event` is
   now the first sentence of its comment there. Render sites still cite the page.
 
+### Fixed
+
+- **A `mod_method` no longer takes its description from a bullet about something else.** A
+  changelog bullet such as "Added `place`, `key` and `priority` options to `$.ui.toast`"
+  was the description of `$.ui.toast`, also in snapshots from before those options. Now
+  the bullet must open with the method. Thirteen records lose their `description` and
+  `description_source`.
+
 ---
 
 ## 2026-11-24
