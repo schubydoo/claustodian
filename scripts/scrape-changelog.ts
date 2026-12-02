@@ -380,6 +380,11 @@ export const CHANGELOG_SYMBOL_DENYLIST: ReadonlySet<string> = new Set([
   // 2.1.289 binary the name appears only in the Bash command analyzer's sets of
   // shell variable names; nothing reads it from the environment.
   'BASHPID',
+  // The same class, from the 2.1.334 bugfix bullet "Fixed Bash reporting a failure
+  // when a grep, rg, diff or git diff with a variable set before it, such as
+  // `LC_ALL=C grep`, finds no match". The OS locale variable, named as an example
+  // of a command prefix. fetch-docs.ts already drops it from the docs lane.
+  'LC_ALL',
   // The same class, from the 2.1.316 bugfix bullet "Fixed bash scripts started
   // from the Bash tool stopping after their first command when `SHELLOPTS` is
   // exported". Bash owns it. In the 2.1.319 binary it appears only in the sets of
@@ -427,12 +432,15 @@ export const CHANGELOG_SYMBOL_DENYLIST: ReadonlySet<string> = new Set([
 ]);
 
 /**
- * Phrases in which the changelog backticks a PLACEHOLDER, not a symbol. Each
- * entry starts at the opening backtick of the token and runs into the prose
- * after it, so only that usage is dropped. A token-wide entry in
- * CHANGELOG_SYMBOL_DENYLIST fits a name Claude Code can never own (`/etc`,
- * `GIT_DIR`); it is the wrong shape for a name a later release could ship as a
- * real command, because it would discard that announcement too.
+ * Phrases in which the changelog backticks a token that is not a Claude Code
+ * symbol: a placeholder, or literal text the bullet quotes. Each entry holds the
+ * backticked token plus the prose around it, and a token is dropped only where
+ * that whole phrase surrounds it, so other usages in the changelog still count.
+ * The prose can sit after the token or before it, for a token that ends its
+ * bullet. A token-wide entry in CHANGELOG_SYMBOL_DENYLIST fits a name Claude Code
+ * can never own (`/etc`, `GIT_DIR`); it is the wrong shape for a name a later
+ * release could ship as a real symbol, or one Claude Code already owns, because
+ * it would discard that evidence too.
  */
 export const CHANGELOG_PLACEHOLDER_PHRASES: readonly string[] = [
   // "Any skill's name", from the 2.1.287 bullet "Improved `/skill` names typed
@@ -440,7 +448,24 @@ export const CHANGELOG_PLACEHOLDER_PHRASES: readonly string[] = [
   // `skill` is in the 2.1.287 binary's command registry; the real command is
   // `/skills`.
   '`/skill` names',
+  // Source text in a diff, from the 2.1.334 VSCode bullet "… and code wrapping
+  // inside `->` or `--force`". `--force` is a real plugin flag, so a token-wide
+  // entry would drop its genuine changelog evidence. This bullet says nothing
+  // about the flag and must not become its provenance.
+  'inside `->` or `--force`',
 ];
+
+/**
+ * True when the backticked token at `start` sits inside one of
+ * CHANGELOG_PLACEHOLDER_PHRASES. The phrase is aligned on the token's first
+ * occurrence within it.
+ */
+function inPlaceholderPhrase(text: string, start: number, token: string): boolean {
+  return CHANGELOG_PLACEHOLDER_PHRASES.some((phrase) => {
+    const offset = phrase.indexOf(token);
+    return offset !== -1 && start >= offset && text.startsWith(phrase, start - offset);
+  });
+}
 
 /**
  * Extracts backtick-delimited cli_flag / command / env_var tokens from a
@@ -461,8 +486,7 @@ export function extractSymbols(text: string): ExtractedSymbol[] {
       if (SYMBOL_DENYLIST.has(symbol) || CHANGELOG_SYMBOL_DENYLIST.has(symbol)) {
         continue;
       }
-      const start = match.index;
-      if (CHANGELOG_PLACEHOLDER_PHRASES.some((phrase) => text.startsWith(phrase, start))) {
+      if (inPlaceholderPhrase(text, match.index, match[0])) {
         continue;
       }
       found.push({ symbol, type, index: match.index });

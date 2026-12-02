@@ -336,6 +336,35 @@ describe('extractSymbols', () => {
     expect(CHANGELOG_SYMBOL_DENYLIST.has('/skill')).toBe(false);
   });
 
+  it('drops LC_ALL named as a command prefix in the 2.1.334 Bash bullet', () => {
+    expect(
+      extractSymbols(
+        'Fixed Bash reporting a failure when a grep, rg, diff or git diff with a variable ' +
+          'set before it, such as `LC_ALL=C grep`, finds no match, except after `&&`'
+      )
+    ).toEqual([]);
+  });
+
+  it('drops --force quoted as diff text in the 2.1.334 VSCode bullet, and only there', () => {
+    // The phrase sits before the token because `--force` ends the bullet.
+    expect(
+      extractSymbols(
+        '[VSCode] Fixed diffs in the new look: blank at first and closed by a second click, ' +
+          'removed lines faint in some themes, string colors below a docstring, and code ' +
+          'wrapping inside `->` or `--force`'
+      )
+    ).toEqual([]);
+    // `--force` is a real flag: other bullets that name it still count, also one
+    // that names both usages.
+    expect(extractSymbols('Added `--force` to `claude plugin tag`')).toEqual([
+      { symbol: '--force', type: 'cli_flag' },
+    ]);
+    expect(
+      extractSymbols('Fixed wrapping inside `->` or `--force`; `--force` now skips checks')
+    ).toEqual([{ symbol: '--force', type: 'cli_flag' }]);
+    expect(CHANGELOG_SYMBOL_DENYLIST.has('--force')).toBe(false);
+  });
+
   it('scopes the changelog-only suppression, leaving the binary denylist clean', () => {
     // Neither the git primitives nor the OS/shell env vars may leak into the
     // shared SYMBOL_DENYLIST that extract-bundle consults: the binary lane must
@@ -356,6 +385,7 @@ describe('extractSymbols', () => {
       'GH_HOST',
       'GH_REPO',
       'SHELLOPTS',
+      'LC_ALL',
       'TERM',
       'PATH',
       'HOME',
