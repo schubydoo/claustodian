@@ -217,7 +217,7 @@
     {
       "symbol": "--betas",
       "type": "cli_flag",
-      "description": "Beta headers to include in API requests (API key users only)",
+      "description": "Beta headers to include in API requests with the `-p` flag, for API key users only",
       "doc_min_version": null,
       "doc_page": "cli-reference"
     },
@@ -1374,7 +1374,7 @@
     {
       "symbol": "--spawn",
       "type": "cli_flag",
-      "description": "How the server creates sessions. • `same-dir` (default when no mode is saved): all sessions share the current working directory, so they can conflict if editing the same files. • `worktree`: each on-demand session gets its own git worktree. Requires a git repository or a `WorktreeCreate` hook. • `session`: single-session mode. Serves exactly one session and rejects additional connections. Set at startup only. Press `w` at runtime to toggle between `same-dir` and `worktree`. The mode you switch to becomes the default for this project.",
+      "description": "How the server creates sessions. • `same-dir` (default when no mode is saved): sessions share one copy of your files, so their edits can conflict. • `worktree`: each on-demand session gets its own git worktree. Requires a git repository or a `WorktreeCreate` hook. • `session`: single-session mode. Serves exactly one session and rejects additional connections. Set at startup only. To save a default, see Set the default spawn mode.",
       "doc_min_version": "2.1.51",
       "doc_page": "remote-control",
       "doc_scopes": [
@@ -1588,14 +1588,14 @@
     {
       "symbol": "/artifact-capabilities",
       "type": "command",
-      "description": "**Skill.** Load the reference for the runtime capabilities a published artifact can use, such as calling your connectors or offering a file download, including which ones your account has. Offered in some sessions that have artifacts, so check the `/` menu for it",
+      "description": "**Skill.** Load the reference for the runtime capabilities a published artifact can use, such as calling your connectors or offering a file download, including which ones your account has. Offered in some sessions that have artifacts",
       "doc_min_version": null,
       "doc_page": "commands"
     },
     {
       "symbol": "/artifact-diagramming",
       "type": "command",
-      "description": "**Skill.** Load diagramming guidance for Claude to follow in artifacts: when a diagram helps, what to draw, and how to write inline SVG that stays legible in light and dark themes. Offered in some sessions that have artifacts, so check the `/` menu for it. Requires Claude Code v2.1.221 or later",
+      "description": "**Skill.** Load diagramming guidance for Claude to follow in artifacts: when a diagram helps, what to draw, and how to write inline SVG that stays legible in light and dark themes. Offered in some sessions that have artifacts. Requires Claude Code v2.1.221 or later",
       "doc_min_version": "2.1.221",
       "doc_page": "commands"
     },
@@ -1861,7 +1861,7 @@
     {
       "symbol": "/focus",
       "type": "command",
-      "description": "Toggle the focus view, which shows only your last prompt, a one-line tool-call summary with edit diffstats, and the final response. The tool-call summary also counts the subagents launched in the turn and collapses completed background-task notifications into a single count. The selection persists across sessions; set `viewMode` in settings to override it. Only available in fullscreen rendering. From a Remote Control client, run `/focus [on|off]` to turn the focus view on or off for the current session only, without changing your saved selection; this requires Claude Code v2.1.281 or later. The VS Code extension offers its own Focus view as a command-menu toggle, stored as an extension setting, independent of `viewMode`",
+      "description": "Toggle the focus view, which shows only your last prompt, a one-line tool-call summary with edit diffstats, and the final response. In the terminal, `/focus` requires fullscreen rendering and stays in effect across sessions; set `viewMode` in settings to override it. From a Remote Control client, `/focus` lasts for the current session only and requires Claude Code v2.1.281 or later",
       "doc_min_version": null,
       "doc_page": "commands"
     },
@@ -2974,7 +2974,7 @@
     {
       "symbol": "disableSkillShellExecution",
       "type": "config_key",
-      "description": "Turn off inline shell execution for `` !`...` `` and ` ```! ` blocks in skills and custom commands from user, project, plugin, or additional-directory sources. Claude Code replaces each command with `[shell command execution disabled by policy]` instead of running it.",
+      "description": "Turn off inline shell execution for `` !`...` `` and ` ```! ` blocks in skills and custom commands from user, project, plugin, synced, or additional-directory sources. Claude Code replaces each command with `[shell command execution disabled by policy]` instead of running it.",
       "doc_min_version": null,
       "doc_page": "settings-reference"
     },
@@ -3699,7 +3699,7 @@
     {
       "symbol": "sandbox.filesystem.allowManagedReadPathsOnly",
       "type": "config_key",
-      "description": "Honor only the `allowRead` entries that come from managed settings, so developers can't re-open read access to paths your organization blocked. Claude Code still merges `denyRead` entries from every settings scope the session loads.",
+      "description": "Honor only the `allowRead` entries that come from managed settings. Claude Code still merges `denyRead` entries from every settings scope the session loads.",
       "doc_min_version": null,
       "doc_page": "settings-reference"
     },
@@ -3734,7 +3734,7 @@
     {
       "symbol": "sandbox.filesystem.disabled",
       "type": "config_key",
-      "description": "Skip filesystem isolation while keeping network isolation. Sandboxed commands get unrestricted read and write access to the host filesystem, and their network egress stays confined to `network.allowedDomains`. Use it when you sandbox to control where commands connect rather than what they write.",
+      "description": "Skip filesystem isolation while keeping network isolation. Sandboxed commands get unrestricted read and write access to the host filesystem.",
       "doc_min_version": null,
       "doc_page": "settings-reference"
     },
