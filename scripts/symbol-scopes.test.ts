@@ -128,6 +128,11 @@ describe('scopesFor', () => {
     }
   });
 
+  it('scopes --check to gateway, from the 2.1.334 walk', () => {
+    // `claude gateway --help` lists it; bare `claude --check` is an unknown option.
+    expect(scopesFor('cli_flag', '--check')).toEqual(['gateway']);
+  });
+
   it('leaves a HIDDEN top-level flag unscoped, however a subcommand reuses the name', () => {
     // The sweep excludes what bare `claude --help` accepts, but a `.hideHelp()`
     // flag never appears there and so is never excluded. `--remote` is hidden

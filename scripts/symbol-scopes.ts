@@ -124,6 +124,9 @@
  * - `respawn` prints its own usage text, not commander's `Options:` block, so the
  *   walk cannot see that it takes `--all`. The entry stays, from the background
  *   parser, as the comment on `--all` says.
+ *
+ * A walk at 2.1.334 added `--check` under `gateway`. The rest of its diff with this
+ * table was the entries above that a walk cannot reach, and `--remote`.
  */
 export const SYMBOL_SCOPES: ReadonlyMap<string, readonly string[]> = new Map([
   ['--ablation', ['plugin eval']],
@@ -144,6 +147,9 @@ export const SYMBOL_SCOPES: ReadonlyMap<string, readonly string[]> = new Map([
   ['--callback-port', ['mcp add']],
   ['--capacity', ['remote-control']],
   ['--case', ['plugin eval']],
+  // `claude gateway --help` lists it, and bare `claude --check` answers
+  // "error: unknown option '--check'" (2.1.334).
+  ['--check', ['gateway']],
   ['--claudeai', ['auth login', 'plugin marketplace add']],
   ['--client-id', ['mcp add']],
   ['--client-secret', ['mcp add', 'mcp add-json']],

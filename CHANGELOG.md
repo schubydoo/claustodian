@@ -26,6 +26,8 @@ change instead. Check this file, not `schema-version.json`, to find out what is 
 - **`--force` keeps its docs provenance.** A 2.1.334 bullet quotes `--force` as text in
   a diff, not as the flag. The changelog lane now ignores that phrase, so the record
   keeps `provenance: "docs"` and its docs `source_url`.
+- **`--check` has `scopes: ["gateway"]`.** It is accepted only by `claude gateway`.
+  Bare `claude --check` is an unknown option.
 
 ---
 
