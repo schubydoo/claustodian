@@ -16,6 +16,19 @@ change instead. Check this file, not `schema-version.json`, to find out what is 
 
 ---
 
+## 2026-12-02
+
+### Fixed
+
+- **`LC_ALL` is not published as a Claude Code variable.** The 2.1.334 changelog names
+  it only as an example (`` `LC_ALL=C grep` ``). The changelog lane now drops it, as the
+  docs lane already did.
+- **`--force` keeps its docs provenance.** A 2.1.334 bullet quotes `--force` as text in
+  a diff, not as the flag. The changelog lane now ignores that phrase, so the record
+  keeps `provenance: "docs"` and its docs `source_url`.
+
+---
+
 ## 2026-11-30
 
 ### Changed
