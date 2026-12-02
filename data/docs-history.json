@@ -1369,6 +1369,10 @@
       {
         "from": "2.1.229",
         "description": "Start with all customizations disabled to troubleshoot a broken configuration: CLAUDE.md, skills, plugins, hooks, MCP servers, custom commands and agents, output styles, workflows, custom themes, custom keybindings, status line and file-suggestion commands, LSP servers, and auto memory do not load. Authentication, model selection, built-in tools, and permissions work normally, which differs from `--bare`. Managed settings policy still applies, including policy-configured hooks, status line, and file-suggestion commands; managed plugins, managed skills, managed CLAUDE.md, and policy-configured MCP servers do not. Useful for checking whether a customization is what triggers automatic model fallback. Sets `CLAUDE_CODE_SAFE_MODE`"
+      },
+      {
+        "from": "2.1.334",
+        "description": "Start with your customizations disabled to troubleshoot a broken configuration. Authentication, model selection, built-in tools, and permissions work normally, which differs from `--bare`. Some managed configuration stays on. Useful for checking whether a customization is what triggers automatic model fallback. Sets `CLAUDE_CODE_SAFE_MODE`"
       }
     ],
     "cli_flag:--sandbox": [
@@ -1659,6 +1663,12 @@
         "description": "Output the version number"
       }
     ],
+    "cli_flag:--web": [
+      {
+        "from": "2.1.334",
+        "description": "Add a remote MCP server to your claude.ai account as a connector. Sends you to claude.ai to finish adding it. Requires Claude Code v2.1.330 or later, and v2.1.332 or later on Team and Enterprise plans. For the plans and steps, see Add a connector from your terminal"
+      }
+    ],
     "cli_flag:--with": [
       {
         "from": "2.1.201",
@@ -1703,6 +1713,12 @@
       {
         "from": "2.1.326",
         "description": "Accept the displayed install command without the `Run this command now?` prompt. Ignored when the command runs inside a Claude Code session, such as from the Bash tool or a hook"
+      }
+    ],
+    "command:/access": [
+      {
+        "from": "2.1.334",
+        "description": "Open a read-only list of the verification programs your account is in, such as the Cyber Verification Program. Requires a Claude subscription and Claude Code v2.1.334 or later"
       }
     ],
     "command:/add-dir": [
@@ -1775,12 +1791,20 @@
       {
         "from": "2.1.332",
         "description": "**Skill.** Load the reference for the runtime capabilities a published artifact can use, such as calling your connectors or offering a file download, including which ones your account has. Requires artifacts"
+      },
+      {
+        "from": "2.1.334",
+        "description": "**Skill.** Load the reference for the runtime capabilities a published artifact can use, such as calling your connectors or offering a file download, including which ones your account has. Offered in some sessions that have artifacts, so check the `/` menu for it"
       }
     ],
     "command:/artifact-diagramming": [
       {
         "from": "2.1.285",
         "description": "**Skill.** Load diagramming guidance for Claude to follow in artifacts: when a diagram helps, what to draw, and how to write inline SVG that stays legible in light and dark themes. Requires Claude Code v2.1.221 or later"
+      },
+      {
+        "from": "2.1.334",
+        "description": "**Skill.** Load diagramming guidance for Claude to follow in artifacts: when a diagram helps, what to draw, and how to write inline SVG that stays legible in light and dark themes. Offered in some sessions that have artifacts, so check the `/` menu for it. Requires Claude Code v2.1.221 or later"
       }
     ],
     "command:/artifacts": [
@@ -2551,6 +2575,10 @@
       {
         "from": "2.1.299",
         "description": "Manage MCP server connections and OAuth authentication. Run with no argument to open the interactive list, or pass `reconnect`, `enable`, or `disable` with a server name or `all` to change connection state without opening it. `reconnect all` retries every server that failed or needs authentication. In non-interactive mode (`-p`), running it with no argument prints a text summary of server status instead of opening the list"
+      },
+      {
+        "from": "2.1.334",
+        "description": "Manage MCP server connections and OAuth authentication. Run with no argument to open the interactive list, or pass `reconnect`, `enable`, or `disable` with a server name or `all` to change connection state without opening it. `reconnect all` retries every server that failed or needs authentication. In non-interactive mode (`-p`), `/mcp` with no argument prints a text summary of server status"
       }
     ],
     "command:/memory": [
@@ -3561,6 +3589,18 @@
         "description": "Choose whether Claude Code tells Claude to add the claude.ai session link to commits and pull requests from a cloud or Remote Control session. The setting covers a `Claude-Session` trailer on commits and a URL in pull request descriptions. Set it to `false` to omit the link."
       }
     ],
+    "config_key:attributionProject": [
+      {
+        "from": "2.1.334",
+        "description": "Set this key so that your organization's usage reports group your Claude Code usage under a claude.ai Project. Requires Claude Code v2.1.305 or later. Reporting usage by Project is available only for organizations with Project tags enabled; Project tags are the tags an organization sets on its claude.ai Projects."
+      }
+    ],
+    "config_key:attributionProjectPolicy": [
+      {
+        "from": "2.1.334",
+        "description": "Set your organization's default Project for usage reports. Claude Code sends the default under the same conditions as `attributionProject`, unless an earlier source has a valid value. Requires Claude Code v2.1.305 or later."
+      }
+    ],
     "config_key:autoCompactEnabled": [
       {
         "from": "2.1.226",
@@ -3569,6 +3609,10 @@
       {
         "from": "2.1.239",
         "description": "Have Claude Code compact the conversation automatically when context approaches the limit. Appears in `/config` as **Auto-compact**, and toggling it there writes this key to your user settings."
+      },
+      {
+        "from": "2.1.334",
+        "description": "Have Claude Code compact the conversation automatically when context approaches the auto-compact window. Appears in `/config` as **Auto-compact**, and toggling it there writes this key to your user settings."
       }
     ],
     "config_key:autoCompactWindow": [
@@ -4313,6 +4357,10 @@
       {
         "from": "2.1.239",
         "description": "Turn individual plugins on or off, keyed by `plugin-name@marketplace-name`. A plugin with no entry at any scope falls back to its `defaultEnabled` value. When you enable or disable a plugin with `/plugin` or `claude plugin enable`, Claude Code writes this key for you."
+      },
+      {
+        "from": "2.1.334",
+        "description": "Turn individual plugins on or off, keyed by `plugin-name@marketplace-name`."
       }
     ],
     "config_key:enforceAnthropicSignIn": [
@@ -6333,6 +6381,10 @@
       {
         "from": "2.1.239",
         "description": "Check out only the listed directories in each worktree through git sparse-checkout. Claude Code writes only those directories plus root-level files to disk, which is faster in large monorepos; see Check out only the directories you need."
+      },
+      {
+        "from": "2.1.334",
+        "description": "Check out the listed directories in each worktree through git sparse-checkout. Claude Code writes those directories plus root-level files to disk, which is faster in large monorepos; see Check out only the directories you need."
       }
     ],
     "config_key:worktree.symlinkDirectories": [
@@ -7009,6 +7061,10 @@
       {
         "from": "2.1.222",
         "description": "Set the percentage (1-100) of the auto-compact window at which auto-compaction triggers. Use lower values like `50` to compact earlier; the variable can't raise the threshold, so values above the default percentage are ignored. It applies only in sessions that compact before the model's context limit. Applies to both main conversations and subagents"
+      },
+      {
+        "from": "2.1.334",
+        "description": "Set the percentage (1-100) of the auto-compact window at which auto-compaction triggers. Lower values compact earlier in that window, and higher ones stop at its default threshold. It applies only in sessions that compact before the model's context limit. On native 1M models outside cloud sessions, it makes the default window 1M. Applies to both main conversations and subagents"
       }
     ],
     "env_var:CLAUDE_AUTO_BACKGROUND_TASKS": [
@@ -7083,6 +7139,10 @@
       {
         "from": "2.1.333",
         "description": "Path to a file that an external tool, such as a screen-lock listener, creates when you unlock your screen and deletes when you lock it. Outside server mode, use it to skip Remote Control mobile push notifications for permission prompts and questions while the file exists. Requires Claude Code v2.1.181 or later"
+      },
+      {
+        "from": "2.1.334",
+        "description": "Path to a file that an external tool, such as a screen-lock listener, creates when you unlock your screen and deletes when you lock it. While the file exists, Claude Code skips Remote Control mobile push notifications for permission prompts and questions, except in server mode. Requires Claude Code v2.1.181 or later"
       }
     ],
     "env_var:CLAUDE_CODE_ACCESSIBILITY": [
@@ -7175,6 +7235,12 @@
       {
         "from": "2.1.232",
         "description": "Set to `0` to omit the attribution block, which carries the client version and a prompt fingerprint, from the start of the system prompt. Caching on a direct connection to the Anthropic API is unaffected either way. In some direct-connection setups, Claude Code keeps the block on auto mode classifier requests even when you set `0`. In System prompt attribution block, check which connections and credentials this covers. Before v2.1.181 the block included a per-request token on custom base URLs and Microsoft Foundry connections, so on those versions set it to `0` when your LLM gateway caches on the request body or forwards requests to a third-party provider, or when you connect to Microsoft Foundry directly"
+      }
+    ],
+    "env_var:CLAUDE_CODE_ATTRIBUTION_PROJECT": [
+      {
+        "from": "2.1.334",
+        "description": "Name the claude.ai Project your usage is reported under: its UUID or ID. Set it in the launch environment. Takes precedence over `attributionProject` and your organization's default, and is sent under the same conditions. Requires Claude Code v2.1.305 or later"
       }
     ],
     "env_var:CLAUDE_CODE_AUTOMOUNT_ROOTS": [
@@ -7769,6 +7835,10 @@
       {
         "from": "2.1.333",
         "description": "Set to `1` to keep receiving the `PushNotification` tool's desktop notification while you are typing in or focused on the terminal. The server can still suppress the mobile push when it detects that you are active. Requires Claude Code v2.1.193 or later"
+      },
+      {
+        "from": "2.1.334",
+        "description": "Set to `1` to keep receiving the `PushNotification` tool's desktop notification while you are typing in or focused on the terminal. Anthropic's servers can still suppress the tool's mobile push when they detect that you are active. Requires Claude Code v2.1.193 or later"
       }
     ],
     "env_var:CLAUDE_CODE_DISABLE_OFFICIAL_MARKETPLACE_AUTOINSTALL": [
@@ -7811,6 +7881,12 @@
         "description": "Set to `1` to turn off the automatic model switch when a safety classifier flags a request, the behavior the `switchModelsOnFlag` setting controls"
       }
     ],
+    "env_var:CLAUDE_CODE_DISABLE_REPLAYED_THINKING_PROBE": [
+      {
+        "from": "2.1.334",
+        "description": "Except on a direct connection to the Claude API, Claude Code can retry a request twice after a `400` or `422` that it doesn't recognize. The first retry is unchanged, and the second omits the thinking blocks from earlier turns. Set to `1` to turn off both retries. Requires Claude Code v2.1.334 or later"
+      }
+    ],
     "env_var:CLAUDE_CODE_DISABLE_RESPONSE_COMPRESSION": [
       {
         "from": "2.1.332",
@@ -7839,6 +7915,10 @@
       {
         "from": "2.1.282",
         "description": "Set to `1` to turn off the critical-path check for a recursive `rm` whose target is entirely the output of a command substitution, such as `rm -rf \"$(pwd)\"`. The other critical-path checks keep running. Set it in the environment that launches Claude Code, since Claude Code ignores a copy delivered through a settings `env` block. Requires Claude Code v2.1.281 or later"
+      },
+      {
+        "from": "2.1.334",
+        "description": "Set to `1` to turn off the critical-path check for a recursive `rm` whose target is entirely the output of a command substitution, such as `rm -rf \"$(cat target.txt)\"`. The other critical-path checks keep running. Set it in the environment that launches Claude Code, since Claude Code ignores a copy delivered through a settings `env` block. Requires Claude Code v2.1.281 or later"
       }
     ],
     "env_var:CLAUDE_CODE_DISABLE_TERMINAL_TITLE": [
@@ -8103,6 +8183,10 @@
       {
         "from": "2.1.312",
         "description": "Set to `1` to run dangerous `rm` commands with no prompt in `bypassPermissions` mode, which removes a safety prompt for destructive deletes. The linked section lists where it has no effect. Set it in the environment that launches Claude Code, because Claude Code ignores it in a settings `env` block. Requires Claude Code v2.1.311 or later"
+      },
+      {
+        "from": "2.1.334",
+        "description": "Set to `1` to run dangerous `rm` commands with no prompt in `bypassPermissions` mode, which removes a safety prompt for destructive deletes. See when that prompt stays on. Set it in the environment that launches Claude Code, because Claude Code ignores it in a settings `env` block. Requires Claude Code v2.1.311 or later"
       }
     ],
     "env_var:CLAUDE_CODE_EXIT_AFTER_STOP_DELAY": [
@@ -8333,6 +8417,10 @@
       {
         "from": "2.1.219",
         "description": "How many subagents can be running in one session before the Agent tool refuses to spawn another (default: 20). Accepts a positive whole number in plain digits; anything else is ignored, so the variable can adjust the cap but can't disable it. Requires Claude Code v2.1.217 or later"
+      },
+      {
+        "from": "2.1.334",
+        "description": "How many subagents can be running in one session before the Agent tool refuses to spawn another (default: at least 20). Accepts a positive whole number in plain digits; anything else is ignored, so the variable can adjust the cap but can't disable it. Requires Claude Code v2.1.217 or later"
       }
     ],
     "env_var:CLAUDE_CODE_MAX_CONTEXT_TOKENS": [
@@ -8975,6 +9063,10 @@
       {
         "from": "2.1.229",
         "description": "Set to `1` to start in safe mode: CLAUDE.md, skills, plugins, hooks, MCP servers, custom commands and agents, output styles, workflows, custom themes, custom keybindings, status line and file-suggestion commands, LSP servers, and auto memory do not load, for troubleshooting a broken configuration. Managed settings policy still applies, including policy-configured hooks, status line, and file-suggestion commands; managed plugins, managed skills, managed CLAUDE.md, and policy-configured MCP servers do not. Equivalent to passing `--safe-mode`. Directly spawned child processes inherit the variable"
+      },
+      {
+        "from": "2.1.334",
+        "description": "Set to `1` to start in safe mode and troubleshoot a broken configuration. With `--bg`, pass `--safe-mode` instead. Some managed configuration stays on"
       }
     ],
     "env_var:CLAUDE_CODE_SCRIPT_CAPS": [
@@ -9095,6 +9187,10 @@
       {
         "from": "2.1.214",
         "description": "Set to `1` to skip the client-side fast mode availability check, for proxies that intercept the check's request rather than refuse it. The API still rejects fast mode requests when your organization has fast mode disabled"
+      },
+      {
+        "from": "2.1.334",
+        "description": "Set to `1` to skip the client-side fast mode availability check, for proxies that intercept the check's request rather than refuse it"
       }
     ],
     "env_var:CLAUDE_CODE_SKIP_FOUNDRY_AUTH": [
@@ -9159,6 +9255,10 @@
       {
         "from": "2.1.329",
         "description": "Set to `0` to remove the `/tasks` row where you reopen subagents that have ended"
+      },
+      {
+        "from": "2.1.334",
+        "description": "Set to `0` to hide the **Earlier in this session** row in `/tasks`. That row lists subagents that have ended"
       }
     ],
     "env_var:CLAUDE_CODE_SUBAGENT_MODEL": [
@@ -9221,12 +9321,20 @@
       {
         "from": "2.1.201",
         "description": "Set to `1` in non-interactive mode (the `-p` flag) to wait for plugin installation to complete before the first query. Without this, plugins install in the background and may not be available on the first turn. Combine with `CLAUDE_CODE_SYNC_PLUGIN_INSTALL_TIMEOUT_MS` to bound the wait"
+      },
+      {
+        "from": "2.1.334",
+        "description": "Set to `1` in non-interactive mode with the `-p` flag to wait for plugin installation to complete before the first query. Without this, plugins install in the background and may not be available on the first turn"
       }
     ],
     "env_var:CLAUDE_CODE_SYNC_PLUGIN_INSTALL_TIMEOUT_MS": [
       {
         "from": "2.1.201",
         "description": "Timeout in milliseconds for synchronous plugin installation. When exceeded, Claude Code proceeds without plugins and logs an error. No default: without this variable, synchronous installation waits until complete"
+      },
+      {
+        "from": "2.1.334",
+        "description": "Timeout in milliseconds for the stage of synchronous plugin installation that includes adding marketplaces. When exceeded, Claude Code moves on to loading plugins from the marketplaces added so far. When unset, Claude Code waits until that stage completes"
       }
     ],
     "env_var:CLAUDE_CODE_SYNC_SKILLS": [
@@ -9397,6 +9505,10 @@
       {
         "from": "2.1.333",
         "description": "Deadline in milliseconds for the dialogs that `dialogExpiry` covers. Overrides that setting. For held cross-session messages, see Control inbound messages and non-interactive sessions. `0` or a negative value disables the deadline. Ignored in project and local settings"
+      },
+      {
+        "from": "2.1.334",
+        "description": "Deadline in milliseconds for the dialogs that `dialogExpiry` covers. Overrides that setting. `0` or a negative value disables the deadline. Ignored in project and local settings"
       }
     ],
     "env_var:CLAUDE_CODE_USE_ANTHROPIC_AWS": [
@@ -9893,6 +10005,10 @@
       {
         "from": "2.1.299",
         "description": "Set to `1` to disable automatic compaction when approaching the context limit, along with idle compaction. The manual `/compact` command remains available. Use when you want explicit control over when compaction occurs. Overrides the `autoCompactEnabled` setting"
+      },
+      {
+        "from": "2.1.334",
+        "description": "Set to `1` to disable automatic compaction, along with idle compaction. The manual `/compact` command remains available. Use when you want explicit control over when compaction occurs. Overrides the `autoCompactEnabled` setting"
       }
     ],
     "env_var:DISABLE_COMPACT": [
@@ -9919,6 +10035,10 @@
       {
         "from": "2.1.206",
         "description": "Set to `1` to hide the `/doctor` setup checkup skill and its `/checkup` alias. Useful for managed deployments where users shouldn't run setup diagnostics from a session. Doesn't affect the `claude doctor` terminal command. Before v2.1.205, this variable hid the `/doctor` diagnostics screen command"
+      },
+      {
+        "from": "2.1.334",
+        "description": "Set to `1` to hide the `/doctor` setup checkup skill and its `/checkup` alias. Useful for managed deployments where users shouldn't run setup diagnostics from a session. The `claude doctor` terminal command still runs. Before v2.1.205, this variable hid the `/doctor` diagnostics screen command"
       }
     ],
     "env_var:DISABLE_ERROR_REPORTING": [
