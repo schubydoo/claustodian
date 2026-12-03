@@ -1,5 +1,5 @@
 {
-  "claudeCodeVersion": "2.1.334",
+  "claudeCodeVersion": "2.1.335",
   "schemaVersion": "1.0.0",
   "symbols": [
     {
@@ -167,6 +167,19 @@
       "provenance": "binary",
       "confidence": "medium",
       "description": "dangerous_tool_use",
+      "source_url": null,
+      "category": "betas",
+      "description_source": "binary"
+    },
+    {
+      "symbol": "dangerous-tool-use-2026-10-15",
+      "type": "beta_header",
+      "first_seen": "2.1.335",
+      "removed_in": null,
+      "status": "active",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "dangerous_tool_use_20261015",
       "source_url": null,
       "category": "betas",
       "description_source": "binary"
@@ -2299,11 +2312,11 @@
       "first_seen": "2.1.224",
       "removed_in": null,
       "status": "active",
-      "provenance": "docs",
+      "provenance": "changelog",
       "confidence": "high",
       "description": "Rewrite `https://<host>/...` source URLs to `git@<host>:...` before cloning, for SSH-only git hosts. Repeatable; flag only.",
       "description_source": "docs",
-      "source_url": "https://code.claude.com/docs/en/self-hosted-environments-reference.md",
+      "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "cli",
       "scopes": [
         "self-hosted-runner"
@@ -3267,6 +3280,22 @@
       "category": "cli",
       "scopes": [
         "self-hosted-runner"
+      ]
+    },
+    {
+      "symbol": "--no-agent-proxy-session-tokens",
+      "type": "cli_flag",
+      "first_seen": "2.1.335",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "cli",
+      "scopes": [
+        "self-hosted-runner",
+        "self-hosted-runner orchestrator"
       ]
     },
     {
@@ -4886,6 +4915,19 @@
       ]
     },
     {
+      "symbol": "--trust-only",
+      "type": "cli_flag",
+      "first_seen": "2.1.335",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "Leave out whether the sandbox limits files here",
+      "source_url": null,
+      "category": "cli",
+      "description_source": "binary"
+    },
+    {
       "symbol": "--trust-plugin",
       "type": "cli_flag",
       "first_seen": "2.1.269",
@@ -5075,7 +5117,7 @@
       "description": "Add a remote MCP server to your claude.ai account as a connector. Sends you to claude.ai to finish adding it. Requires Claude Code v2.1.330 or later, and v2.1.332 or later on Team and Enterprise plans. For the plans and steps, see Add a connector from your terminal",
       "description_source": "docs",
       "source_url": "https://code.claude.com/docs/en/cli-reference.md",
-      "category": "cli-internal"
+      "category": "cli"
     },
     {
       "symbol": "--with",
@@ -5180,11 +5222,11 @@
       "first_seen": "2.1.330",
       "removed_in": null,
       "status": "active",
-      "provenance": "docs",
+      "provenance": "changelog",
       "confidence": "high",
       "description": "Open a read-only list of the verification programs your account is in, such as the Cyber Verification Program. Requires a Claude subscription and Claude Code v2.1.334 or later",
       "description_source": "docs",
-      "source_url": "https://code.claude.com/docs/en/commands.md",
+      "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "command"
     },
     {
@@ -6123,11 +6165,11 @@
       "first_seen": "2.1.213",
       "removed_in": null,
       "status": "active",
-      "provenance": "docs",
+      "provenance": "changelog",
       "confidence": "high",
       "description": "Bring configuration from OpenAI Codex, Google Gemini CLI, or Cursor on your machine into Claude Code, including instruction files, MCP servers, commands, subagents, and skills. In non-interactive mode with `-p`, `/import` lists what it found and gives you the command that confirms the import. Add `--dry-run` to preview without writing anything, or `--yes` to skip the interactive picker. Not available on Amazon Bedrock, Google Cloud's Agent Platform, Microsoft Foundry, or Claude Platform on AWS, or through a Claude apps gateway. Also unavailable when you turn off feature-flag fetching. Importing from Cursor requires v2.1.265 or later",
       "description_source": "docs",
-      "source_url": "https://code.claude.com/docs/en/commands.md",
+      "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "command"
     },
     {
@@ -7774,7 +7816,7 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "Allowlist the MCP servers people can add. Claude Code blocks any server that doesn't match an entry wherever it's defined, including plugin servers, servers a user passes with `--mcp-config`, and servers from claude.ai.",
+      "description": "Allowlist the MCP servers people can add. Claude Code blocks any server that doesn't match an entry wherever it's defined, including plugin servers, servers a user passes with `--mcp-config`, and servers from claude.ai. For the servers it doesn't block, see Servers that skip the allowlist check.",
       "description_source": "docs",
       "source_url": "https://code.claude.com/docs/en/settings-reference.md",
       "category": "settings"
@@ -8780,7 +8822,7 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "Turn off the claude.ai MCP connectors Claude Code fetches itself, so it neither fetches nor connects them. A `true` in any settings file applies: a checked-in project `.claude/settings.json` can opt a repository out of those connectors, but a project-level `false` can't override a user- or managed-level `true`.",
+      "description": "Turn off the claude.ai MCP connectors Claude Code fetches itself. A `true` in any settings file applies, so a project-level `false` can't override a user- or managed-level `true`.",
       "description_source": "docs",
       "source_url": "https://code.claude.com/docs/en/settings-reference.md",
       "category": "settings"
@@ -8837,6 +8879,19 @@
       "description_source": "docs",
       "source_url": "https://code.claude.com/docs/en/settings-reference.md",
       "category": "settings"
+    },
+    {
+      "symbol": "disableLocalMcpServers",
+      "type": "config_key",
+      "first_seen": "2.1.335",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "@internal When true in an administrator's managed settings (not HKCU or --managed-settings), a stdio MCP server, other than a managed-mcp.json entry with no variable in its command or arguments, loads only if the allowedMcpServers of the highest administrator source that sets one admits it.",
+      "source_url": null,
+      "category": "settings-internal",
+      "description_source": "binary"
     },
     {
       "symbol": "disableMobileSimulatorTools",
@@ -8900,7 +8955,7 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "Reject the `--plugin-dir`, `--plugin-url`, `--agents`, and `--mcp-config` CLI flags at startup, which users could otherwise pass to bypass `strictKnownMarketplaces` for a single run. Claude Code exits with an error naming the rejected flags. In cloud sessions, Claude Code instead starts the session and drops every server-delivered `--mcp-config` entry except in-process `type: \"sdk\"` entries and a Claude Tag session's Slack tools. Requires Claude Code v2.1.193 or later.",
+      "description": "Reject the `--plugin-dir`, `--plugin-url`, `--agents`, and `--mcp-config` CLI flags at startup, which users could otherwise pass to bypass `strictKnownMarketplaces` for a single run. Claude Code exits with an error naming the rejected flags. Requires Claude Code v2.1.193 or later.",
       "description_source": "docs",
       "source_url": "https://code.claude.com/docs/en/settings-reference.md",
       "category": "settings"
@@ -8923,13 +8978,13 @@
       "type": "config_key",
       "first_seen": "2.1.319",
       "removed_in": null,
-      "status": "needs_review",
-      "provenance": "binary",
-      "confidence": "medium",
-      "description": "Windows only. Set to true to keep every Bash command in a single argument to bash, so that endpoint security tools that match text in process command lines see it whole. Otherwise Claude Code may split a long command over several arguments. With true, a command of about 7,000 characters or more, or fewer if it is full of quotes, may reach bash cut short, and then usually fails with a syntax error. Only honored from managed settings; ignored in user, project, local and --settings sources.",
-      "source_url": null,
-      "category": "settings",
-      "description_source": "binary"
+      "status": "active",
+      "provenance": "docs",
+      "confidence": "high",
+      "description": "On Windows, stop Claude Code from splitting a long Bash command into multiple arguments on the Git Bash command line. Set this key to `true` if your endpoint security tools match text in process command lines. A security tool can miss text in a split command, such as text that spans two arguments. Requires Claude Code v2.1.319 or later.",
+      "description_source": "docs",
+      "source_url": "https://code.claude.com/docs/en/settings-reference.md",
+      "category": "settings"
     },
     {
       "symbol": "disableWorkflows",
@@ -14870,11 +14925,11 @@
       "first_seen": "1.0.42",
       "removed_in": null,
       "status": "active",
-      "provenance": "docs",
+      "provenance": "changelog",
       "confidence": "high",
       "description": "Override AWS region for the Haiku-class model when using Amazon Bedrock or Amazon Bedrock Mantle. On Amazon Bedrock, this only takes effect when `ANTHROPIC_DEFAULT_HAIKU_MODEL` or the deprecated `ANTHROPIC_SMALL_FAST_MODEL` is also set, since Amazon Bedrock otherwise runs background tasks on the default Sonnet model or the primary model in the session region",
       "description_source": "docs",
-      "source_url": "https://code.claude.com/docs/en/env-vars.md",
+      "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "claude-code"
     },
     {
@@ -20392,6 +20447,18 @@
       "category": "claude-code"
     },
     {
+      "symbol": "CLAUDE_CODE_EVAL_MOCKED_TOOLS",
+      "type": "env_var",
+      "first_seen": "2.1.335",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
       "symbol": "CLAUDE_CODE_EVEN_MORE_DANGEROUSLY_SKIP_PERMISSIONS",
       "type": "env_var",
       "first_seen": "2.1.311",
@@ -21909,6 +21976,18 @@
       "symbol": "CLAUDE_CODE_LAUNCHER_RUNS_API_KEY_HELPER",
       "type": "env_var",
       "first_seen": "2.1.327",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
+      "symbol": "CLAUDE_CODE_LAUNCH_FOLDER_PLUGINS_TRUSTED",
+      "type": "env_var",
+      "first_seen": "2.1.335",
       "removed_in": null,
       "status": "needs_review",
       "provenance": "binary",
@@ -24240,6 +24319,18 @@
       "symbol": "CLAUDE_CODE_REMOTE_TOOLS_HOST_IDLE_RELEASE_MINUTES",
       "type": "env_var",
       "first_seen": "2.1.312",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
+      "symbol": "CLAUDE_CODE_REMOTE_TOOLS_MCP_ONLY",
+      "type": "env_var",
+      "first_seen": "2.1.335",
       "removed_in": null,
       "status": "needs_review",
       "provenance": "binary",
@@ -28853,7 +28944,7 @@
       "status": "active",
       "provenance": "changelog",
       "confidence": "high",
-      "description": "Set to `false` to stop Claude Code from fetching claude.ai MCP servers. Enabled by default for logged-in users. To disable per-project or per-org, set `disableClaudeAiConnectors` in settings instead",
+      "description": "Set to `false` to stop Claude Code from fetching claude.ai MCP servers. Enabled by default for logged-in users. To turn them off from a settings file, use the `disableClaudeAiConnectors` setting instead",
       "description_source": "docs",
       "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "other"
@@ -30946,6 +31037,18 @@
       "category": "hooks"
     },
     {
+      "symbol": "Interrupt",
+      "type": "hook_event",
+      "first_seen": "2.1.335",
+      "removed_in": null,
+      "status": "active",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "hooks"
+    },
+    {
       "symbol": "MessageDisplay",
       "type": "hook_event",
       "first_seen": "2.1.152",
@@ -32881,6 +32984,32 @@
       "category": "mods"
     },
     {
+      "symbol": "$.process.close",
+      "type": "mod_method",
+      "first_seen": "2.1.335",
+      "first_seen_estimated": true,
+      "removed_in": null,
+      "status": "active",
+      "provenance": "docs",
+      "confidence": "medium",
+      "description": "",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
+      "category": "mods"
+    },
+    {
+      "symbol": "$.process.end",
+      "type": "mod_method",
+      "first_seen": "2.1.335",
+      "first_seen_estimated": true,
+      "removed_in": null,
+      "status": "active",
+      "provenance": "docs",
+      "confidence": "medium",
+      "description": "",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
+      "category": "mods"
+    },
+    {
       "symbol": "$.process.hookEnv",
       "type": "mod_method",
       "first_seen": "2.1.326",
@@ -32893,6 +33022,32 @@
       "category": "mods"
     },
     {
+      "symbol": "$.process.open",
+      "type": "mod_method",
+      "first_seen": "2.1.335",
+      "first_seen_estimated": true,
+      "removed_in": null,
+      "status": "active",
+      "provenance": "docs",
+      "confidence": "medium",
+      "description": "",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
+      "category": "mods"
+    },
+    {
+      "symbol": "$.process.read",
+      "type": "mod_method",
+      "first_seen": "2.1.335",
+      "first_seen_estimated": true,
+      "removed_in": null,
+      "status": "active",
+      "provenance": "docs",
+      "confidence": "medium",
+      "description": "",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
+      "category": "mods"
+    },
+    {
       "symbol": "$.process.run",
       "type": "mod_method",
       "first_seen": "2.1.260",
@@ -32900,6 +33055,32 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
+      "description": "",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
+      "category": "mods"
+    },
+    {
+      "symbol": "$.process.send",
+      "type": "mod_method",
+      "first_seen": "2.1.335",
+      "first_seen_estimated": true,
+      "removed_in": null,
+      "status": "active",
+      "provenance": "docs",
+      "confidence": "medium",
+      "description": "",
+      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
+      "category": "mods"
+    },
+    {
+      "symbol": "$.process.signal",
+      "type": "mod_method",
+      "first_seen": "2.1.335",
+      "first_seen_estimated": true,
+      "removed_in": null,
+      "status": "active",
+      "provenance": "docs",
+      "confidence": "medium",
       "description": "",
       "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"

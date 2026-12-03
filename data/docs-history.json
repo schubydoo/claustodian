@@ -3505,6 +3505,10 @@
       {
         "from": "2.1.285",
         "description": "Allowlist the MCP servers people can add. Claude Code blocks any server that doesn't match an entry wherever it's defined, including plugin servers, servers a user passes with `--mcp-config`, and servers from claude.ai."
+      },
+      {
+        "from": "2.1.335",
+        "description": "Allowlist the MCP servers people can add. Claude Code blocks any server that doesn't match an entry wherever it's defined, including plugin servers, servers a user passes with `--mcp-config`, and servers from claude.ai. For the servers it doesn't block, see Servers that skip the allowlist check."
       }
     ],
     "config_key:allowedProviders": [
@@ -4155,6 +4159,10 @@
       {
         "from": "2.1.277",
         "description": "Turn off the claude.ai MCP connectors Claude Code fetches itself, so it neither fetches nor connects them. A `true` in any settings file applies: a checked-in project `.claude/settings.json` can opt a repository out of those connectors, but a project-level `false` can't override a user- or managed-level `true`."
+      },
+      {
+        "from": "2.1.335",
+        "description": "Turn off the claude.ai MCP connectors Claude Code fetches itself. A `true` in any settings file applies, so a project-level `false` can't override a user- or managed-level `true`."
       }
     ],
     "config_key:disableCommandPluginSources": [
@@ -4259,6 +4267,10 @@
       {
         "from": "2.1.286",
         "description": "Reject the `--plugin-dir`, `--plugin-url`, `--agents`, and `--mcp-config` CLI flags at startup, which users could otherwise pass to bypass `strictKnownMarketplaces` for a single run. Claude Code exits with an error naming the rejected flags. In cloud sessions, Claude Code instead starts the session and drops every server-delivered `--mcp-config` entry except in-process `type: \"sdk\"` entries and a Claude Tag session's Slack tools. Requires Claude Code v2.1.193 or later."
+      },
+      {
+        "from": "2.1.335",
+        "description": "Reject the `--plugin-dir`, `--plugin-url`, `--agents`, and `--mcp-config` CLI flags at startup, which users could otherwise pass to bypass `strictKnownMarketplaces` for a single run. Claude Code exits with an error naming the rejected flags. Requires Claude Code v2.1.193 or later."
       }
     ],
     "config_key:disableSkillShellExecution": [
@@ -4269,6 +4281,12 @@
       {
         "from": "2.1.334",
         "description": "Turn off inline shell execution for `` !`...` `` and ` ```! ` blocks in skills and custom commands from user, project, plugin, synced, or additional-directory sources. Claude Code replaces each command with `[shell command execution disabled by policy]` instead of running it."
+      }
+    ],
+    "config_key:disableWindowsBashCommandSplit": [
+      {
+        "from": "2.1.335",
+        "description": "On Windows, stop Claude Code from splitting a long Bash command into multiple arguments on the Git Bash command line. Set this key to `true` if your endpoint security tools match text in process command lines. A security tool can miss text in a split command, such as text that spans two arguments. Requires Claude Code v2.1.319 or later."
       }
     ],
     "config_key:disableWorkflows": [
@@ -10283,6 +10301,10 @@
       {
         "from": "2.1.250",
         "description": "Set to `false` to stop Claude Code from fetching claude.ai MCP servers. Enabled by default for logged-in users. To disable per-project or per-org, set `disableClaudeAiConnectors` in settings instead"
+      },
+      {
+        "from": "2.1.335",
+        "description": "Set to `false` to stop Claude Code from fetching claude.ai MCP servers. Enabled by default for logged-in users. To turn them off from a settings file, use the `disableClaudeAiConnectors` setting instead"
       }
     ],
     "env_var:ENABLE_PROMPT_CACHING_1H": [
@@ -12451,15 +12473,51 @@
         "description": ""
       }
     ],
+    "mod_method:$.process.close": [
+      {
+        "from": "2.1.335",
+        "description": ""
+      }
+    ],
+    "mod_method:$.process.end": [
+      {
+        "from": "2.1.335",
+        "description": ""
+      }
+    ],
     "mod_method:$.process.hookEnv": [
       {
         "from": "2.1.330",
         "description": ""
       }
     ],
+    "mod_method:$.process.open": [
+      {
+        "from": "2.1.335",
+        "description": ""
+      }
+    ],
+    "mod_method:$.process.read": [
+      {
+        "from": "2.1.335",
+        "description": ""
+      }
+    ],
     "mod_method:$.process.run": [
       {
         "from": "2.1.301",
+        "description": ""
+      }
+    ],
+    "mod_method:$.process.send": [
+      {
+        "from": "2.1.335",
+        "description": ""
+      }
+    ],
+    "mod_method:$.process.signal": [
+      {
+        "from": "2.1.335",
         "description": ""
       }
     ],
