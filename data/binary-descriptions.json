@@ -81,6 +81,12 @@
         "description": "dangerous_tool_use"
       }
     ],
+    "beta_header:dangerous-tool-use-2026-10-15": [
+      {
+        "from": "2.1.335",
+        "description": "dangerous_tool_use_20261015"
+      }
+    ],
     "beta_header:dangerous-tool-use-classifier-tool-calls-2026-11-23": [
       {
         "from": "2.1.334",
@@ -2015,6 +2021,12 @@
         "description": "Transport type (stdio, sse, http). Defaults to stdio if not specified."
       }
     ],
+    "cli_flag:--trust-only": [
+      {
+        "from": "2.1.335",
+        "description": "Leave out whether the sandbox limits files here"
+      }
+    ],
     "cli_flag:--trust-plugin": [
       {
         "from": "2.1.269",
@@ -2061,6 +2073,10 @@
       {
         "from": "2.1.318",
         "description": "Add the server as a claude.ai connector instead of to local config"
+      },
+      {
+        "from": "2.1.335",
+        "description": "Add the server to claude.ai as a connector, not to your Claude Code config (needs a claude.ai sign-in on a paid plan)"
       }
     ],
     "cli_flag:--workload": [
@@ -4341,6 +4357,12 @@
         "description": "When true in managed settings, Claude Code lists and loads no skill of an MCP server that it connects to directly, reads no listed file of a loaded one, and lists no directory of the server. On the Team and Enterprise plans these skills are off unless an administrator sets it to false. Connectors that Claude Code reaches through Anthropic keep their skills, and each server keeps its tools. In a user, project or local settings file it has no effect."
       }
     ],
+    "config_key:disableLocalMcpServers": [
+      {
+        "from": "2.1.335",
+        "description": "@internal When true in an administrator's managed settings (not HKCU or --managed-settings), a stdio MCP server, other than a managed-mcp.json entry with no variable in its command or arguments, loads only if the allowedMcpServers of the highest administrator source that sets one admits it."
+      }
+    ],
     "config_key:disableRemoteControl": [
       {
         "from": "2.1.128",
@@ -4651,6 +4673,10 @@
       {
         "from": "2.1.314",
         "description": "Set to false to stop Claude Code from compacting a long conversation while the session is idle. Defaults to true."
+      },
+      {
+        "from": "2.1.335",
+        "description": "Set to false to stop Claude Code from compacting a long conversation while the session is idle, or before your first message when you resume one whose prompt cache has expired. Defaults to true."
       }
     ],
     "config_key:includeCoAuthoredBy": [
