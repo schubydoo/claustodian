@@ -166,7 +166,6 @@ describe('evaluateAutoMerge', () => {
       // Most new hidden flags are top-level SDK flags (`--tree-ready-file`).
       makeSymbol({ symbol: '--hidden', category: 'cli-internal' }),
       makeSymbol({ symbol: '--documented', category: 'cli', provenance: 'docs' }),
-      // An existing unscoped flag is not new, so this floor leaves it alone.
     ];
 
     const verdict = evaluateAutoMerge(prev, { symbols: [...prev.symbols, ...added] });
