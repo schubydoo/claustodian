@@ -2613,22 +2613,6 @@
       ]
     },
     {
-      "symbol": "--host",
-      "type": "cli_flag",
-      "first_seen": "2.1.64",
-      "removed_in": null,
-      "status": "needs_review",
-      "provenance": "binary",
-      "confidence": "medium",
-      "description": "Bind address",
-      "source_url": null,
-      "category": "cli",
-      "description_source": "binary",
-      "scopes": [
-        "server"
-      ]
-    },
-    {
       "symbol": "--host-auth-is-org-sign-in",
       "type": "cli_flag",
       "first_seen": "2.1.302",
@@ -4127,22 +4111,6 @@
       "category": "cli-internal"
     },
     {
-      "symbol": "--registry",
-      "type": "cli_flag",
-      "first_seen": "2.1.275",
-      "removed_in": null,
-      "status": "needs_review",
-      "provenance": "binary",
-      "confidence": "medium",
-      "description": "For a <package>@npm install: resolve and download from this npm registry instead of the one your npm configuration selects",
-      "source_url": null,
-      "category": "cli",
-      "description_source": "binary",
-      "scopes": [
-        "plugin install"
-      ]
-    },
-    {
       "symbol": "--release-idle-session-min",
       "type": "cli_flag",
       "first_seen": "2.1.224",
@@ -5255,22 +5223,6 @@
       ]
     },
     {
-      "symbol": "--unix",
-      "type": "cli_flag",
-      "first_seen": "2.1.64",
-      "removed_in": null,
-      "status": "needs_review",
-      "provenance": "binary",
-      "confidence": "medium",
-      "description": "Listen on a unix domain socket",
-      "source_url": null,
-      "category": "cli",
-      "description_source": "binary",
-      "scopes": [
-        "server"
-      ]
-    },
-    {
       "symbol": "--use-anthropic-gh",
       "type": "cli_flag",
       "first_seen": "2.1.326",
@@ -5429,22 +5381,6 @@
       "description_source": "binary",
       "source_url": null,
       "category": "cli-internal"
-    },
-    {
-      "symbol": "--workspace",
-      "type": "cli_flag",
-      "first_seen": "2.1.64",
-      "removed_in": null,
-      "status": "needs_review",
-      "provenance": "binary",
-      "confidence": "medium",
-      "description": "Default working directory for sessions that do not specify cwd",
-      "source_url": null,
-      "category": "cli",
-      "description_source": "binary",
-      "scopes": [
-        "server"
-      ]
     },
     {
       "symbol": "--worktree",
@@ -8779,7 +8715,7 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "medium",
-      "description": "Stop Claude from using its tools to read or act on external pages in the desktop app's Browser pane. People in your organization can still open external sites themselves, and local dev server previews keep working with Claude's tools. The desktop app reads this key; the terminal CLI ignores it.",
+      "description": "Stop Claude from using its tools to read or act on external pages in the desktop app's Browser pane. People in your organization can still open external sites themselves, and local dev server previews in the Code tab keep working with Claude's tools. The desktop app reads this key; the terminal CLI ignores it.",
       "description_source": "docs",
       "source_url": "https://code.claude.com/docs/en/settings-reference.md",
       "category": "settings"
@@ -9110,7 +9046,7 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "medium",
-      "description": "Turn off external browsing in the desktop app's Browser pane for people and Claude alike. Localhost dev server previews keep working. The Browser pane's HTML previews in SSH and WSL sessions still open, but they don't run scripts. The desktop app reads this key; the terminal CLI ignores it.",
+      "description": "Turn off external browsing in the desktop app's Browser pane for people and Claude alike. Localhost dev server previews in the Code tab keep working. In the desktop app's Cowork and chat, the built-in browser is off for people and Claude. The Browser pane's HTML previews in SSH and WSL sessions still open, but they don't run scripts. The desktop app reads this key; the terminal CLI ignores it.",
       "description_source": "docs",
       "source_url": "https://code.claude.com/docs/en/settings-reference.md",
       "category": "settings"
