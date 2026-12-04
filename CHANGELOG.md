@@ -16,6 +16,22 @@ change instead. Check this file, not `schema-version.json`, to find out what is 
 
 ---
 
+## 2026-12-04
+
+### Fixed
+
+- **If the binary proves a mods API method estimate wrong, the date moves later.** The
+  docs listed `$.process.close`, `end`, `read`, `send` and `signal` while 2.1.335 was
+  current, but the 2.1.335 bundle has none of them. They now date from 2.1.336, their
+  first release, with `confidence: "high"`. A later sighting alone does not move an
+  estimate. The binary must also prove the method absent at the estimated release.
+
+### Added
+
+- **`absent_since` in `mod-observations.json`.** This optional field is the earliest
+  scanned release from which the method is provably absent in every scanned release
+  before `first_seen`. "Provably absent" uses the same test as `removed_in`.
+
 ## 2026-12-02
 
 ### Fixed

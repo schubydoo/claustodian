@@ -188,6 +188,13 @@ export interface BinaryObservation {
    * date, not first_seen, against an anchored record.
    */
   named_first_seen?: string | null;
+  /**
+   * The earliest scanned version from which the binary proves the symbol absent
+   * in every scanned version before `first_seen`. Only the mod-method lane can
+   * prove absence; elsewhere a missing sighting proves nothing. enrichWithBinary
+   * uses it to move a docs estimate that falls inside that range later.
+   */
+  absent_since?: string;
 }
 
 export interface BinaryObservations {
@@ -1525,13 +1532,16 @@ export function assertControlObservations(file: ControlObservationsFile, path: s
  * One mods API method's observation window, as `backfill-binary` distils it.
  * `removed_in` is the first scanned release from which the method is neither a
  * table key nor mentioned in the bundle, in every later scanned release too, while
- * its namespace still has a table key; null otherwise. See distillModObservations.
+ * its namespace still has a table key; null otherwise. `absent_since`, methods only,
+ * is the earliest scanned release from which the same test holds in every scanned
+ * release before `first_seen`. See distillModObservations.
  */
 export interface ModObservation {
   symbol: string;
   first_seen: string;
   last_seen: string;
   removed_in: string | null;
+  absent_since?: string;
 }
 
 /** The committed mod-observations envelope, as `backfill-binary` writes it. */

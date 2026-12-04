@@ -1020,6 +1020,54 @@ describe('enrichWithBinary', () => {
     expect(r?.first_seen_estimated).toBeUndefined();
   });
 
+  it('moves an estimate later only where the binary proved the symbol absent', () => {
+    // 2.1.336: the mods type declarations listed `$.process.close` while 2.1.335 was
+    // the tip, but the 2.1.335 bundle has no trace of it. An estimate in the proved
+    // absence is refuted, and the first sighting dates the record.
+    const method = (first_seen: string, first_seen_estimated?: true) =>
+      record({
+        symbol: '$.process.close',
+        type: 'mod_method',
+        first_seen,
+        ...(first_seen_estimated ? { first_seen_estimated } : {}),
+        provenance: 'docs',
+        confidence: 'medium',
+      });
+    const obs = binary([
+      {
+        symbol: '$.process.close',
+        type: 'mod_method',
+        first_seen: '2.1.336',
+        last_seen: '2.1.336',
+        absent_since: '2.1.300',
+      },
+    ]);
+    const dated = (r: SymbolRecord) =>
+      byKey(enrichWithBinary([r], obs)).get(`mod_method:${r.symbol}`);
+    expect(dated(method('2.1.335', true))).toMatchObject({
+      first_seen: '2.1.336',
+      confidence: 'high',
+    });
+    expect(dated(method('2.1.335', true))?.first_seen_estimated).toBeUndefined();
+    expect(dated(method('2.1.300', true))?.first_seen).toBe('2.1.336');
+    // Before the proved absence, the estimate may still be right: it stays.
+    expect(dated(method('2.1.299', true))).toMatchObject({ first_seen: '2.1.299' });
+    // An anchored date is never moved later.
+    expect(dated(method('2.1.335'))?.first_seen).toBe('2.1.335');
+    // Without a proof of absence, a later sighting says nothing (NO_COLOR, /effort).
+    const unproved = binary([
+      {
+        symbol: '$.process.close',
+        type: 'mod_method',
+        first_seen: '2.1.336',
+        last_seen: '2.1.336',
+      },
+    ]);
+    expect(
+      byKey(enrichWithBinary([method('2.1.335', true)], unproved)).get('mod_method:$.process.close')
+    ).toMatchObject({ first_seen: '2.1.335', first_seen_estimated: true });
+  });
+
   it('publishes an @internal settings key as settings-internal', () => {
     // The category cannot be recomputed from the symbol name, so it has to come
     // from the description timeline. Losing it publishes internal plumbing
@@ -3082,6 +3130,34 @@ describe('mod_method records', () => {
       confidence: 'medium',
       category: 'mods',
     });
+  });
+
+  it('moves a frozen docs estimate later through a proved absence', () => {
+    // The estimate was frozen at 2.1.250, but the binary proves the method absent
+    // from 2.1.242 until it first shipped in 2.1.300.
+    const build = (absent_since?: string) =>
+      latestRecords(
+        buildEnrichedSnapshots(
+          blocks,
+          docs([modDoc('$.ui.toast')]),
+          binary,
+          new Map([['mod_method:$.ui.toast', '2.1.250']]),
+          undefined,
+          undefined,
+          [
+            {
+              symbol: '$.ui.toast',
+              first_seen: '2.1.300',
+              last_seen: '2.1.300',
+              removed_in: null,
+              ...(absent_since ? { absent_since } : {}),
+            },
+          ]
+        )
+      ).find((r) => r.symbol === '$.ui.toast');
+    expect(build('2.1.242')).toMatchObject({ first_seen: '2.1.300', confidence: 'high' });
+    expect(build('2.1.242')?.first_seen_estimated).toBeUndefined();
+    expect(build()).toMatchObject({ first_seen: '2.1.250', first_seen_estimated: true });
   });
 
   it('re-dates a docs and changelog method from an earlier binary sighting', () => {

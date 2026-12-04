@@ -1032,7 +1032,13 @@ describe('distillModObservations', () => {
       modEntry('2.1.260', ['$.ui.toast', '$.ui.status']),
     ]);
     expect(obs).toEqual([
-      { symbol: '$.ui.status', first_seen: '2.1.250', last_seen: '2.1.260', removed_in: null },
+      {
+        symbol: '$.ui.status',
+        first_seen: '2.1.250',
+        last_seen: '2.1.260',
+        removed_in: null,
+        absent_since: '2.1.242',
+      },
       { symbol: '$.ui.toast', first_seen: '2.1.242', last_seen: '2.1.260', removed_in: null },
     ]);
   });
@@ -1083,6 +1089,34 @@ describe('distillModObservations', () => {
       last_seen: '2.1.242',
       removed_in: '2.1.290',
     });
+  });
+
+  it('records how far back a method is provably absent before its first sighting', () => {
+    // 2.1.336: the `process` methods enter a table that already serves `process.run`,
+    // and the bundle before quotes none of them.
+    const obs = distillModObservations([
+      modEntry('2.1.242', ['$.ui.toast']), // no `process` key: unobservable, not absent
+      modEntry('2.1.260', ['$.process.run', '$.ui.toast']),
+      modEntry('2.1.270', ['$.process.run'], ['$.process.open']), // quoted: not absent
+      modEntry('2.1.280', ['$.process.run']),
+      modEntry('2.1.290', ['$.process.run']),
+      modEntry('2.1.300', ['$.process.open', '$.process.run']),
+    ]);
+    expect(obs.find((o) => o.symbol === '$.process.open')).toEqual({
+      symbol: '$.process.open',
+      first_seen: '2.1.300',
+      last_seen: '2.1.300',
+      removed_in: null,
+      absent_since: '2.1.280',
+    });
+    // No `process` key before its first sighting: unobservable, not absent. And right
+    // after a quote there is nothing to record either.
+    expect(obs.find((o) => o.symbol === '$.process.run')).not.toHaveProperty('absent_since');
+    const quoted = distillModObservations([
+      modEntry('2.1.260', ['$.process.run'], ['$.process.open']),
+      modEntry('2.1.300', ['$.process.open', '$.process.run']),
+    ]);
+    expect(quoted.find((o) => o.symbol === '$.process.open')).not.toHaveProperty('absent_since');
   });
 
   it('does not remove a method whose whole namespace left the table', () => {
