@@ -13,12 +13,14 @@
  * categorize them, when to correct a `first_seen`) lives in the overlay,
  * `scripts/binary-lane.ts`, so the raw observations stay provenance-clean.
  *
- * `removed_in` is derived conservatively, in two ways (see binary-lane). Before
+ * `removed_in` is derived conservatively, in three ways (see binary-lane). Before
  * ~2.1.160, a clean disappearance sets it (computeBinaryRemoval). In any era, so
  * the later releases too, a flag, command or env var is removed only when the raw
  * text of every following release proves the name gone as well
  * (computeTextRemoval, from each cache file's `textAbsent`), because extractor
- * absence alone is still unreliable. The changelog remains the authority for
+ * absence alone is still unreliable. The exception is a flag that every release
+ * proved by a commander registration only, whose absence is reliable
+ * (computeRegistrationRemoval). The changelog remains the authority for
  * confirmed (changelog/docs) symbols' removals. Interior per-version on/off history
  * is not encoded.
  *
@@ -34,6 +36,7 @@ import { readFile, readdir, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import {
   computeBinaryRemoval,
+  computeRegistrationRemoval,
   computeTextRemoval,
   type BinaryDescriptions,
   type BinaryObservation,
@@ -234,6 +237,8 @@ export function distillObservations(files: BinaryCacheFile[]): BinaryObservation
       childEnvIn: Set<string>;
       /** True once a version proves the symbol by more than an args-array predicate. */
       corroborated: boolean;
+      /** True while every version proved it by a commander registration only. */
+      registrationOnly: boolean;
     }
   >();
   for (const file of files) {
@@ -255,6 +260,7 @@ export function distillObservations(files: BinaryCacheFile[]): BinaryObservation
         if (named) entry.namedIn.push(file.version);
         if (evidence === 'child-env') entry.childEnvIn.add(file.version);
         entry.corroborated ||= !predicateOnly;
+        entry.registrationOnly &&= evidence === 'registration';
       } else {
         entry = {
           symbol,
@@ -268,6 +274,7 @@ export function distillObservations(files: BinaryCacheFile[]): BinaryObservation
           namedIn: named ? [file.version] : [],
           childEnvIn: new Set(evidence === 'child-env' ? [file.version] : []),
           corroborated: !predicateOnly,
+          registrationOnly: evidence === 'registration',
         };
         seenIn.set(key, entry);
       }
@@ -304,6 +311,7 @@ export function distillObservations(files: BinaryCacheFile[]): BinaryObservation
     namedIn,
     childEnvIn,
     corroborated,
+    registrationOnly,
   } of seenIn.values()) {
     // An args-array predicate also matches the argument checks of shell commands
     // Claude Code analyzes (`rm --recursive`), so a flag no release proves another
@@ -359,6 +367,7 @@ export function distillObservations(files: BinaryCacheFile[]): BinaryObservation
       // later releases the ceiling refuses included. The pre-ceiling rule trusts an
       // absence because the read-based rules were measured reliable there; the
       // child-env rule was not, so a name last proved by it needs the text proof.
+      // A registration-only flag needs neither: its registration is the signal.
       removed_in:
         (childEnvIn.has(sorted[sorted.length - 1] as string)
           ? null
@@ -367,7 +376,10 @@ export function distillObservations(files: BinaryCacheFile[]): BinaryObservation
           versions,
           provenAbsent.get(`${type}:${symbol}`) ?? new Set(),
           observedVersions
-        ),
+        ) ??
+        (type === 'cli_flag' && registrationOnly
+          ? computeRegistrationRemoval(versions, observedVersions)
+          : null),
       ...(hiddenEras.length ? { hidden_eras: hiddenEras } : {}),
       // Only a command first seen as an alias carries this; see named_first_seen.
       ...(namedFirst !== sorted[0] ? { named_first_seen: namedFirst } : {}),

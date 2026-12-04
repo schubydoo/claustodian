@@ -157,6 +157,13 @@ when at least three releases follow its last sighting and every one of them carr
 that proof. A name that lingers as inert text, for example in a scrub list, therefore
 stays current. That is the safe direction for this dataset.
 
+One class needs no text witness. If every release proved a `cli_flag` by a commander
+registration and nothing else, `computeRegistrationRemoval` removes it once three
+releases follow its last sighting. At 2.1.337, no such flag is missing from a release
+after `RELIABLE_EXTRACTION_CEILING` and back in a later one. So the registration
+itself is the signal. Another tool can keep the name in the bundle (`sudo --host`),
+and the proof still holds.
+
 ## Why a green test suite is not enough
 
 Unit tests have caught none of the extractor defects in this project. Two examples,

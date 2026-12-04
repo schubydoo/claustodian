@@ -205,6 +205,44 @@ describe('distillObservations', () => {
     expect(distillObservations(missed).symbols[0]?.removed_in).toBeNull();
   });
 
+  it('removes a registration-only flag whose name stays as text', () => {
+    // `claude server --host` (2.1.64, 2.1.69): `sudo --host` keeps the name in
+    // every later bundle, so no release proves it absent by text.
+    const file = (version: string, evidence?: string): BinaryCacheFile => ({
+      version,
+      symbols: evidence ? [{ symbol: '--host', type: 'cli_flag', evidence }] : [],
+      textAbsent: [],
+    });
+    // 2.1.66 to 2.1.68 lack it, so the pre-ceiling rule does not see a solid presence.
+    const history = (evidence: string) => [
+      file('2.1.64', evidence),
+      file('2.1.66'),
+      file('2.1.67'),
+      file('2.1.68'),
+      file('2.1.69', evidence),
+      file('2.1.70'),
+      file('2.1.71'),
+      file('2.1.72'),
+    ];
+    const removedIn = (files: BinaryCacheFile[]) =>
+      distillObservations(files).symbols[0]?.removed_in;
+    expect(removedIn(history('registration'))).toBe('2.1.70');
+    // Any other evidence keeps the text rule: the extractor can miss those forms.
+    expect(removedIn(history('argv'))).toBeNull();
+    // One sighting by another form is enough to keep the text rule.
+    const mixed = history('registration');
+    mixed[4] = file('2.1.69', 'argv');
+    expect(removedIn(mixed)).toBeNull();
+    // Two later releases are not enough.
+    expect(removedIn(history('registration').slice(0, 7))).toBeNull();
+    // A command proved by registration is not in scope: only flags were measured.
+    const command = history('registration').map((f) => ({
+      ...f,
+      symbols: f.symbols.map((s) => ({ ...s, symbol: '/gone', type: 'command' as const })),
+    }));
+    expect(removedIn(command)).toBeNull();
+  });
+
   it('needs text proof before the ceiling when a child-env key was the last sighting', () => {
     // Present in two releases, then missing from three, all before 2.1.160: the
     // pre-ceiling rule alone would call that a removal.

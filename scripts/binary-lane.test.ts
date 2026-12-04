@@ -12,6 +12,7 @@ import {
   hiddenAt,
   type BinaryObservations,
   computeBinaryRemoval,
+  computeRegistrationRemoval,
   computeTextRemoval,
   TEXT_REMOVAL_MARGIN,
   assertBinaryDescriptions,
@@ -766,5 +767,19 @@ describe('computeTextRemoval', () => {
 
   it('removes nothing for a symbol never seen', () => {
     expect(computeTextRemoval([], proof(...OBSERVED), OBSERVED)).toBeNull();
+  });
+});
+
+describe('computeRegistrationRemoval', () => {
+  const OBSERVED = ['2.1.200', '2.1.201', '2.1.202', '2.1.203', '2.1.204'];
+
+  it('removes at the first later release once TEXT_REMOVAL_MARGIN releases follow', () => {
+    expect(computeRegistrationRemoval(['2.1.200', '2.1.201'], OBSERVED)).toBe('2.1.202');
+    expect(computeRegistrationRemoval(['2.1.202'], OBSERVED)).toBeNull();
+  });
+
+  it('removes nothing for a flag in the newest release or never seen', () => {
+    expect(computeRegistrationRemoval(['2.1.204'], OBSERVED)).toBeNull();
+    expect(computeRegistrationRemoval([], OBSERVED)).toBeNull();
   });
 });

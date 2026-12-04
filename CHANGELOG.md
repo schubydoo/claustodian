@@ -20,6 +20,11 @@ change instead. Check this file, not `schema-version.json`, to find out what is 
 
 ### Fixed
 
+- **Four removed flags have `removed_in`.** `--host`, `--unix` and `--workspace`
+  (`claude server`) have `removed_in: "2.1.70"`. `--registry` (`plugin install`) has
+  `removed_in: "2.1.323"`. Other tools keep these names in later bundles, so the text
+  proof did not remove them. A flag that only a commander registration proves is now
+  removed from the registration alone.
 - **If the binary proves a mods API method estimate wrong, the date moves later.** The
   docs listed `$.process.close`, `end`, `read`, `send` and `signal` while 2.1.335 was
   current, but the 2.1.335 bundle has none of them. They now date from 2.1.336, their
