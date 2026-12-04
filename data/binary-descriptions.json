@@ -355,6 +355,12 @@
         "description": "Accept the marketplace-declared command (a command-source install, or the headersHelper that fetches the archive) whose sha256 a previous --json run reported as shownCommand.sha256; counts as -y for exactly that command, for that plugin and marketplace catalog, and nothing else. If either changed (a refresh that moved the catalog counts), the run refuses and reports the command again, to be shown to a person again"
       }
     ],
+    "cli_flag:--add-cases": [
+      {
+        "from": "2.1.337",
+        "description": "Check the cases in a YAML file, or on stdin with -, and add them to cases.yaml. A case with the base and head of a saved one adds its new findings to it"
+      }
+    ],
     "cli_flag:--add-dir": [
       {
         "from": "1.0.18",
@@ -675,6 +681,12 @@
         "description": "Create a cloud session with the given description, or attach to an existing one by session ID or claude.ai/code URL"
       }
     ],
+    "cli_flag:--compare": [
+      {
+        "from": "2.1.337",
+        "description": "Compare the last whole run with the one before, or two that you name: show --compare <run> <run>"
+      }
+    ],
     "cli_flag:--concurrency": [
       {
         "from": "2.1.269",
@@ -705,6 +717,12 @@
       {
         "from": "2.1.2",
         "description": "Continue the most recent conversation in the current directory"
+      }
+    ],
+    "cli_flag:--controls-for": [
+      {
+        "from": "2.1.337",
+        "description": "Instead of the list, print changes of about the same size and date as this one that no later revert or fix names. Those whose lines nobody changed since come first"
       }
     ],
     "cli_flag:--correlation-id": [
@@ -933,6 +951,12 @@
         "description": "Move per-machine sections (cwd, env info, memory paths, git status) from the system prompt into the first user message. Improves cross-user prompt-cache reuse. Only applies with the default system prompt (ignored with --system-prompt)."
       }
     ],
+    "cli_flag:--extras": [
+      {
+        "from": "2.1.337",
+        "description": "List the last whole run's important comments on healthy PRs that have no label yet"
+      }
+    ],
     "cli_flag:--fallback-model": [
       {
         "from": "1.0.28",
@@ -1019,6 +1043,12 @@
       {
         "from": "0.2.9",
         "description": "Use global config"
+      }
+    ],
+    "cli_flag:--history": [
+      {
+        "from": "2.1.337",
+        "description": "List the runs, and mark where settings, cases, or REVIEW.md changed"
       }
     ],
     "cli_flag:--hold-repository-while-parked": [
@@ -1233,6 +1263,12 @@
       {
         "from": "2.0.30",
         "description": "Maximum dollar amount to spend on API calls (only works with --print)"
+      }
+    ],
+    "cli_flag:--max-cost": [
+      {
+        "from": "2.1.337",
+        "description": "This run's cost limit in dollars, in place of the one that show prints. The run won't start if its lowest estimate is above it. Past it, the run asks whether to go on, or stops where nobody can answer"
       }
     ],
     "cli_flag:--max-cost-usd": [
@@ -1681,6 +1717,12 @@
         "description": "Write the self-contained HTML report (scores, prompts, grader verdicts) to <path> instead of the results dir"
       }
     ],
+    "cli_flag:--resolve": [
+      {
+        "from": "2.1.337",
+        "description": "Instead of the list, print the base and head to review for each pull request number, commit, or FIRST..LAST of a rebase merge, both ends included"
+      }
+    ],
     "cli_flag:--resolve-only": [
       {
         "from": "2.1.286",
@@ -1741,6 +1783,12 @@
         "description": "Restore files to how they were at this user message and exit (requires --resume)"
       }
     ],
+    "cli_flag:--run": [
+      {
+        "from": "2.1.337",
+        "description": "Print this run instead (a name from --history)"
+      }
+    ],
     "cli_flag:--runs": [
       {
         "from": "2.1.198",
@@ -1755,6 +1803,12 @@
       {
         "from": "2.1.280",
         "description": "Start with all customizations (CLAUDE.md, skills, installed plugins, hooks, MCP servers, custom commands and agents, output styles, workflows, custom themes, keybindings, and more) disabled"
+      }
+    ],
+    "cli_flag:--sample": [
+      {
+        "from": "2.1.337",
+        "description": "Review this many cases, 6 or more, half of them healthy PRs: the same ones while the set stays the same"
       }
     ],
     "cli_flag:--scaffold": [
@@ -2011,6 +2065,12 @@
         "description": "Built-in tools to make available: \"\" for none, \"default\" for the default set, or tool names (e.g. \"Bash,Edit,Read\")"
       }
     ],
+    "cli_flag:--trace": [
+      {
+        "from": "2.1.337",
+        "description": "Instead of the list, print the earlier changes that each of these fixes points back to"
+      }
+    ],
     "cli_flag:--transport": [
       {
         "from": "0.2.54",
@@ -2023,6 +2083,12 @@
       {
         "from": "2.0.15",
         "description": "Transport type (stdio, sse, http). Defaults to stdio if not specified."
+      }
+    ],
+    "cli_flag:--tree-ready-file": [
+      {
+        "from": "2.1.337",
+        "description": "Sent by a host that is still writing the working directory, a new git worktree. Until the file says \"ready\", tools and hooks wait (SDK use only; requires --project-config-root)"
       }
     ],
     "cli_flag:--trust-only": [
@@ -2621,6 +2687,12 @@
       {
         "from": "2.1.326",
         "description": "Set the model's effort level"
+      }
+    ],
+    "command:/eval-builder": [
+      {
+        "from": "2.1.337",
+        "description": "Test code review on this repo's past bugs, and tune REVIEW.md"
       }
     ],
     "command:/exit": [
@@ -3769,6 +3841,10 @@
       {
         "from": "2.1.336",
         "description": "@internal Organization UUID, or an array of UUIDs, whose admin console settings this computer takes when a person signs in to that organization. An organization sign-in to any other organization is refused, and an empty or invalid value names none. Unlike forceLoginOrgUUID, it refuses no API key, auth token or apiKeyHelper (forceLoginMethod still does) and does not limit claude.ai or Console logins. It requires no sign-in and limits no address (allowedProviders does). Outside third-party Claude Desktop, a request that sends a Microsoft Foundry key or token from the env of this computer's managed settings to any resource but the ANTHROPIC_FOUNDRY_RESOURCE set there is refused, as under forceLoginOrgUUID. Ignored where forceLoginOrgUUID is set. Only honored from this computer's own managed settings (MDM or the managed-settings file, whichever has priority); ignored in server-managed, user, project and local settings."
+      },
+      {
+        "from": "2.1.337",
+        "description": "@internal Organization UUID, or an array of UUIDs, whose admin console settings this computer takes when a person signs in to that organization. An organization sign-in to any other organization is refused, and an empty or invalid value names none. Unlike forceLoginOrgUUID, it refuses no API key, auth token or apiKeyHelper (forceLoginMethod still does) and does not limit claude.ai or Console logins. Signed server-managed settings from an organization outside the list supply no MCP servers in any session. Where there is nobody to ask they keep only their restrictions, unless an app such as Claude Desktop supplies the session's provider without a claude.ai sign-in, or the session reaches the API over a Unix socket. A terminal asks before it applies changes that need approval. So also list any claude.ai or Console organization of yours that has server-managed settings. It requires no sign-in and limits no address (allowedProviders does). Outside third-party Claude Desktop, a request that sends a Microsoft Foundry key or token from the env of this computer's managed settings to any resource but the ANTHROPIC_FOUNDRY_RESOURCE set there is refused, as under forceLoginOrgUUID. Ignored where forceLoginOrgUUID is set. Only honored from this computer's own managed settings (MDM or the managed-settings file, whichever has priority); ignored in server-managed, user, project and local settings."
       }
     ],
     "config_key:allowedChannelPlugins": [

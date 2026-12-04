@@ -1525,6 +1525,12 @@
         "plugin eval init": "Directory below the current directory to write cases into"
       },
       "scopes": [
+        "code-review eval export",
+        "code-review eval find",
+        "code-review eval init",
+        "code-review eval label",
+        "code-review eval run",
+        "code-review eval show",
         "plugin eval",
         "plugin eval init"
       ]
@@ -2023,6 +2029,7 @@
       "scopes": [
         "agents",
         "auth status",
+        "code-review eval show",
         "plugin configure",
         "plugin disable",
         "plugin enable",

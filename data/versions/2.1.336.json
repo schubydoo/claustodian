@@ -2057,6 +2057,12 @@
         "plugin eval init": "Directory below the current directory to write cases into"
       },
       "scopes": [
+        "code-review eval export",
+        "code-review eval find",
+        "code-review eval init",
+        "code-review eval label",
+        "code-review eval run",
+        "code-review eval show",
         "plugin eval",
         "plugin eval init"
       ]
@@ -2762,6 +2768,7 @@
       "scopes": [
         "agents",
         "auth status",
+        "code-review eval show",
         "plugin configure",
         "plugin disable",
         "plugin enable",
@@ -3064,7 +3071,11 @@
       "confidence": "medium",
       "description": "",
       "source_url": null,
-      "category": "cli-internal"
+      "category": "cli-internal",
+      "scopes": [
+        "code-review eval run",
+        "ultrareview"
+      ]
     },
     {
       "symbol": "--max-cost-usd",
@@ -3557,6 +3568,7 @@
       "category": "cli",
       "description_source": "binary",
       "scopes": [
+        "code-review eval find",
         "worktree-hook"
       ]
     },
@@ -5117,7 +5129,10 @@
       "description": "Add a remote MCP server to your claude.ai account as a connector. Sends you to claude.ai to finish adding it. Requires Claude Code v2.1.330 or later, and v2.1.332 or later on Team and Enterprise plans. For the plans and steps, see Add a connector from your terminal",
       "description_source": "docs",
       "source_url": "https://code.claude.com/docs/en/cli-reference.md",
-      "category": "cli"
+      "category": "cli",
+      "scopes": [
+        "mcp add"
+      ]
     },
     {
       "symbol": "--with",
@@ -33222,12 +33237,11 @@
     {
       "symbol": "$.process.close",
       "type": "mod_method",
-      "first_seen": "2.1.335",
-      "first_seen_estimated": true,
+      "first_seen": "2.1.336",
       "removed_in": null,
       "status": "active",
       "provenance": "docs",
-      "confidence": "medium",
+      "confidence": "high",
       "description": "",
       "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
@@ -33235,12 +33249,11 @@
     {
       "symbol": "$.process.end",
       "type": "mod_method",
-      "first_seen": "2.1.335",
-      "first_seen_estimated": true,
+      "first_seen": "2.1.336",
       "removed_in": null,
       "status": "active",
       "provenance": "docs",
-      "confidence": "medium",
+      "confidence": "high",
       "description": "",
       "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
@@ -33272,12 +33285,11 @@
     {
       "symbol": "$.process.read",
       "type": "mod_method",
-      "first_seen": "2.1.335",
-      "first_seen_estimated": true,
+      "first_seen": "2.1.336",
       "removed_in": null,
       "status": "active",
       "provenance": "docs",
-      "confidence": "medium",
+      "confidence": "high",
       "description": "",
       "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
@@ -33297,12 +33309,11 @@
     {
       "symbol": "$.process.send",
       "type": "mod_method",
-      "first_seen": "2.1.335",
-      "first_seen_estimated": true,
+      "first_seen": "2.1.336",
       "removed_in": null,
       "status": "active",
       "provenance": "docs",
-      "confidence": "medium",
+      "confidence": "high",
       "description": "",
       "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
@@ -33310,12 +33321,11 @@
     {
       "symbol": "$.process.signal",
       "type": "mod_method",
-      "first_seen": "2.1.335",
-      "first_seen_estimated": true,
+      "first_seen": "2.1.336",
       "removed_in": null,
       "status": "active",
       "provenance": "docs",
-      "confidence": "medium",
+      "confidence": "high",
       "description": "",
       "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
