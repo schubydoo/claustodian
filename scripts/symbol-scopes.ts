@@ -127,10 +127,19 @@
  *
  * A walk at 2.1.334 added `--check` under `gateway`. The rest of its diff with this
  * table was the entries above that a walk cannot reach, and `--remote`.
+ *
+ * A walk at 2.1.337 added `--web` under `mcp add`. Its `hidden_eras` come from a
+ * conditional `.hideHelp()` on that option, and the bundle registers it nowhere
+ * else, so it is not a hidden top-level flag. The release also added a hidden
+ * command, `code-review eval`, with six subcommands. Like `worktree-hook`, the walk
+ * never visits it, so its entries come from each subcommand's own `--help`:
+ * `init`, `run`, `show`, `label`, `export` and `find`. A search of the bundle for
+ * each flag's registrations found no other home for the new names.
  */
 export const SYMBOL_SCOPES: ReadonlyMap<string, readonly string[]> = new Map([
   ['--ablation', ['plugin eval']],
   ['--accept-command', ['plugin install', 'plugin update']],
+  ['--add-cases', ['code-review eval init']],
   // `respawn` is from the background-subcommand parser, not the 2.1.226 help
   // sweep: `claude respawn <id>|--all` accepts `--all`, proved by
   // `extractBgSubcommandScopes` (scripts/argv-scopes.ts). It is curated here rather
@@ -153,9 +162,11 @@ export const SYMBOL_SCOPES: ReadonlyMap<string, readonly string[]> = new Map([
   ['--claudeai', ['auth login', 'plugin marketplace add']],
   ['--client-id', ['mcp add']],
   ['--client-secret', ['mcp add', 'mcp add-json']],
+  ['--compare', ['code-review eval show']],
   ['--concurrency', ['plugin eval']],
   ['--config', ['gateway', 'plugin install']],
   ['--console', ['auth login']],
+  ['--controls-for', ['code-review eval find']],
   ['--cwd', ['agents']],
   ['--data-size', ['plugin list']],
   ['--description', ['plugin init']],
@@ -164,10 +175,24 @@ export const SYMBOL_SCOPES: ReadonlyMap<string, readonly string[]> = new Map([
   ['--dry-run', ['import', 'plugin prune', 'plugin tag', 'project purge', 'purge']],
   ['--email', ['auth login']],
   ['--env', ['mcp add']],
-  ['--eval-dir', ['plugin eval', 'plugin eval init']],
+  [
+    '--eval-dir',
+    [
+      'code-review eval export',
+      'code-review eval find',
+      'code-review eval init',
+      'code-review eval label',
+      'code-review eval run',
+      'code-review eval show',
+      'plugin eval',
+      'plugin eval init',
+    ],
+  ],
   ['--event', ['worktree-hook']],
+  ['--extras', ['code-review eval show']],
   ['--force', ['install', 'plugin init', 'plugin tag']],
   ['--header', ['mcp add']],
+  ['--history', ['code-review eval show']],
   ['--interactive', ['plugin eval init', 'project purge', 'purge']],
   ['--interview', ['plugin eval init']],
   [
@@ -175,6 +200,7 @@ export const SYMBOL_SCOPES: ReadonlyMap<string, readonly string[]> = new Map([
     [
       'agents',
       'auth status',
+      'code-review eval show',
       'plugin configure',
       'plugin disable',
       'plugin enable',
@@ -196,7 +222,11 @@ export const SYMBOL_SCOPES: ReadonlyMap<string, readonly string[]> = new Map([
   ['--keep-data', ['plugin uninstall']],
   ['--keep-temp', ['plugin eval']],
   ['--label', ['auto-mode defaults']],
+  ['--limit', ['code-review eval find', 'code-review eval show']],
   ['--marketplace', ['plugin install']],
+  // `ultrareview` has hidden it since 2.1.318, so no help walk sees it there. The
+  // 2.1.336 and 2.1.337 bundles register it with `.hideHelp()` on that command.
+  ['--max-cost', ['code-review eval run', 'ultrareview']],
   ['--max-cost-usd', ['plugin eval']],
   ['--message', ['plugin tag']],
   ['--mocks', ['plugin eval']],
@@ -206,14 +236,17 @@ export const SYMBOL_SCOPES: ReadonlyMap<string, readonly string[]> = new Map([
   ['--no-sandbox', ['remote-control']],
   ['--no-scaffold', ['plugin eval']],
   ['--output-dir', ['plugin eval']],
-  ['--path', ['worktree-hook']],
+  ['--path', ['code-review eval find', 'worktree-hook']],
   ['--post', ['ultrareview']],
   ['--profile', ['plugin validate']],
   ['--prune', ['plugin uninstall']],
   ['--publish-report', ['plugin eval']],
   ['--push', ['plugin tag']],
   ['--report', ['plugin eval']],
+  ['--resolve', ['code-review eval find']],
+  ['--run', ['code-review eval show']],
   ['--runs', ['plugin eval']],
+  ['--sample', ['code-review eval run']],
   ['--sandbox', ['remote-control']],
   ['--scaffold', ['plugin eval']],
   [
@@ -241,11 +274,13 @@ export const SYMBOL_SCOPES: ReadonlyMap<string, readonly string[]> = new Map([
   ['--text', ['auth status']],
   ['--threshold', ['plugin eval']],
   ['--timeout', ['ultrareview']],
+  ['--trace', ['code-review eval find']],
   ['--transport', ['mcp add']],
   ['--trust-plugin', ['plugin eval']],
   ['--trust-workspace', ['ultrareview']],
   ['--trusted-folder', ['worktree-hook']],
   ['--values-stdin', ['plugin configure']],
+  ['--web', ['mcp add']],
   ['--with', ['plugin init']],
   [
     '--yes',
