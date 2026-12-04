@@ -35,6 +35,18 @@ change instead. Check this file, not `schema-version.json`, to find out what is 
   with "unknown option". Examples are `--cowork` (most `plugin` subcommands),
   `--gateway-json` (`auth login`) and `--review-md` (`ultrareview`). `--transport` gains
   `mcp serve`, which also takes `--result-format` and `--session-tunnel`.
+- **The options of the retired `claude server` command have `scopes: ["server"]`.**
+  2.1.64 and 2.1.69 ship this command. Its options are `--host`, `--unix`,
+  `--workspace`, `--auth-token`, `--idle-timeout`, `--max-sessions` and `--port`.
+  `--port` lists `["mcp serve", "server"]`, because `mcp serve` uses the name from
+  2.1.295.
+- **`--registry` has `scopes: ["plugin install"]`, and `--any` has
+  `scopes: ["daemon stop"]`.**
+
+### Removed
+
+- **`--paginate` is not published as a Claude Code flag.** It is an option of the
+  built-in `gh api`. The changelog names it only in two `gh api` bullets.
 
 ### Added
 

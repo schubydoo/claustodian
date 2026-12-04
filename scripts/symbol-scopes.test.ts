@@ -158,8 +158,6 @@ describe('scopesFor', () => {
       '--session-tunnel': ['mcp serve'],
       '--transport': ['mcp add', 'mcp serve'],
     };
-    // `--port` of 2.1.64-2.1.69 belongs to an unknown command, so no list is complete.
-    expect(scopesFor('cli_flag', '--port')).toBeUndefined();
     for (const [flag, scopes] of Object.entries(only)) {
       expect(scopesFor('cli_flag', flag)).toEqual(scopes);
     }
@@ -169,6 +167,26 @@ describe('scopesFor', () => {
     expect(cowork).toContain('plugin marketplace update');
     for (const path of ['plugin', 'plugin eval', 'plugin init', 'plugin tag']) {
       expect(cowork).not.toContain(path);
+    }
+  });
+
+  it('scopes the flags of retired commands and of the hand-rolled daemon parser', () => {
+    // `claude server` shipped only in 2.1.64 and 2.1.69. Each answer below is a
+    // complete list, so it must name every owner in every era.
+    const only: Record<string, string[]> = {
+      '--auth-token': ['server'],
+      '--host': ['server'],
+      '--idle-timeout': ['server'],
+      '--max-sessions': ['server'],
+      '--unix': ['server'],
+      '--workspace': ['server'],
+      // `mcp serve` (2.1.295+) reuses the name, so both owners appear.
+      '--port': ['mcp serve', 'server'],
+      '--registry': ['plugin install'],
+      '--any': ['daemon stop'],
+    };
+    for (const [flag, scopes] of Object.entries(only)) {
+      expect(scopesFor('cli_flag', flag)).toEqual(scopes);
     }
   });
 

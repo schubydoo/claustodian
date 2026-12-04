@@ -750,12 +750,17 @@ export function subprocessFlagExamples(bullet: string): ReadonlySet<string> {
  *
  * `--input`: a flag of `gh api` too, in the 2.1.333 bullet about pull requests opened
  * with it. `claude --input` fails with "unknown option".
+ *
+ * `--paginate`: a flag of `gh api` again, in the 2.1.288 bullet about the built-in
+ * `gh api` and inside the 2.1.334 span `gh api --paginate`. `claude --paginate`
+ * fails with "unknown option" on 2.1.337.
  */
 const PHANTOM_FLAG_PROSE_USAGE: ReadonlyMap<string, RegExp> = new Map([
   ['--compact', /\b(?:after|before|during|following|upon|from|on|via)\s+`--compact`/i],
   ['--name', /`claude remote-control`.*`--name "/],
   ['--hostname', /`gh api`.*`--hostname`/],
   ['--input', /`gh api`.*`--input`/],
+  ['--paginate', /`gh api\b.*--paginate`/],
 ]);
 
 interface CollectedSymbol {
