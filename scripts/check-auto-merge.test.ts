@@ -141,6 +141,43 @@ describe('evaluateAutoMerge', () => {
     expect(removalReason).toContain('(+5 more)');
   });
 
+  it('withholds a new binary flag shown in help with no scopes', () => {
+    // 2.1.337: `claude code-review eval show --history` published as if bare
+    // `claude --history` worked, because no SYMBOL_SCOPES entry existed yet.
+    const prev = { symbols: [makeSymbol({ symbol: '--foo' })] };
+    const next = {
+      symbols: [
+        makeSymbol({ symbol: '--foo' }),
+        makeSymbol({ symbol: '--history', category: 'cli', first_seen: '2.1.337' }),
+      ],
+    };
+
+    const verdict = evaluateAutoMerge(prev, next);
+    expect(verdict.safe).toBe(false);
+    expect(verdict.reasons).toHaveLength(1);
+    expect(verdict.reasons[0]).toContain('no scopes');
+    expect(verdict.reasons[0]).toContain('--history');
+  });
+
+  it('clears a new flag that is scoped, hidden, or from another lane', () => {
+    const prev = { symbols: [makeSymbol({ symbol: '--foo' })] };
+    const added = [
+      makeSymbol({ symbol: '--scoped', category: 'cli', scopes: ['code-review eval show'] }),
+      // Most new hidden flags are top-level SDK flags (`--tree-ready-file`).
+      makeSymbol({ symbol: '--hidden', category: 'cli-internal' }),
+      makeSymbol({ symbol: '--documented', category: 'cli', provenance: 'docs' }),
+    ];
+
+    const verdict = evaluateAutoMerge(prev, { symbols: [...prev.symbols, ...added] });
+    expect(verdict.reasons).toEqual([]);
+    expect(verdict.safe).toBe(true);
+  });
+
+  it('does not withhold for an unscoped flag that the base already had', () => {
+    const symbols = [makeSymbol({ symbol: '--status', category: 'cli' })];
+    expect(evaluateAutoMerge({ symbols }, { symbols: [...symbols] }).safe).toBe(true);
+  });
+
   it('clears a benign change to an existing symbol (description enriched by docs)', () => {
     // A docs refresh runs every bot run; a changed description must NOT withhold.
     const prev = { symbols: [makeSymbol({ symbol: '--foo', description: 'old' })] };

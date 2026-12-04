@@ -13,7 +13,7 @@
  *
  * This guard compares the newly generated tip snapshot (`data/latest.json`)
  * against the one on the base branch and decides whether the change is a SAFE
- * INCREMENTAL ADD. It reuses `diffSnapshots`, then applies four floors. A change
+ * INCREMENTAL ADD. It reuses `diffSnapshots`, then applies five floors. A change
  * that trips any floor is left for a human; a clean incremental add is cleared
  * for auto-merge. The decision is advisory output, not an error: an unsafe
  * verdict exits 0 so it never trips the workflow's failure path.
@@ -114,6 +114,14 @@ function floorDrops(prev: SymbolRecord[], next: SymbolRecord[], key: 'type'): st
  * 4. No `first_seen` change on a symbol present in both. Re-dating history is a
  *    deliberate forced-backfill action, never something the hourly one-version
  *    run should produce; if it appears here, something is wrong.
+ * 5. No NEW binary-lane `cli_flag` that is shown in help (`category: "cli"`) and
+ *    has no `scopes`. Commander flags get scopes only from the curated
+ *    SYMBOL_SCOPES table, so a flag that a new subcommand registers publishes as
+ *    if bare `claude` accepted it. 2.1.337 did exactly that with the ten flags of
+ *    `code-review eval`. A new top-level flag also trips this floor, so a human
+ *    checks `claude --help` before the merge. Hidden flags (`cli-internal`) are
+ *    left out: most new ones are top-level SDK flags, and including them would
+ *    withhold most releases.
  */
 export function evaluateAutoMerge(
   prev: SymbolCollection,
@@ -145,6 +153,22 @@ export function evaluateAutoMerge(
       redated.map((c) => `${c.key} (${c.before.first_seen} -> ${c.after.first_seen})`)
     );
     reasons.push(`${redated.length} symbol(s) had first_seen re-dated: ${names}`);
+  }
+
+  const unscoped = diff.added.filter(
+    (r) =>
+      r.type === 'cli_flag' &&
+      r.provenance === 'binary' &&
+      r.category === 'cli' &&
+      !(r.scopes && r.scopes.length > 0)
+  );
+  if (unscoped.length > 0) {
+    const names = sampleNames(unscoped.map((r) => r.symbol));
+    reasons.push(
+      `${unscoped.length} new flag(s) shown in help but with no scopes, so check ` +
+        `whether bare claude accepts them (a subcommand flag needs a SYMBOL_SCOPES ` +
+        `entry): ${names}`
+    );
   }
 
   return {
