@@ -1716,7 +1716,15 @@ export function enrichWithBinary(
     // stay estimated for good. An anchored date is only ever moved earlier.
     if (redateTo === null) return described;
     const order = compareVersionsAsc(redateTo, described.first_seen);
-    if (order > 0 || (order === 0 && !estimated)) {
+    // A later sighting refutes an ESTIMATE only where the binary proved the symbol
+    // absent at the estimate's release. A bare later sighting proves nothing: most
+    // lanes cannot show absence, and an estimate is an upper bound, not a guess.
+    const refuted =
+      estimated &&
+      order > 0 &&
+      obs.absent_since !== undefined &&
+      compareVersionsAsc(obs.absent_since, described.first_seen) <= 0;
+    if (!refuted && (order > 0 || (order === 0 && !estimated))) {
       return described;
     }
     // A switch-case-only observation is subcommand-scoped, so it says nothing about
@@ -2112,6 +2120,7 @@ function withModObservations(
         first_seen: obs.first_seen,
         last_seen: obs.last_seen,
         removed_in: documented.has(obs.symbol) ? null : obs.removed_in,
+        ...(obs.absent_since === undefined ? {} : { absent_since: obs.absent_since }),
       })),
     ],
   };
