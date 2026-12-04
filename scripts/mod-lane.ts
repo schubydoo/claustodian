@@ -54,7 +54,7 @@
  * lane throws rather than guess (see modEventsFrom).
  *
  * RENDER SITES. The places a mod can draw, read from a described zod enum and from
- * the `useRenderInput` calls that draw them; see modRenderSitesFrom.
+ * the calls of the hook that draws them; see modRenderSitesFrom.
  *
  * ELEMENTS. The element types a `ui.render` tree is built from, read from the
  * per-app element lists; see modElementsFrom.
@@ -89,7 +89,15 @@ import {
   type BetaObservation,
 } from './beta-lane.js';
 import { compareVersionsAsc } from './lib.js';
-import { extractControlMessages, isNode, parse, walk, type Node } from './control-lane.js';
+import {
+  extractControlMessages,
+  importOrExportName,
+  isNode,
+  parse,
+  walk,
+  type Node,
+} from './control-lane.js';
+import { lookup, walkScopes, type Scope } from './js-scope.js';
 
 /** First release whose bundle carries the mods API dispatch table. */
 export const MOD_METHOD_FLOOR = '2.1.242';
@@ -197,6 +205,17 @@ export interface ModEvidence {
   siteCalls: string[];
   /** A note for each such call whose first argument is not readable as a site. */
   siteCallsUnreadable: string[];
+  /**
+   * Calls of a top-level or imported function, by callee (see calleeKey): the site
+   * names passed first, and a note for the first other argument. modRenderSitesFrom
+   * picks the render hook from these.
+   */
+  bareSites: Map<string, Set<string>>;
+  bareOther: Map<string, string>;
+  /** Module path → the export names this chunk imports from it. */
+  importNames: Map<string, Set<string>>;
+  /** Exported name → local name, for this chunk's own `export{…}` lists. */
+  exports: Map<string, string>;
   /** Each candidate per-app element list object: every element name it holds. */
   elementLists: Array<{ elements: string[]; unreadable: string[] }>;
 }
@@ -357,6 +376,49 @@ function drawsModSite(
   return top?.type === 'FunctionDeclaration' && namedRowSites.has(String((top.id as Node).name));
 }
 
+/**
+ * True for a hook call that draws a mod's own site from 2.1.336, where no export names
+ * `NamedRowSite` any more:
+ *
+ *   function wg(d){let w=E(23),{row:a,site:m,named:c,draw:p}=d;…Dy(m.component,W,z)…}
+ *
+ * The site object comes from the `site` key of a destructuring that also takes
+ * `named`, the mod's own name for the row, in the top-level function holding the call.
+ */
+function drawsNamedSite(call: Node, ancestors: readonly Node[]): boolean {
+  const [site] = call.arguments as Node[];
+  if (site?.type !== 'MemberExpression' || site.computed === true) return false;
+  const object = site.object as Node;
+  if (object.type !== 'Identifier' || (site.property as Node).name !== 'component') return false;
+  const top = ancestors[1];
+  if (top?.type !== 'FunctionDeclaration') return false;
+  return ((top.body as Node).body as Node[]).some(
+    (statement) =>
+      statement.type === 'VariableDeclaration' &&
+      (statement.declarations as Node[]).some((d) => {
+        const pattern = d.id as Node;
+        if (pattern.type !== 'ObjectPattern') return false;
+        const keys = new Map(
+          (pattern.properties as Node[]).flatMap((p) =>
+            p.type === 'Property' ? [[(p.key as Node).name, p.value as Node] as const] : []
+          )
+        );
+        const bound = keys.get('site');
+        return keys.has('named') && bound?.type === 'Identifier' && bound.name === object.name;
+      })
+  );
+}
+
+/**
+ * A callee's key in ModEvidence.bareSites: `L:<name>` for a top-level binding of this
+ * chunk, `I:<path>\0<name>` for an import, else undefined (a local binding, a global).
+ */
+function calleeKey(name: string, scope: Scope, root: Scope): string | undefined {
+  const binding = lookup(name, scope);
+  if (binding?.scope !== root) return undefined;
+  return binding.imported ? `I:${binding.imported.source}\0${binding.imported.name}` : `L:${name}`;
+}
+
 /** `F` of the module export getter `NamedRowSite:()=>F`, which the minifier keeps named. */
 function namedRowSiteOf(node: Node): string | undefined {
   if (node.type !== 'Property' || (node.key as Node).name !== 'NamedRowSite') return undefined;
@@ -495,6 +557,7 @@ export function collectModEvidence(program: Node): ModEvidence {
   const siteCalls: string[] = [];
   const siteCallsUnreadable: string[] = [];
   const elementLists: ModEvidence['elementLists'] = [];
+  const namedDraws = new Set<Node>();
   walk(program, (node, ancestors) => {
     const parent = ancestors[ancestors.length - 1];
     if (node.type === 'Identifier' && parent?.type === 'ExportSpecifier') {
@@ -517,6 +580,7 @@ export function collectModEvidence(program: Node): ModEvidence {
       const siteEnum = siteEnumOf(node);
       if (siteEnum) siteEnums.push(siteEnum);
       const callee = node.callee as Node;
+      if (callee.type === 'Identifier' && drawsNamedSite(node, ancestors)) namedDraws.add(node);
       if (
         callee.type === 'MemberExpression' &&
         (callee.property as Node).name === 'useRenderInput'
@@ -575,7 +639,69 @@ export function collectModEvidence(program: Node): ModEvidence {
       unreadable: [...unreadable, ...read.flatMap((r) => r.unreadable)],
     };
   });
-  return { tables, eventArrays, names, siteEnums, siteCalls, siteCallsUnreadable, elementLists };
+  return {
+    tables,
+    eventArrays,
+    names,
+    siteEnums,
+    siteCalls,
+    siteCallsUnreadable,
+    elementLists,
+    ...collectBareCalls(program, namedDraws),
+  };
+}
+
+/**
+ * Each call of a top-level or imported function, by callee, with this chunk's module
+ * links; see ModEvidence.bareSites. A name is resolved through its scopes, because a
+ * chunk reuses short names inside its functions.
+ */
+function collectBareCalls(
+  program: Node,
+  namedDraws: ReadonlySet<Node>
+): Pick<ModEvidence, 'bareSites' | 'bareOther' | 'importNames' | 'exports'> {
+  const calls: Array<{ node: Node; scope: Scope }> = [];
+  const importNames = new Map<string, Set<string>>();
+  const exports = new Map<string, string>();
+  const root = walkScopes(program, (node, scope) => {
+    if (node.type === 'CallExpression' && (node.callee as Node).type === 'Identifier') {
+      calls.push({ node, scope });
+    } else if (node.type === 'ImportDeclaration') {
+      const source = importOrExportName(node.source);
+      for (const spec of node.specifiers as Node[]) {
+        if (spec.type !== 'ImportSpecifier') continue;
+        const names = importNames.get(source) ?? new Set<string>();
+        names.add(importOrExportName(spec.imported));
+        importNames.set(source, names);
+      }
+    } else if (node.type === 'ExportNamedDeclaration' && node.source == null) {
+      // A re-export facade (`export{X}from"m"`) publishes another module's name.
+      for (const spec of node.specifiers as Node[]) {
+        exports.set(importOrExportName(spec.exported), importOrExportName(spec.local));
+      }
+    }
+  });
+  const bareSites = new Map<string, Set<string>>();
+  const bareOther = new Map<string, string>();
+  // Bindings are complete only once the walk ends, so the callees resolve here.
+  for (const { node, scope } of calls) {
+    const key = calleeKey(String((node.callee as Node).name), scope, root);
+    if (key === undefined || namedDraws.has(node)) continue;
+    const [first] = node.arguments as Node[];
+    if (first?.type === 'Literal' && typeof first.value === 'string') {
+      if (RENDER_SITE_NAME.test(first.value)) {
+        const sites = bareSites.get(key) ?? new Set<string>();
+        sites.add(first.value);
+        bareSites.set(key, sites);
+        continue;
+      }
+    }
+    if (!bareOther.has(key)) {
+      const what = first?.type === 'Literal' ? `"${String(first.value)}"` : first?.type;
+      bareOther.set(key, `a ${what ?? 'missing'} argument`);
+    }
+  }
+  return { bareSites, bareOther, importNames, exports };
 }
 
 /**
@@ -619,16 +745,17 @@ export function modElementsFrom(evidence: readonly ModEvidence[], version: strin
  *   - From RENDER_SITE_ENUM_FLOOR, a zod enum the bundle describes as "A component a
  *     plugin may draw through `ui.render`". It is the whole list, so leaving it is
  *     removal evidence, and it must be present.
- *   - From MOD_METHOD_FLOOR, the first argument of each `X.useRenderInput("<Site>", …)`
- *     member call, the hook that draws a site. A call proves a site exists and dates
- *     it, but these calls are not the whole list. Some chunks call the hook through a
- *     bare name imported from the chunk that exports it, and such names are reused by
- *     unrelated helpers elsewhere, so those calls are not read. From 2.1.269 that is how
- *     `AbovePrompt` and `Pane` are drawn. So absence from the calls proves nothing:
- *     distillModRenderSiteObservations takes removals only from releases where
- *     `listed` is true.
+ *   - From MOD_METHOD_FLOOR, the first argument of each call of the hook that draws a
+ *     site: `X.useRenderInput("<Site>", …)` member calls up to 2.1.335, and from 2.1.336
+ *     calls of the hook by a bare name (renderHookOf). A call proves a site exists and
+ *     dates it, but the calls are not the whole list: from 2.1.269 to 2.1.335 a few
+ *     sites draw through a bare name that too few sites share to pick it as the hook.
+ *     So absence from the calls proves nothing: distillModRenderSiteObservations takes
+ *     removals only from releases where `listed` is true.
  *
- * Below MOD_METHOD_FLOOR the lane asserts nothing.
+ * Some sites (`CodeBlock`, `Welcome`) are known only from the calls, so a release with
+ * no call at all throws: it would publish them as removed. Below MOD_METHOD_FLOOR the
+ * lane asserts nothing.
  */
 export function modRenderSitesFrom(
   evidence: readonly ModEvidence[],
@@ -636,11 +763,13 @@ export function modRenderSitesFrom(
 ): { sites: string[]; listed: boolean } {
   if (compareVersionsAsc(version, MOD_METHOD_FLOOR) < 0) return { sites: [], listed: false };
   const enums = evidence.flatMap((chunk) => chunk.siteEnums);
-  const calls = evidence.flatMap((chunk) => chunk.siteCalls);
+  const hook = renderHookOf(evidence, version, new Set(enums.length === 1 ? enums[0]?.sites : []));
+  const calls = [...evidence.flatMap((chunk) => chunk.siteCalls), ...(hook?.sites ?? [])];
   const unreadable = [
     ...evidence
       .flatMap((chunk) => chunk.siteCallsUnreadable)
       .map((n) => `useRenderInput with ${n}`),
+    ...(hook?.other ?? []).map((n) => `the render hook called with ${n}`),
     ...enums.flatMap((e) => e.unreadable).map((n) => `the render-site enum holding ${n}`),
   ];
   if (enums.length > 1) {
@@ -663,13 +792,94 @@ export function modRenderSitesFrom(
         'useRenderInput calls alone, which would read as removals.'
     );
   }
-  if (!listed && calls.length === 0) {
+  if (calls.length === 0) {
     throw new Error(
-      `mod lane: ${version} has neither a render-site enum nor a useRenderInput call, and ` +
-        `every release since ${MOD_METHOD_FLOOR} has one or the other.`
+      `mod lane: ${version} has no render-site call, and every release since ` +
+        `${MOD_METHOD_FLOOR} has one. The sites known only from calls would read as ` +
+        'removed. Read the bundle and teach collectModEvidence how it draws a site.'
     );
   }
   return { sites: [...new Set([...calls, ...(enums[0]?.sites ?? [])])].sort(), listed };
+}
+
+/**
+ * The fewest distinct enum members the render hook is called with. 2.1.336 calls it
+ * with 22, and the next function (a helper that asks about a site) with 8. No release
+ * before 2.1.336 has a function this large. The floor sits between, so either change
+ * throws: a second function this large, or a hook too small to pick, which leaves the
+ * release with no render-site call.
+ */
+const MIN_HOOK_SITES = 15;
+
+/**
+ * The render hook called by a bare name, its sites, and a note for each call that does
+ * not pass a site name. From 2.1.336 every site draws this way:
+ *
+ *   chunk A: function Dy(r,n,l){…new Me({surface:"terminal",component:r,…})…}export{…,Dy,…}
+ *   chunk B: import{Dy}from"/$bunfs/root/chunk-fs6f9nrk.js";…Dy("Welcome",hr,Rr)…
+ *
+ * The function's body changes from era to era and a helper returns the same object, so
+ * the hook is picked by its use: each call resolves to the one chunk and top-level name
+ * it binds (an import through the one chunk that exports every name imported from its
+ * path, the fingerprint the skill lane uses), and the hook is the one function called
+ * with at least MIN_HOOK_SITES distinct members of the release's enum (`listed`). A
+ * name that is only site-shaped does not count: zod builds its classes with calls such
+ * as `f("ZodAny",…)`, which pass far more names. Two such functions throw. Then every
+ * site name the hook is called with counts, listed or not. Before 2.1.336 no function
+ * qualifies, and without an enum (before 2.1.285) none can.
+ */
+function renderHookOf(
+  evidence: readonly ModEvidence[],
+  version: string,
+  listed: ReadonlySet<string>
+): { sites: string[]; other: string[] } | undefined {
+  const namesBySource = new Map<string, Set<string>>();
+  for (const chunk of evidence) {
+    for (const [source, names] of chunk.importNames) {
+      const all = namesBySource.get(source) ?? new Set<string>();
+      for (const name of names) all.add(name);
+      namesBySource.set(source, all);
+    }
+  }
+  const ownerBySource = new Map<string, number>();
+  for (const [source, names] of namesBySource) {
+    const owners = evidence.flatMap((chunk, i) =>
+      [...names].every((n) => chunk.exports.has(n)) ? [i] : []
+    );
+    if (owners.length === 1) ownerBySource.set(source, owners[0] as number);
+  }
+  /** One key per function, whichever chunk calls it. */
+  const resolve = (chunk: number, key: string): string => {
+    if (key.startsWith('L:')) return `${chunk}:${key.slice(2)}`;
+    const [source, name] = key.slice(2).split('\0') as [string, string];
+    const owner = ownerBySource.get(source);
+    const local = owner === undefined ? undefined : evidence[owner]?.exports.get(name);
+    return local === undefined ? key : `${owner}:${local}`;
+  };
+  const sites = new Map<string, Set<string>>();
+  const other = new Map<string, string[]>();
+  evidence.forEach((chunk, i) => {
+    for (const [key, names] of chunk.bareSites) {
+      const all = sites.get(resolve(i, key)) ?? new Set<string>();
+      for (const name of names) all.add(name);
+      sites.set(resolve(i, key), all);
+    }
+    for (const [key, what] of chunk.bareOther) {
+      other.set(resolve(i, key), [...(other.get(resolve(i, key)) ?? []), what]);
+    }
+  });
+  const hooks = [...sites].filter(
+    ([, names]) => [...names].filter((name) => listed.has(name)).length >= MIN_HOOK_SITES
+  );
+  if (hooks.length > 1) {
+    throw new Error(
+      `mod lane: ${version} has ${hooks.length} functions called with ${MIN_HOOK_SITES} or ` +
+        'more listed render sites. The rule can no longer tell which one draws a site; read ' +
+        'the bundle and tighten renderHookOf.'
+    );
+  }
+  const [hook] = hooks;
+  return hook && { sites: [...hook[1]], other: [...new Set(other.get(hook[0]) ?? [])] };
 }
 
 /**
