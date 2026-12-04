@@ -14,6 +14,7 @@ import {
   distillModelObservations,
   distillBetaHeaderObservations,
   MAX_HOOK_EVENT_DROP,
+  MAX_REGISTRATION_FLAG_DROP,
   distillModEventObservations,
   distillModRenderSiteObservations,
   distillModObservations,
@@ -203,6 +204,71 @@ describe('distillObservations', () => {
     // One later release still holds the name as text: the extractor only missed it.
     const missed = [...proven.slice(0, 2), file('2.1.302', false, false), proven[3]!];
     expect(distillObservations(missed).symbols[0]?.removed_in).toBeNull();
+  });
+
+  it('removes a registration-only flag whose name stays as text', () => {
+    // `claude server --host` (2.1.64, 2.1.69): `sudo --host` keeps the name in
+    // every later bundle, so no release proves it absent by text.
+    const file = (version: string, evidence?: string): BinaryCacheFile => ({
+      version,
+      symbols: evidence ? [{ symbol: '--host', type: 'cli_flag', evidence }] : [],
+      textAbsent: [],
+    });
+    // 2.1.66 to 2.1.68 lack it, so the pre-ceiling rule does not see a solid presence.
+    const history = (evidence: string) => [
+      file('2.1.64', evidence),
+      file('2.1.66'),
+      file('2.1.67'),
+      file('2.1.68'),
+      file('2.1.69', evidence),
+      file('2.1.70'),
+      file('2.1.71'),
+      file('2.1.72'),
+    ];
+    const removedIn = (files: BinaryCacheFile[]) =>
+      distillObservations(files).symbols[0]?.removed_in;
+    expect(removedIn(history('registration'))).toBe('2.1.70');
+    // Any other evidence keeps the text rule: the extractor can miss those forms.
+    expect(removedIn(history('argv'))).toBeNull();
+    // One sighting by another form is enough to keep the text rule.
+    const mixed = history('registration');
+    mixed[4] = file('2.1.69', 'argv');
+    expect(removedIn(mixed)).toBeNull();
+    // Two later releases are not enough.
+    expect(removedIn(history('registration').slice(0, 7))).toBeNull();
+    // A command proved by registration is not in scope: only flags were measured.
+    const command = history('registration').map((f) => ({
+      ...f,
+      symbols: f.symbols.map((s) => ({ ...s, symbol: '/gone', type: 'command' as const })),
+    }));
+    expect(removedIn(command)).toBeNull();
+  });
+
+  it('throws when one release loses more registered flags than any release has', () => {
+    const flags = (n: number) =>
+      Array.from({ length: n }, (_, i) => ({
+        symbol: `--flag-${i}`,
+        type: 'cli_flag' as const,
+        evidence: 'registration',
+      }));
+    const drop = (lost: number): BinaryCacheFile[] => [
+      { version: '2.1.300', symbols: flags(20) },
+      { version: '2.1.301', symbols: flags(20 - lost) },
+    ];
+    expect(MAX_REGISTRATION_FLAG_DROP).toBe(8);
+    expect(() => distillObservations(drop(MAX_REGISTRATION_FLAG_DROP))).not.toThrow();
+    expect(() => distillObservations(drop(MAX_REGISTRATION_FLAG_DROP + 1))).toThrow(
+      /2\.1\.301 lost 9 registered flags/
+    );
+    // A flag that the next release still proves another way is not lost.
+    const relabelled: BinaryCacheFile[] = [
+      { version: '2.1.300', symbols: flags(20) },
+      {
+        version: '2.1.301',
+        symbols: flags(20).map((s) => ({ ...s, evidence: 'argv' })),
+      },
+    ];
+    expect(() => distillObservations(relabelled)).not.toThrow();
   });
 
   it('needs text proof before the ceiling when a child-env key was the last sighting', () => {

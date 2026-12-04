@@ -1402,6 +1402,32 @@ export function computeTextRemoval(
   return after[0] as string;
 }
 
+/**
+ * Infers `removed_in` for a cli_flag that every release proved by a commander
+ * registration and nothing else. The caller checks that condition. Text proof
+ * fails for such a flag when another tool keeps the name in the bundle (`sudo
+ * --host`, `npm --workspace`), but the registration itself is a reliable signal:
+ * in 575 releases (measured at 2.1.337), no registration-only flag is missing from
+ * a release and back in a later one after RELIABLE_EXTRACTION_CEILING, and every
+ * earlier gap is real in the raw bundle. Returns the first release after the last
+ * sighting once TEXT_REMOVAL_MARGIN releases follow it, else null. A flag that
+ * comes back moves its last sighting, so the removal clears on the next run.
+ */
+export function computeRegistrationRemoval(
+  presentVersions: readonly string[],
+  observedVersions: readonly string[]
+): string | null {
+  if (presentVersions.length === 0) return null;
+  const lastSeen = [...presentVersions].sort(compareVersionsAsc)[
+    presentVersions.length - 1
+  ] as string;
+  const after = observedVersions
+    .filter((v) => compareVersionsAsc(v, lastSeen) > 0)
+    .sort(compareVersionsAsc);
+  if (after.length < TEXT_REMOVAL_MARGIN) return null;
+  return after[0] as string;
+}
+
 /** The committed control-observations envelope, as `backfill-binary` writes it. */
 export interface ControlObservationsFile {
   $generated_by?: string;

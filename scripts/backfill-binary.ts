@@ -13,12 +13,14 @@
  * categorize them, when to correct a `first_seen`) lives in the overlay,
  * `scripts/binary-lane.ts`, so the raw observations stay provenance-clean.
  *
- * `removed_in` is derived conservatively, in two ways (see binary-lane). Before
+ * `removed_in` is derived conservatively, in three ways (see binary-lane). Before
  * ~2.1.160, a clean disappearance sets it (computeBinaryRemoval). In any era, so
  * the later releases too, a flag, command or env var is removed only when the raw
  * text of every following release proves the name gone as well
  * (computeTextRemoval, from each cache file's `textAbsent`), because extractor
- * absence alone is still unreliable. The changelog remains the authority for
+ * absence alone is still unreliable. The exception is a flag that every release
+ * proved by a commander registration only, whose absence is reliable
+ * (computeRegistrationRemoval). The changelog remains the authority for
  * confirmed (changelog/docs) symbols' removals. Interior per-version on/off history
  * is not encoded.
  *
@@ -34,6 +36,7 @@ import { readFile, readdir, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import {
   computeBinaryRemoval,
+  computeRegistrationRemoval,
   computeTextRemoval,
   type BinaryDescriptions,
   type BinaryObservation,
@@ -190,6 +193,42 @@ function compareObservations(a: BinaryObservation, b: BinaryObservation): number
 }
 
 /**
+ * The most commander-registered flags one scanned release has lost from the release
+ * before it. The measured worst is seven: the whole `claude server` command at 2.1.66
+ * and again at 2.1.70. computeRegistrationRemoval trusts the absence of a
+ * registration, so a release that loses more is more likely a regex miss in the flag
+ * lane than a real removal, and it would publish `removed_in` for every flag it lost.
+ */
+export const MAX_REGISTRATION_FLAG_DROP = 8;
+
+/**
+ * Throws when a release loses more than MAX_REGISTRATION_FLAG_DROP of the flags that
+ * the release before it proved by a commander registration.
+ */
+function assertRegistrationRecall(files: BinaryCacheFile[]): void {
+  const sorted = [...files].sort((a, b) => compareVersionsAsc(a.version, b.version));
+  for (let i = 1; i < sorted.length; i++) {
+    const before = sorted[i - 1] as BinaryCacheFile;
+    const now = sorted[i] as BinaryCacheFile;
+    const flags = new Set(
+      now.symbols.filter(({ type }) => type === 'cli_flag').map(({ symbol }) => symbol)
+    );
+    const lost = before.symbols
+      .filter(({ type, evidence }) => type === 'cli_flag' && evidence === 'registration')
+      .map(({ symbol }) => symbol)
+      .filter((symbol) => !flags.has(symbol));
+    if (lost.length > MAX_REGISTRATION_FLAG_DROP) {
+      throw new Error(
+        `backfill-binary: ${now.version} lost ${lost.length} registered flags that ` +
+          `${before.version} had (${lost.slice(0, 10).join(', ')}). No release lost more ` +
+          `than ${MAX_REGISTRATION_FLAG_DROP} at once; read the bundle before trusting the ` +
+          'flag lane, because each one would be published as removed.'
+      );
+    }
+  }
+}
+
+/**
  * Reduces the per-version cache files to one observation window per symbol.
  * Pure (no fs) so it is unit-testable against in-memory fixtures. A symbol's
  * `first_seen` is the numerically-earliest version it appears in, `last_seen`
@@ -199,6 +238,7 @@ function compareObservations(a: BinaryObservation, b: BinaryObservation): number
  * `observedVersions` is the full scanned set, newest first.
  */
 export function distillObservations(files: BinaryCacheFile[]): BinaryObservations {
+  assertRegistrationRecall(files);
   const observedVersions = files
     .map((file) => file.version)
     .sort((a, b) => compareVersionsAsc(b, a));
@@ -234,6 +274,8 @@ export function distillObservations(files: BinaryCacheFile[]): BinaryObservation
       childEnvIn: Set<string>;
       /** True once a version proves the symbol by more than an args-array predicate. */
       corroborated: boolean;
+      /** True while every version proved it by a commander registration only. */
+      registrationOnly: boolean;
     }
   >();
   for (const file of files) {
@@ -255,6 +297,7 @@ export function distillObservations(files: BinaryCacheFile[]): BinaryObservation
         if (named) entry.namedIn.push(file.version);
         if (evidence === 'child-env') entry.childEnvIn.add(file.version);
         entry.corroborated ||= !predicateOnly;
+        entry.registrationOnly &&= evidence === 'registration';
       } else {
         entry = {
           symbol,
@@ -268,6 +311,7 @@ export function distillObservations(files: BinaryCacheFile[]): BinaryObservation
           namedIn: named ? [file.version] : [],
           childEnvIn: new Set(evidence === 'child-env' ? [file.version] : []),
           corroborated: !predicateOnly,
+          registrationOnly: evidence === 'registration',
         };
         seenIn.set(key, entry);
       }
@@ -304,6 +348,7 @@ export function distillObservations(files: BinaryCacheFile[]): BinaryObservation
     namedIn,
     childEnvIn,
     corroborated,
+    registrationOnly,
   } of seenIn.values()) {
     // An args-array predicate also matches the argument checks of shell commands
     // Claude Code analyzes (`rm --recursive`), so a flag no release proves another
@@ -359,6 +404,7 @@ export function distillObservations(files: BinaryCacheFile[]): BinaryObservation
       // later releases the ceiling refuses included. The pre-ceiling rule trusts an
       // absence because the read-based rules were measured reliable there; the
       // child-env rule was not, so a name last proved by it needs the text proof.
+      // A registration-only flag needs neither: its registration is the signal.
       removed_in:
         (childEnvIn.has(sorted[sorted.length - 1] as string)
           ? null
@@ -367,7 +413,10 @@ export function distillObservations(files: BinaryCacheFile[]): BinaryObservation
           versions,
           provenAbsent.get(`${type}:${symbol}`) ?? new Set(),
           observedVersions
-        ),
+        ) ??
+        (type === 'cli_flag' && registrationOnly
+          ? computeRegistrationRemoval(versions, observedVersions)
+          : null),
       ...(hiddenEras.length ? { hidden_eras: hiddenEras } : {}),
       // Only a command first seen as an alias carries this; see named_first_seen.
       ...(namedFirst !== sorted[0] ? { named_first_seen: namedFirst } : {}),
