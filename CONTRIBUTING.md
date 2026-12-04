@@ -33,7 +33,7 @@ A record whose accuracy depends on non-public material will be rejected. This po
 
 **Why `mod_event` is exempt too.** The mod lane reads each event as a string literal of the one array that lists every event a mod can pass to `on()`, by AST. It refuses a release that has no such array, two of them, or an element it cannot read.
 
-**Why `mod_render_site` is exempt too.** The mod lane reads each site from the render-site enum the bundle describes as the list of components a mod may draw, and from the `useRenderInput` calls that draw them, by AST. It refuses a release from 2.1.285 on that has no such enum, and any element or argument it cannot read.
+**Why `mod_render_site` is exempt too.** The mod lane reads each site from the render-site enum the bundle describes as the list of components a mod may draw, and from the calls of the hook that draws them, by AST. It refuses a release from 2.1.285 on that has no such enum, a release from 2.1.242 on that has no such call, and any element or argument it cannot read.
 
 **Why `mod_element` is exempt too.** The mod lane reads each element from the one object that lists the elements each app can draw, by AST. It refuses a release that has no such object, two of them, or a name it cannot read.
 
