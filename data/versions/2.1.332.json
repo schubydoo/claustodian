@@ -2002,6 +2002,12 @@
         "plugin eval init": "Directory below the current directory to write cases into"
       },
       "scopes": [
+        "code-review eval export",
+        "code-review eval find",
+        "code-review eval init",
+        "code-review eval label",
+        "code-review eval run",
+        "code-review eval show",
         "plugin eval",
         "plugin eval init"
       ]
@@ -2679,6 +2685,7 @@
       "scopes": [
         "agents",
         "auth status",
+        "code-review eval show",
         "plugin configure",
         "plugin disable",
         "plugin enable",
@@ -2956,7 +2963,11 @@
       "confidence": "medium",
       "description": "",
       "source_url": null,
-      "category": "cli-internal"
+      "category": "cli-internal",
+      "scopes": [
+        "code-review eval run",
+        "ultrareview"
+      ]
     },
     {
       "symbol": "--max-cost-usd",
@@ -3433,6 +3444,7 @@
       "category": "cli",
       "description_source": "binary",
       "scopes": [
+        "code-review eval find",
         "worktree-hook"
       ]
     },
@@ -4980,7 +4992,10 @@
       "description": "Add the server as a claude.ai connector instead of to local config",
       "description_source": "binary",
       "source_url": "https://code.claude.com/docs/en/cli-reference.md",
-      "category": "cli-internal"
+      "category": "cli-internal",
+      "scopes": [
+        "mcp add"
+      ]
     },
     {
       "symbol": "--with",

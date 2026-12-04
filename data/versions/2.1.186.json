@@ -1425,6 +1425,7 @@
       "scopes": [
         "agents",
         "auth status",
+        "code-review eval show",
         "plugin configure",
         "plugin disable",
         "plugin enable",

@@ -1,5 +1,5 @@
 {
-  "claudeCodeVersion": "2.1.336",
+  "claudeCodeVersion": "2.1.337",
   "schemaVersion": "1.0.0",
   "symbols": [
     {
@@ -713,6 +713,22 @@
       "scopes": [
         "plugin install",
         "plugin update"
+      ]
+    },
+    {
+      "symbol": "--add-cases",
+      "type": "cli_flag",
+      "first_seen": "2.1.337",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "Check the cases in a YAML file, or on stdin with -, and add them to cases.yaml. A case with the base and head of a saved one adds its new findings to it",
+      "source_url": null,
+      "category": "cli",
+      "description_source": "binary",
+      "scopes": [
+        "code-review eval init"
       ]
     },
     {
@@ -1434,6 +1450,22 @@
       "category": "cli"
     },
     {
+      "symbol": "--compare",
+      "type": "cli_flag",
+      "first_seen": "2.1.337",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "Compare the last whole run with the one before, or two that you name: show --compare <run> <run>",
+      "source_url": null,
+      "category": "cli",
+      "description_source": "binary",
+      "scopes": [
+        "code-review eval show"
+      ]
+    },
+    {
       "symbol": "--concurrency",
       "type": "cli_flag",
       "first_seen": "2.1.269",
@@ -1526,6 +1558,22 @@
       "description_source": "docs",
       "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "cli"
+    },
+    {
+      "symbol": "--controls-for",
+      "type": "cli_flag",
+      "first_seen": "2.1.337",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "Instead of the list, print changes of about the same size and date as this one that no later revert or fix names. Those whose lines nobody changed since come first",
+      "source_url": null,
+      "category": "cli",
+      "description_source": "binary",
+      "scopes": [
+        "code-review eval find"
+      ]
     },
     {
       "symbol": "--correlation-id",
@@ -2057,6 +2105,12 @@
         "plugin eval init": "Directory below the current directory to write cases into"
       },
       "scopes": [
+        "code-review eval export",
+        "code-review eval find",
+        "code-review eval init",
+        "code-review eval label",
+        "code-review eval run",
+        "code-review eval show",
         "plugin eval",
         "plugin eval init"
       ]
@@ -2150,6 +2204,22 @@
       "category": "cli",
       "scopes": [
         "self-hosted-runner orchestrator"
+      ]
+    },
+    {
+      "symbol": "--extras",
+      "type": "cli_flag",
+      "first_seen": "2.1.337",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "List the last whole run's important comments on healthy PRs that have no label yet",
+      "source_url": null,
+      "category": "cli",
+      "description_source": "binary",
+      "scopes": [
+        "code-review eval show"
       ]
     },
     {
@@ -2407,6 +2477,22 @@
       "category": "cli"
     },
     {
+      "symbol": "--history",
+      "type": "cli_flag",
+      "first_seen": "2.1.337",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "List the runs, and mark where settings, cases, or REVIEW.md changed",
+      "source_url": null,
+      "category": "cli",
+      "description_source": "binary",
+      "scopes": [
+        "code-review eval show"
+      ]
+    },
+    {
       "symbol": "--hold-idle-file",
       "type": "cli_flag",
       "first_seen": "2.1.311",
@@ -2567,6 +2653,21 @@
       "description_source": "docs",
       "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "cli"
+    },
+    {
+      "symbol": "--identity",
+      "type": "cli_flag",
+      "first_seen": "2.1.337",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "cli",
+      "scopes": [
+        "self-hosted-runner decode-token"
+      ]
     },
     {
       "symbol": "--ignore-persisted-trust",
@@ -2762,6 +2863,7 @@
       "scopes": [
         "agents",
         "auth status",
+        "code-review eval show",
         "plugin configure",
         "plugin disable",
         "plugin enable",
@@ -2806,6 +2908,21 @@
       "category": "cli",
       "scopes": [
         "plugin eval"
+      ]
+    },
+    {
+      "symbol": "--jwks-file",
+      "type": "cli_flag",
+      "first_seen": "2.1.337",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "cli",
+      "scopes": [
+        "self-hosted-runner decode-token"
       ]
     },
     {
@@ -2896,6 +3013,22 @@
       "source_url": null,
       "category": "cli-internal",
       "description_source": "binary"
+    },
+    {
+      "symbol": "--limit",
+      "type": "cli_flag",
+      "first_seen": "2.1.337",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "cli",
+      "scopes": [
+        "code-review eval find",
+        "code-review eval show"
+      ]
     },
     {
       "symbol": "--list",
@@ -3062,9 +3195,14 @@
       "status": "needs_review",
       "provenance": "binary",
       "confidence": "medium",
-      "description": "",
+      "description": "This run's cost limit in dollars, in place of the one that show prints. The run won't start if its lowest estimate is above it. Past it, the run asks whether to go on, or stops where nobody can answer",
       "source_url": null,
-      "category": "cli-internal"
+      "category": "cli-internal",
+      "description_source": "binary",
+      "scopes": [
+        "code-review eval run",
+        "ultrareview"
+      ]
     },
     {
       "symbol": "--max-cost-usd",
@@ -3557,6 +3695,7 @@
       "category": "cli",
       "description_source": "binary",
       "scopes": [
+        "code-review eval find",
         "worktree-hook"
       ]
     },
@@ -4108,6 +4247,22 @@
       ]
     },
     {
+      "symbol": "--resolve",
+      "type": "cli_flag",
+      "first_seen": "2.1.337",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "Instead of the list, print the base and head to review for each pull request number, commit, or FIRST..LAST of a rebase merge, both ends included",
+      "source_url": null,
+      "category": "cli",
+      "description_source": "binary",
+      "scopes": [
+        "code-review eval find"
+      ]
+    },
+    {
       "symbol": "--resolve-only",
       "type": "cli_flag",
       "first_seen": "2.1.286",
@@ -4227,6 +4382,22 @@
       "description_source": "binary"
     },
     {
+      "symbol": "--run",
+      "type": "cli_flag",
+      "first_seen": "2.1.337",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "Print this run instead (a name from --history)",
+      "source_url": null,
+      "category": "cli",
+      "description_source": "binary",
+      "scopes": [
+        "code-review eval show"
+      ]
+    },
+    {
       "symbol": "--runner-declares",
       "type": "cli_flag",
       "first_seen": "2.1.307",
@@ -4266,6 +4437,22 @@
       "description_source": "docs",
       "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "cli"
+    },
+    {
+      "symbol": "--sample",
+      "type": "cli_flag",
+      "first_seen": "2.1.337",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "Review this many cases, 6 or more, half of them healthy PRs: the same ones while the set stays the same",
+      "source_url": null,
+      "category": "cli",
+      "description_source": "binary",
+      "scopes": [
+        "code-review eval run"
+      ]
     },
     {
       "symbol": "--sandbox",
@@ -4899,6 +5086,22 @@
       "category": "cli"
     },
     {
+      "symbol": "--trace",
+      "type": "cli_flag",
+      "first_seen": "2.1.337",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "Instead of the list, print the earlier changes that each of these fixes points back to",
+      "source_url": null,
+      "category": "cli",
+      "description_source": "binary",
+      "scopes": [
+        "code-review eval find"
+      ]
+    },
+    {
       "symbol": "--transport",
       "type": "cli_flag",
       "first_seen": "0.2.54",
@@ -4913,6 +5116,19 @@
       "scopes": [
         "mcp add"
       ]
+    },
+    {
+      "symbol": "--tree-ready-file",
+      "type": "cli_flag",
+      "first_seen": "2.1.337",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "Sent by a host that is still writing the working directory, a new git worktree. Until the file says \"ready\", tools and hooks wait (SDK use only; requires --project-config-root)",
+      "source_url": null,
+      "category": "cli-internal",
+      "description_source": "binary"
     },
     {
       "symbol": "--trust-only",
@@ -5117,7 +5333,10 @@
       "description": "Add a remote MCP server to your claude.ai account as a connector. Sends you to claude.ai to finish adding it. Requires Claude Code v2.1.330 or later, and v2.1.332 or later on Team and Enterprise plans. For the plans and steps, see Add a connector from your terminal",
       "description_source": "docs",
       "source_url": "https://code.claude.com/docs/en/cli-reference.md",
-      "category": "cli"
+      "category": "cli",
+      "scopes": [
+        "mcp add"
+      ]
     },
     {
       "symbol": "--with",
@@ -5976,6 +6195,19 @@
       "description_source": "docs",
       "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "command"
+    },
+    {
+      "symbol": "/eval-builder",
+      "type": "command",
+      "first_seen": "2.1.337",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "Test code review on this repo's past bugs, and tune REVIEW.md",
+      "source_url": null,
+      "category": "command",
+      "description_source": "binary"
     },
     {
       "symbol": "/exit",
@@ -7777,7 +8009,7 @@
       "status": "needs_review",
       "provenance": "binary",
       "confidence": "medium",
-      "description": "@internal Organization UUID, or an array of UUIDs, whose admin console settings this computer takes when a person signs in to that organization. An organization sign-in to any other organization is refused, and an empty or invalid value names none. Unlike forceLoginOrgUUID, it refuses no API key, auth token or apiKeyHelper (forceLoginMethod still does) and does not limit claude.ai or Console logins. It requires no sign-in and limits no address (allowedProviders does). Outside third-party Claude Desktop, a request that sends a Microsoft Foundry key or token from the env of this computer's managed settings to any resource but the ANTHROPIC_FOUNDRY_RESOURCE set there is refused, as under forceLoginOrgUUID. Ignored where forceLoginOrgUUID is set. Only honored from this computer's own managed settings (MDM or the managed-settings file, whichever has priority); ignored in server-managed, user, project and local settings.",
+      "description": "@internal Organization UUID, or an array of UUIDs, whose admin console settings this computer takes when a person signs in to that organization. An organization sign-in to any other organization is refused, and an empty or invalid value names none. Unlike forceLoginOrgUUID, it refuses no API key, auth token or apiKeyHelper (forceLoginMethod still does) and does not limit claude.ai or Console logins. Signed server-managed settings from an organization outside the list supply no MCP servers in any session. Where there is nobody to ask they keep only their restrictions, unless an app such as Claude Desktop supplies the session's provider without a claude.ai sign-in, or the session reaches the API over a Unix socket. A terminal asks before it applies changes that need approval. So also list any claude.ai or Console organization of yours that has server-managed settings. It requires no sign-in and limits no address (allowedProviders does). Outside third-party Claude Desktop, a request that sends a Microsoft Foundry key or token from the env of this computer's managed settings to any resource but the ANTHROPIC_FOUNDRY_RESOURCE set there is refused, as under forceLoginOrgUUID. Ignored where forceLoginOrgUUID is set. Only honored from this computer's own managed settings (MDM or the managed-settings file, whichever has priority); ignored in server-managed, user, project and local settings.",
       "source_url": null,
       "category": "settings-internal",
       "description_source": "binary"
@@ -18089,6 +18321,30 @@
       "category": "claude-code"
     },
     {
+      "symbol": "CLAUDE_CODE_COWORK_GUEST_WRITES_CONFIG",
+      "type": "env_var",
+      "first_seen": "2.1.337",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
+      "symbol": "CLAUDE_CODE_COWORK_MARKS_DISPATCH_SENDS",
+      "type": "env_var",
+      "first_seen": "2.1.337",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
       "symbol": "CLAUDE_CODE_COWORK_PLUGIN_SKILL",
       "type": "env_var",
       "first_seen": "2.1.319",
@@ -18452,6 +18708,18 @@
       "category": "claude-code"
     },
     {
+      "symbol": "CLAUDE_CODE_DISABLE_ACCOUNT_DIALOG",
+      "type": "env_var",
+      "first_seen": "2.1.337",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
       "symbol": "CLAUDE_CODE_DISABLE_ADAPTIVE_THINKING",
       "type": "env_var",
       "first_seen": "2.1.41",
@@ -18692,6 +18960,18 @@
       "description": "On macOS with the native installer, set to `1` to run each background session's host process from the installed binary, not `~/.local/share/claude/ClaudeCode.app`. macOS may then ask again for permissions such as folder access, including after each update. Set it in the `env` block of user settings, a managed settings file, or an MDM policy, not your shell. Requires Claude Code v2.1.295 or later",
       "description_source": "docs",
       "source_url": "https://code.claude.com/docs/en/env-vars.md",
+      "category": "claude-code"
+    },
+    {
+      "symbol": "CLAUDE_CODE_DISABLE_BOOT_IDLE_REPORT",
+      "type": "env_var",
+      "first_seen": "2.1.337",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
       "category": "claude-code"
     },
     {
@@ -19693,6 +19973,18 @@
       "category": "claude-code"
     },
     {
+      "symbol": "CLAUDE_CODE_DISABLE_STREAM_DAMAGE_CHECK",
+      "type": "env_var",
+      "first_seen": "2.1.337",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
       "symbol": "CLAUDE_CODE_DISABLE_STRUCTURED_OUTPUTS",
       "type": "env_var",
       "first_seen": "2.1.288",
@@ -19815,6 +20107,18 @@
       "confidence": "high",
       "description": "Set to `1` to turn the `ultrathink` keyword off. Requires Claude Code v2.1.316 or later",
       "description_source": "docs",
+      "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
+      "category": "claude-code"
+    },
+    {
+      "symbol": "CLAUDE_CODE_DISABLE_UNCHECKED_ACTIONS_ERROR",
+      "type": "env_var",
+      "first_seen": "2.1.337",
+      "removed_in": null,
+      "status": "active",
+      "provenance": "changelog",
+      "confidence": "high",
+      "description": "",
       "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "claude-code"
     },
@@ -20395,6 +20699,18 @@
       "symbol": "CLAUDE_CODE_ENABLE_XAA",
       "type": "env_var",
       "first_seen": "2.1.83",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
+      "symbol": "CLAUDE_CODE_ENDPOINT_SERVES_WEB_SEARCH",
+      "type": "env_var",
+      "first_seen": "2.1.337",
       "removed_in": null,
       "status": "needs_review",
       "provenance": "binary",
@@ -21582,6 +21898,18 @@
       "symbol": "CLAUDE_CODE_HOST_GUARDS_ARTIFACTS_MCP",
       "type": "env_var",
       "first_seen": "2.1.312",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
+      "symbol": "CLAUDE_CODE_HOST_HONORS_DEFAULT_TO_NO_IN_DIFF",
+      "type": "env_var",
+      "first_seen": "2.1.337",
       "removed_in": null,
       "status": "needs_review",
       "provenance": "binary",
@@ -24671,6 +24999,18 @@
       "category": "claude-code"
     },
     {
+      "symbol": "CLAUDE_CODE_RESUME_FILES_KEPT",
+      "type": "env_var",
+      "first_seen": "2.1.337",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
       "symbol": "CLAUDE_CODE_RESUME_FROM_SESSION",
       "type": "env_var",
       "first_seen": "2.1.105",
@@ -25237,6 +25577,18 @@
       "description": "Set automatically to the current session ID in Bash and PowerShell tool subprocesses, hook command subprocesses, and stdio MCP server subprocesses. For Bash, PowerShell, and hooks this matches the `session_id` field in the hook JSON input and is updated on `/clear`. An MCP server subprocess retains the ID it was spawned with. On `--resume <session-id>` it receives the resumed ID, matching hooks and Bash. On `--continue` or `--resume` without an explicit ID it may receive the initial startup ID instead. Use to correlate scripts and external tools with the Claude Code session that launched them",
       "description_source": "docs",
       "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
+      "category": "claude-code"
+    },
+    {
+      "symbol": "CLAUDE_CODE_SESSION_IDENTITY_TOKEN",
+      "type": "env_var",
+      "first_seen": "2.1.337",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
       "category": "claude-code"
     },
     {
@@ -25891,6 +26243,30 @@
       "category": "claude-code"
     },
     {
+      "symbol": "CLAUDE_CODE_STARTER_READS_FOLDER_SETTINGS",
+      "type": "env_var",
+      "first_seen": "2.1.337",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
+      "symbol": "CLAUDE_CODE_STARTER_SAVES_NOTHING",
+      "type": "env_var",
+      "first_seen": "2.1.337",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
       "symbol": "CLAUDE_CODE_STARTUP_FAILURE_RESULTS",
       "type": "env_var",
       "first_seen": "2.1.274",
@@ -25907,6 +26283,18 @@
       "symbol": "CLAUDE_CODE_STELLAR_DRIFT",
       "type": "env_var",
       "first_seen": "2.1.257",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
+      "symbol": "CLAUDE_CODE_STOP_HOLD_SECONDS",
+      "type": "env_var",
+      "first_seen": "2.1.337",
       "removed_in": null,
       "status": "needs_review",
       "provenance": "binary",
@@ -28387,6 +28775,18 @@
       "description": "URL of the session's first git source, for routing to a runner with that repository pre-warmed. Empty when the session has no git sources.",
       "description_source": "docs",
       "source_url": "https://code.claude.com/docs/en/self-hosted-environments-configuration.md",
+      "category": "claude-code"
+    },
+    {
+      "symbol": "CLAUDE_RUNNER_REPORT_READY_IDLE",
+      "type": "env_var",
+      "first_seen": "2.1.337",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
       "category": "claude-code"
     },
     {
@@ -33222,12 +33622,11 @@
     {
       "symbol": "$.process.close",
       "type": "mod_method",
-      "first_seen": "2.1.335",
-      "first_seen_estimated": true,
+      "first_seen": "2.1.336",
       "removed_in": null,
       "status": "active",
       "provenance": "docs",
-      "confidence": "medium",
+      "confidence": "high",
       "description": "",
       "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
@@ -33235,12 +33634,11 @@
     {
       "symbol": "$.process.end",
       "type": "mod_method",
-      "first_seen": "2.1.335",
-      "first_seen_estimated": true,
+      "first_seen": "2.1.336",
       "removed_in": null,
       "status": "active",
       "provenance": "docs",
-      "confidence": "medium",
+      "confidence": "high",
       "description": "",
       "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
@@ -33272,12 +33670,11 @@
     {
       "symbol": "$.process.read",
       "type": "mod_method",
-      "first_seen": "2.1.335",
-      "first_seen_estimated": true,
+      "first_seen": "2.1.336",
       "removed_in": null,
       "status": "active",
       "provenance": "docs",
-      "confidence": "medium",
+      "confidence": "high",
       "description": "",
       "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
@@ -33297,12 +33694,11 @@
     {
       "symbol": "$.process.send",
       "type": "mod_method",
-      "first_seen": "2.1.335",
-      "first_seen_estimated": true,
+      "first_seen": "2.1.336",
       "removed_in": null,
       "status": "active",
       "provenance": "docs",
-      "confidence": "medium",
+      "confidence": "high",
       "description": "",
       "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
@@ -33310,12 +33706,11 @@
     {
       "symbol": "$.process.signal",
       "type": "mod_method",
-      "first_seen": "2.1.335",
-      "first_seen_estimated": true,
+      "first_seen": "2.1.336",
       "removed_in": null,
       "status": "active",
       "provenance": "docs",
-      "confidence": "medium",
+      "confidence": "high",
       "description": "",
       "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
