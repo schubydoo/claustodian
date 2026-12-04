@@ -248,7 +248,8 @@ describe('extractModMethods', () => {
       [`${fn}try{}catch(R){}`, NAME], // a catch parameter
       [`${fn}R=()=>({"ui.x":{run:1}});`, NAME], // a reassignment
       ['function R(){if(a)return{};return{}}', BODY], // a second return
-      ['function R(){a();return{}}', BODY], // a statement that is not a declaration      ['function R(){return{};let a=1}', BODY], // the return is not last
+      ['function R(){a();return{}}', BODY], // a statement that is not a declaration
+      ['function R(){return{};let a=1}', BODY], // the return is not last
       ['function R(){}', BODY], // no return
       ['function R(){return a}', BODY], // not an object literal
       ['async function R(){return{"ui.x":{run:1}}}', BODY], // returns a Promise
