@@ -174,6 +174,15 @@ describe('extractModMethods', () => {
     expect(extractModMethods(`${table}function R(e){return{}}`, '2.1.333')).toEqual(METHODS);
   });
 
+  it('reads a call spread whose function declares a helper function, as 2.1.336 writes it', () => {
+    // 2.1.336: `...Lbo(e)`, whose `function s(h,y){…}` wraps each method before the return.
+    const table = TABLE.replace('};', ',...R(e)};');
+    const fn =
+      'function R(e){let o;function s(h,y){function E(){return(o??=e)[h]}return{...y,run:E}}' +
+      'let g={a:1};return{"ui.extra":s("ui.extra",g)}}';
+    expect(extractModMethods(table + fn, '2.1.336')).toEqual([...METHODS, '$.ui.extra'].sort());
+  });
+
   it('reads a function that returns `Object()` as an empty object, as 2.1.333 writes it', () => {
     const table = TABLE.replace('};', ',...R()};') + 'function R(){return Object()}';
     const uses = 'var k=Object.keys({}),o=f(Object),i=k instanceof Object;';
@@ -239,8 +248,7 @@ describe('extractModMethods', () => {
       [`${fn}try{}catch(R){}`, NAME], // a catch parameter
       [`${fn}R=()=>({"ui.x":{run:1}});`, NAME], // a reassignment
       ['function R(){if(a)return{};return{}}', BODY], // a second return
-      ['function R(){a();return{}}', BODY], // a statement that is not a declaration
-      ['function R(){return{};let a=1}', BODY], // the return is not last
+      ['function R(){a();return{}}', BODY], // a statement that is not a declaration      ['function R(){return{};let a=1}', BODY], // the return is not last
       ['function R(){}', BODY], // no return
       ['function R(){return a}', BODY], // not an object literal
       ['async function R(){return{"ui.x":{run:1}}}', BODY], // returns a Promise
@@ -359,7 +367,8 @@ describe('extractModRenderSites', () => {
   it('reads every site a "but" clause names before one "which", as 2.1.331 writes them', () => {
     const read = (clause: string) =>
       extractModRenderSites(
-        'var S=B(["AbovePrompt","BesidePrompt"]).describe("A component a plugin may draw through ' +
+        SITE_CALLS(['AbovePrompt']) +
+          'var S=B(["AbovePrompt","BesidePrompt"]).describe("A component a plugin may draw through ' +
           `\`ui.render\`: one name per render site (src/render.ts), but ${clause}");`,
         '2.1.333'
       ).sites;
@@ -420,6 +429,86 @@ describe('extractModRenderSites', () => {
     }
   });
 
+  /** Fifteen sites the enum lists, the fewest the hook must be called with, as 2.1.336 calls them. */
+  const LISTED = [
+    'Spinner',
+    'ToolUse',
+    'ToolResult',
+    'Pane',
+    'Ask',
+    'StatusLine',
+    'AgentRow',
+    'UserMessage',
+    'PromptHint',
+    'ToolGroup',
+    'AbovePrompt',
+    'BesidePrompt',
+    'SessionMode',
+    'InfoNotice',
+    'TurnDuration',
+  ];
+  const HOOK_CALLS = (sites: readonly string[], name = 'Dy') =>
+    sites.map((site, i) => `var c${i}=${name}("${site}",a,b);`).join('');
+
+  it('reads every site of the one function called with fifteen listed sites, as 2.1.336 does', () => {
+    // 2.1.336: no `useRenderInput` member call is left. One chunk defines the hook and
+    // exports it, and the others import it by name and call it with each site.
+    const hook = 'function Dy(r,n,l){return{surface:"terminal",component:r}}export{Dy};';
+    const user = (sites: readonly string[], alias = 'Dy') =>
+      `import{Dy as ${alias}}from"/$bunfs/root/chunk-h.js";${HOOK_CALLS(sites, alias)}`;
+    const read = (chunks: string[]) =>
+      extractModRenderSites([SITE_ENUM(LISTED), ...chunks], '2.1.336');
+    // `Welcome` and `CodeBlock` are not in the enum, and the hook still proves them.
+    const all = [...LISTED, 'Welcome', 'CodeBlock'];
+    // Split over the defining chunk and two importing chunks, one under another name.
+    const split = [
+      hook + HOOK_CALLS(all.slice(0, 4)),
+      user(all.slice(4, 8)),
+      user(all.slice(8), 'q'),
+    ];
+    expect(read(split)).toEqual({ sites: [...all].sort(), listed: true });
+    // Fourteen listed sites are too few to pick the hook, whatever else it is called with.
+    expect(() => read([hook + HOOK_CALLS(all.slice(1))])).toThrow(/no render-site call/);
+    // Site-shaped names the enum does not list do not count: zod's `f("ZodAny",…)`.
+    const zod = Array.from({ length: 26 }, (_, i) => `Zod${String.fromCharCode(65 + i)}`);
+    expect(() => read([hook + HOOK_CALLS(zod)])).toThrow(/no render-site call/);
+    // An import whose path no one chunk exports is not followed to the hook, so its
+    // calls are not added to the hook's own.
+    const unresolved = user(all.slice(8)).replace('Dy as', 'Other as');
+    expect(() => read([hook + HOOK_CALLS(all.slice(0, 8)), unresolved])).toThrow(
+      /no render-site call/
+    );
+    // A name declared inside a function is not the top-level hook.
+    expect(() => read([`${hook}function f(Dy){${HOOK_CALLS(all)}}`])).toThrow(
+      /no render-site call/
+    );
+    // Two functions that each take fifteen listed sites: the rule cannot tell which draws.
+    const twice = `${hook}function Ex(r){}${HOOK_CALLS(all)}${HOOK_CALLS(all, 'Ex')}`;
+    expect(() => read([twice])).toThrow(/2 functions/);
+  });
+
+  it('refuses any other first argument to the hook but the mod-named site', () => {
+    const base = SITE_ENUM(LISTED) + 'function Dy(r){}' + HOOK_CALLS([...LISTED, 'Welcome']);
+    const read = (rest: string) => extractModRenderSites(base + rest, '2.1.336');
+    // 2.1.336 draws a mod's own named row through the hook, as 2.1.333 did (NamedRowSite).
+    const named = (arg: string, pattern = '{row:a,site:m,named:c,draw:p}') =>
+      `function wg(d){let w=E(23),${pattern}=d;return Dy(${arg},W,z)}`;
+    expect(read(named('m.component')).sites).toContain('Welcome');
+    for (const rest of [
+      'Dy(site,a);',
+      'Dy();',
+      'Dy("lower",a);',
+      named('m.name'),
+      named('m[component]'),
+      named('x.component'),
+      named('m.component', '{row:a,site:m,draw:p}'), // no `named`
+      named('m.component', '{row:a,place:m,named:c}'),
+      'function g(){Dy(m.component,W,z)}',
+    ]) {
+      expect(() => read(rest), rest).toThrow(/cannot read as a render site/);
+    }
+  });
+
   it('reads each useRenderInput site before the enum ships, unlisted', () => {
     expect(extractModRenderSites(SITE_CALLS(['ToolUse', 'Spinner']), '2.1.250')).toEqual({
       sites: ['Spinner', 'ToolUse'],
@@ -445,7 +534,7 @@ describe('extractModRenderSites', () => {
       'render-component.ts), but `AbovePromptList`, which the engine asks itself while it ' +
       "draws `AbovePrompt`, and `Backdrop`, which a surface asks for as `Theme`'s `backdrop`.";
     const source = SITE_ENUM(['AbovePrompt', 'Pane']).replace('one name per render site', text);
-    expect(extractModRenderSites(source, '2.1.323')).toEqual({
+    expect(extractModRenderSites(SITE_CALLS(['Pane']) + source, '2.1.323')).toEqual({
       sites: ['AbovePrompt', 'AbovePromptList', 'Backdrop', 'Pane'],
       listed: true,
     });
@@ -466,9 +555,13 @@ describe('extractModRenderSites', () => {
     );
   });
 
-  it('refuses a release past the method floor with no site evidence at all', () => {
+  it('refuses a release past the method floor with no render-site call', () => {
+    // 2.1.336 dropped every `useRenderInput` call, and the enum alone still passed.
     expect(() => extractModRenderSites('var a=1;', MOD_METHOD_FLOOR)).toThrow(
-      /^mod lane: .*neither a render-site enum/
+      /^mod lane: .*no render-site call/
+    );
+    expect(() => extractModRenderSites(SITE_ENUM(['Pane']), '2.1.336')).toThrow(
+      /^mod lane: .*no render-site call/
     );
   });
 
