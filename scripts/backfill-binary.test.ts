@@ -14,6 +14,7 @@ import {
   distillModelObservations,
   distillBetaHeaderObservations,
   MAX_HOOK_EVENT_DROP,
+  MAX_REGISTRATION_FLAG_DROP,
   distillModEventObservations,
   distillModRenderSiteObservations,
   distillModObservations,
@@ -241,6 +242,33 @@ describe('distillObservations', () => {
       symbols: f.symbols.map((s) => ({ ...s, symbol: '/gone', type: 'command' as const })),
     }));
     expect(removedIn(command)).toBeNull();
+  });
+
+  it('throws when one release loses more registered flags than any release has', () => {
+    const flags = (n: number) =>
+      Array.from({ length: n }, (_, i) => ({
+        symbol: `--flag-${i}`,
+        type: 'cli_flag' as const,
+        evidence: 'registration',
+      }));
+    const drop = (lost: number): BinaryCacheFile[] => [
+      { version: '2.1.300', symbols: flags(20) },
+      { version: '2.1.301', symbols: flags(20 - lost) },
+    ];
+    expect(MAX_REGISTRATION_FLAG_DROP).toBe(8);
+    expect(() => distillObservations(drop(MAX_REGISTRATION_FLAG_DROP))).not.toThrow();
+    expect(() => distillObservations(drop(MAX_REGISTRATION_FLAG_DROP + 1))).toThrow(
+      /2\.1\.301 lost 9 registered flags/
+    );
+    // A flag that the next release still proves another way is not lost.
+    const relabelled: BinaryCacheFile[] = [
+      { version: '2.1.300', symbols: flags(20) },
+      {
+        version: '2.1.301',
+        symbols: flags(20).map((s) => ({ ...s, evidence: 'argv' })),
+      },
+    ];
+    expect(() => distillObservations(relabelled)).not.toThrow();
   });
 
   it('needs text proof before the ceiling when a child-env key was the last sighting', () => {

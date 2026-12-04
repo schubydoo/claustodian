@@ -193,6 +193,42 @@ function compareObservations(a: BinaryObservation, b: BinaryObservation): number
 }
 
 /**
+ * The most commander-registered flags one scanned release has lost from the release
+ * before it. The measured worst is seven: the whole `claude server` command at 2.1.66
+ * and again at 2.1.70. computeRegistrationRemoval trusts the absence of a
+ * registration, so a release that loses more is more likely a regex miss in the flag
+ * lane than a real removal, and it would publish `removed_in` for every flag it lost.
+ */
+export const MAX_REGISTRATION_FLAG_DROP = 8;
+
+/**
+ * Throws when a release loses more than MAX_REGISTRATION_FLAG_DROP of the flags that
+ * the release before it proved by a commander registration.
+ */
+function assertRegistrationRecall(files: BinaryCacheFile[]): void {
+  const sorted = [...files].sort((a, b) => compareVersionsAsc(a.version, b.version));
+  for (let i = 1; i < sorted.length; i++) {
+    const before = sorted[i - 1] as BinaryCacheFile;
+    const now = sorted[i] as BinaryCacheFile;
+    const flags = new Set(
+      now.symbols.filter(({ type }) => type === 'cli_flag').map(({ symbol }) => symbol)
+    );
+    const lost = before.symbols
+      .filter(({ type, evidence }) => type === 'cli_flag' && evidence === 'registration')
+      .map(({ symbol }) => symbol)
+      .filter((symbol) => !flags.has(symbol));
+    if (lost.length > MAX_REGISTRATION_FLAG_DROP) {
+      throw new Error(
+        `backfill-binary: ${now.version} lost ${lost.length} registered flags that ` +
+          `${before.version} had (${lost.slice(0, 10).join(', ')}). No release lost more ` +
+          `than ${MAX_REGISTRATION_FLAG_DROP} at once; read the bundle before trusting the ` +
+          'flag lane, because each one would be published as removed.'
+      );
+    }
+  }
+}
+
+/**
  * Reduces the per-version cache files to one observation window per symbol.
  * Pure (no fs) so it is unit-testable against in-memory fixtures. A symbol's
  * `first_seen` is the numerically-earliest version it appears in, `last_seen`
@@ -202,6 +238,7 @@ function compareObservations(a: BinaryObservation, b: BinaryObservation): number
  * `observedVersions` is the full scanned set, newest first.
  */
 export function distillObservations(files: BinaryCacheFile[]): BinaryObservations {
+  assertRegistrationRecall(files);
   const observedVersions = files
     .map((file) => file.version)
     .sort((a, b) => compareVersionsAsc(b, a));
