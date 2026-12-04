@@ -259,6 +259,10 @@
       {
         "from": "2.1.327",
         "description": "Minimal mode: skip auto-discovery of your hooks and of skills, custom commands, subagents, installed plugins, MCP servers, auto memory, and CLAUDE.md so scripted calls start faster. Skills in a directory you pass with `--add-dir` still load. Claude has access to Bash, file read, and file edit tools. Sets `CLAUDE_CODE_SIMPLE`. See bare mode"
+      },
+      {
+        "from": "2.1.336",
+        "description": "Minimal mode: skip auto-discovery of your hooks and of skills, custom commands, subagents, MCP servers, auto memory, and CLAUDE.md so scripted calls start faster. Skills in a directory you pass with `--add-dir` still load. Claude has access to Bash, file read, and file edit tools. Sets `CLAUDE_CODE_SIMPLE`. See bare mode"
       }
     ],
     "cli_flag:--base-dir": [
@@ -473,6 +477,10 @@
       {
         "from": "2.1.287",
         "description": "Open the Claude Desktop app on the current directory and exit without starting a session in the terminal. Add `--continue`, or `--resume` with a session ID, to open that session in Desktop instead. `--resume` here takes only a session ID, not a name or transcript path. Takes no prompt and no other flags except `--verbose` and the `--debug` flags, since the app starts the session itself. Available on macOS and x64 Windows when you're signed in with a Claude subscription. Requires Claude Code v2.1.285 or later"
+      },
+      {
+        "from": "2.1.336",
+        "description": "Open the Claude Desktop app on the current directory and exit without starting a session in the terminal. Add `--continue`, or `--resume` with a session ID, to open that session in Desktop. Takes no prompt and no other flags except `--verbose` and the `--debug` flags. Requires Claude Code v2.1.285 or later and a Claude subscription. See the `/desktop` requirements for supported platforms and their minimum versions"
       }
     ],
     "cli_flag:--disable-slash-commands": [
@@ -731,6 +739,10 @@
       {
         "from": "2.1.306",
         "description": "Rewrite `https://<host>/...` source URLs to `git@<host>:...` before cloning, for SSH-only git hosts. Repeatable; flag only."
+      },
+      {
+        "from": "2.1.336",
+        "description": "Rewrite `https://<host>/...` source URLs to `git@<host>:...` before cloning, for SSH-only git hosts. Repeatable; flag only. For Bitbucket Cloud, see Rewrite git URLs for private networks."
       }
     ],
     "cli_flag:--health-port": [
@@ -2003,6 +2015,10 @@
       {
         "from": "2.1.285",
         "description": "**Skill.** Load Claude API and Managed Agents reference material for your project's language. Also activates automatically when your code imports `anthropic` or `@anthropic-ai/sdk`. For what each subcommand does and the version it requires, see Work on Claude API projects"
+      },
+      {
+        "from": "2.1.336",
+        "description": "**Skill.** Load Claude API and Managed Agents reference material for your project's language. For what each subcommand does and the version it requires, see Work on Claude API projects"
       }
     ],
     "command:/claude-approvals": [
@@ -2209,6 +2225,10 @@
       {
         "from": "2.1.220",
         "description": "Continue the current session in the Claude Code Desktop app. Requires macOS or x64 Windows and a Claude subscription. Alias: `/app`"
+      },
+      {
+        "from": "2.1.336",
+        "description": "Continue the current session in the Claude Code Desktop app. Requires a Claude subscription. See the `/desktop` requirements for supported platforms and their minimum versions. Alias: `/app`"
       }
     ],
     "command:/diff": [
@@ -3589,6 +3609,10 @@
       {
         "from": "2.1.239",
         "description": "Set the attribution text Claude Code adds to pull request descriptions. Set it to an empty string to hide pull request attribution."
+      },
+      {
+        "from": "2.1.336",
+        "description": "Set the attribution text Claude Code adds to pull request descriptions. Set it to an empty string to hide that text."
       }
     ],
     "config_key:attribution.sessionUrl": [
@@ -5079,6 +5103,10 @@
       {
         "from": "2.1.239",
         "description": "Prevent anyone from entering `bypassPermissions` mode. Claude Code then rejects the `--dangerously-skip-permissions` flag, and ignores an agent definition's `permissionMode: bypassPermissions`, so the subagent runs with the parent session's permission mode."
+      },
+      {
+        "from": "2.1.336",
+        "description": "Prevent anyone from entering `bypassPermissions` mode. A session started with the `--dangerously-skip-permissions` flag then opens in another permission mode, such as the one in the `permissions.defaultMode` setting. Claude Code also ignores an agent definition's `permissionMode: bypassPermissions`, so the subagent runs with the parent session's permission mode."
       }
     ],
     "config_key:plansDirectory": [
@@ -7321,6 +7349,10 @@
       {
         "from": "2.1.328",
         "description": "Set the auto-compact window, which is how full the context gets before compaction, to a token count of `100000` or more. Suffixed values such as `200k` require v2.1.304 or later. For precedence over the other ways to set the window and the effect on the status line's `used_percentage`, see Set the auto-compact window"
+      },
+      {
+        "from": "2.1.336",
+        "description": "Set the auto-compact window, which is how full the context gets before compaction, to a token count of `100000` or more. Suffixed values such as `200k` require v2.1.304 or later. For precedence over the other ways to set the window, see Set the auto-compact window"
       }
     ],
     "env_var:CLAUDE_CODE_AUTO_CONNECT_IDE": [
@@ -9637,6 +9669,12 @@
         "description": "Upper bound in milliseconds on how long WebFetch waits for a page to download, including any redirects it follows. A download that hasn't completed by then fails with a deadline error. The default is `300000`, which is five minutes. Set to `0` to remove the limit. Takes plain digits only; a decimal or any other spelling keeps the default. Requires Claude Code v2.1.268 or later"
       }
     ],
+    "env_var:CLAUDE_CODE_WEBFETCH_SILENCE_MS": [
+      {
+        "from": "2.1.336",
+        "description": "Upper bound in milliseconds on how long WebFetch waits with no data arriving before the fetch fails with a message such as `No data for 30s`. Set to `0` to turn this limit off. With `0` or a value above `60000`, a fetch can still time out after 60 seconds with no data. Requires Claude Code v2.1.333 or later"
+      }
+    ],
     "env_var:CLAUDE_CODE_WEB_SEARCH_REFILLS_PER_HOUR": [
       {
         "from": "2.1.294",
@@ -11915,6 +11953,10 @@
       {
         "from": "2.1.333",
         "description": "Fires when a delivery reaches the session, before it is queued: a relay's event, a peer's message, a Remote Control prompt, room events; `{ text }`."
+      },
+      {
+        "from": "2.1.336",
+        "description": "Fires when a delivery reaches the session, before it is queued: a relay's event, a peer's message, a Remote Control prompt; `{ text }`."
       }
     ],
     "mod_event:session.send": [
