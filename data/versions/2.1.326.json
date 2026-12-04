@@ -884,7 +884,10 @@
       "description": "Stop the background-session supervisor and the sessions it hosts. Pass `--keep-workers` to leave background sessions running for the next supervisor to reconnect to. `--any` confirms stopping an on-demand supervisor, which is the default. Use this to recover from an unresponsive supervisor",
       "description_source": "docs",
       "source_url": "https://code.claude.com/docs/en/cli-reference.md",
-      "category": "cli"
+      "category": "cli",
+      "scopes": [
+        "daemon stop"
+      ]
     },
     {
       "symbol": "--api-url",
@@ -1457,7 +1460,24 @@
       "description": "Use cowork_plugins directory",
       "description_source": "binary",
       "source_url": null,
-      "category": "cli-internal"
+      "category": "cli-internal",
+      "scopes": [
+        "plugin configure",
+        "plugin details",
+        "plugin disable",
+        "plugin enable",
+        "plugin install",
+        "plugin list",
+        "plugin marketplace add",
+        "plugin marketplace list",
+        "plugin marketplace remove",
+        "plugin marketplace update",
+        "plugin prune",
+        "plugin restore-set-aside",
+        "plugin uninstall",
+        "plugin update",
+        "plugin validate"
+      ]
     },
     {
       "symbol": "--cwd",
@@ -2174,7 +2194,10 @@
       "description": "For a program adding a marketplace from an install link: adds it as the install link does, then prints one JSON line, {\"name\": \"<marketplace>\", \"added\": true|false}, or before failing {\"refused\": {\"kind\": \"<kind>\", \"name\": \"<name>\", \"folder\"?: \"<path>\", \"requested\"?: \"<another spelling of name>\"}}",
       "source_url": null,
       "category": "cli-internal",
-      "description_source": "binary"
+      "description_source": "binary",
+      "scopes": [
+        "plugin marketplace add"
+      ]
     },
     {
       "symbol": "--from-pr",
@@ -2200,7 +2223,10 @@
       "description": "For a program that shows the Cloud gateway sign-in to a person: writes its questions as JSON lines and reads the answers from stdin",
       "source_url": null,
       "category": "cli-internal",
-      "description_source": "binary"
+      "description_source": "binary",
+      "scopes": [
+        "auth login"
+      ]
     },
     {
       "symbol": "--git-host-rewrite",
@@ -2379,7 +2405,10 @@
       "description": "Bind address",
       "source_url": null,
       "category": "cli",
-      "description_source": "binary"
+      "description_source": "binary",
+      "scopes": [
+        "server"
+      ]
     },
     {
       "symbol": "--host-auth-is-org-sign-in",
@@ -2421,7 +2450,10 @@
       "description": "Write this pre-obtained id_token directly to cache, skipping the OIDC browser login",
       "source_url": null,
       "category": "cli",
-      "description_source": "binary"
+      "description_source": "binary",
+      "scopes": [
+        "mcp xaa login"
+      ]
     },
     {
       "symbol": "--ide",
@@ -2738,7 +2770,10 @@
       "confidence": "medium",
       "description": "",
       "source_url": null,
-      "category": "cli-internal"
+      "category": "cli-internal",
+      "scopes": [
+        "ultrareview"
+      ]
     },
     {
       "symbol": "--lock-to-account",
@@ -3207,7 +3242,10 @@
       "confidence": "medium",
       "description": "",
       "source_url": null,
-      "category": "cli-internal"
+      "category": "cli-internal",
+      "scopes": [
+        "ultrareview"
+      ]
     },
     {
       "symbol": "--output-dir",
@@ -3235,19 +3273,6 @@
       "confidence": "high",
       "description": "Specify output format for print mode (options: `text`, `json`, `stream-json`)",
       "description_source": "docs",
-      "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
-      "category": "cli"
-    },
-    {
-      "symbol": "--paginate",
-      "type": "cli_flag",
-      "first_seen": "2.1.288",
-      "first_seen_estimated": true,
-      "removed_in": null,
-      "status": "active",
-      "provenance": "changelog",
-      "confidence": "medium",
-      "description": "",
       "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "cli"
     },
@@ -3424,7 +3449,11 @@
       "description": "Port to listen on with --transport http (default 0 picks a free port; 127.0.0.1 only)",
       "source_url": null,
       "category": "cli",
-      "description_source": "binary"
+      "description_source": "binary",
+      "scopes": [
+        "mcp serve",
+        "server"
+      ]
     },
     {
       "symbol": "--post",
@@ -3684,7 +3713,10 @@
       "description": "For a <package>@npm install: resolve and download from this npm registry instead of the one your npm configuration selects",
       "source_url": null,
       "category": "cli",
-      "description_source": "binary"
+      "description_source": "binary",
+      "scopes": [
+        "plugin install"
+      ]
     },
     {
       "symbol": "--release-idle-session-min",
@@ -3768,7 +3800,10 @@
       "description": "If this plugin is already installed from another marketplace, switch to this copy: install it, carry your plugin settings over, and uninstall the other. Only between Anthropic Directory and Anthropic's official marketplaces",
       "source_url": null,
       "category": "cli",
-      "description_source": "binary"
+      "description_source": "binary",
+      "scopes": [
+        "plugin install"
+      ]
     },
     {
       "symbol": "--replay-user-messages",
@@ -3823,7 +3858,10 @@
       "description": "With --from-link (not with --sparse or --scope): adds nothing and prints one JSON line, {\"existing\": \"<marketplace>\"} naming the added marketplace --from-link would reuse for this source, or {\"existing\": null} when it would reuse none",
       "source_url": null,
       "category": "cli-internal",
-      "description_source": "binary"
+      "description_source": "binary",
+      "scopes": [
+        "plugin marketplace add"
+      ]
     },
     {
       "symbol": "--restricted",
@@ -3849,7 +3887,10 @@
       "description": "Tool result content: raw (JSON of the tool output) or rendered (the text the model would see)",
       "source_url": null,
       "category": "cli",
-      "description_source": "binary"
+      "description_source": "binary",
+      "scopes": [
+        "mcp serve"
+      ]
     },
     {
       "symbol": "--resume",
@@ -3916,7 +3957,10 @@
       "confidence": "medium",
       "description": "",
       "source_url": null,
-      "category": "cli-internal"
+      "category": "cli-internal",
+      "scopes": [
+        "ultrareview"
+      ]
     },
     {
       "symbol": "--rewind-files",
@@ -4216,7 +4260,10 @@
       "description": "With --transport http --port 28471: dial the session tunnel that relays tool calls; reads one line of JSON (session id, token, API address) from standard input",
       "source_url": null,
       "category": "cli",
-      "description_source": "binary"
+      "description_source": "binary",
+      "scopes": [
+        "mcp serve"
+      ]
     },
     {
       "symbol": "--setting-sources",
@@ -4350,7 +4397,10 @@
       "description": "Report whether design-system access is authorized, and exit",
       "source_url": null,
       "category": "cli",
-      "description_source": "binary"
+      "description_source": "binary",
+      "scopes": [
+        "design-login"
+      ]
     },
     {
       "symbol": "--strict",
@@ -4601,7 +4651,8 @@
       "source_url": null,
       "category": "cli",
       "scopes": [
-        "mcp add"
+        "mcp add",
+        "mcp serve"
       ]
     },
     {
@@ -4666,7 +4717,10 @@
       "description": "Listen on a unix domain socket",
       "source_url": null,
       "category": "cli",
-      "description_source": "binary"
+      "description_source": "binary",
+      "scopes": [
+        "server"
+      ]
     },
     {
       "symbol": "--use-anthropic-gh",
@@ -4839,7 +4893,10 @@
       "description": "Default working directory for sessions that do not specify cwd",
       "source_url": null,
       "category": "cli",
-      "description_source": "binary"
+      "description_source": "binary",
+      "scopes": [
+        "server"
+      ]
     },
     {
       "symbol": "--worktree",
@@ -4865,7 +4922,10 @@
       "description": "Enable XAA (SEP-990) for this server. Requires 'claude mcp xaa setup' first. Also requires --client-id and --client-secret (for the MCP server's AS).",
       "source_url": null,
       "category": "cli",
-      "description_source": "binary"
+      "description_source": "binary",
+      "scopes": [
+        "mcp add"
+      ]
     },
     {
       "symbol": "--yes",

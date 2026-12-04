@@ -224,7 +224,8 @@
       "source_url": null,
       "category": "cli",
       "scopes": [
-        "mcp add"
+        "mcp add",
+        "mcp serve"
       ]
     },
     {
