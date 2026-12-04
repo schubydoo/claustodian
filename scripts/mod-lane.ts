@@ -390,6 +390,9 @@ const READ_PARENTS: ReadonlySet<string> = new Set([
   'BinaryExpression',
 ]);
 
+/** The statements a spread function may hold before its one `return` (see spreadKeys). */
+const DECLARATIONS: ReadonlySet<string> = new Set(['VariableDeclaration', 'FunctionDeclaration']);
+
 /** True for `Object()`, which is a new empty object. */
 function isEmptyObjectCall(node: Node | undefined): boolean {
   if (node?.type !== 'CallExpression') return false;
@@ -426,10 +429,12 @@ function methodKeys(
  * the spread adds, so it throws.
  *
  * A call is readable when its function is plain and its body is declarations, then one
- * `return` of an object literal, so that literal is the only result:
+ * `return` of an object literal, so that literal is the only result. A nested function
+ * declaration runs nothing and its own `return` leaves only itself:
  *   2.1.326  ...R_o()    function R_o(){return{}}
  *   2.1.333  ...J5i(e)   function J5i(e){let n=…,r=…;return{"fs.remove":r(…),…}}
  *   2.1.333  ...B1o()    function B1o(){return Object()}
+ *   2.1.336  ...Lbo(e)   function Lbo(e){let o;function s(h,y){…}let g=…;return{"process.open":s(…),…}}
  * A variable is readable when its initial value is an object literal:
  *   2.1.333  ...V1o      var V1o={"feedback.review":{…},…}
  * Every property must be readable as a method key, as a table's own must.
@@ -458,7 +463,7 @@ function spreadKeys(
   const returned = last?.type === 'ReturnStatement' ? (last.argument as Node) : undefined;
   // An async or generator function returns a Promise or an iterator, not the object.
   const plain = fn.async !== true && fn.generator !== true;
-  const declares = body.slice(0, -1).every((s) => s.type === 'VariableDeclaration');
+  const declares = body.slice(0, -1).every((s) => DECLARATIONS.has(s.type));
   if (plain && declares) {
     if (isEmptyObjectCall(returned) && scope.globalObject) return { keys: [], unreadable: [] };
     if (returned?.type === 'ObjectExpression') {

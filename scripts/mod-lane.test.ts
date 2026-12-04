@@ -174,6 +174,15 @@ describe('extractModMethods', () => {
     expect(extractModMethods(`${table}function R(e){return{}}`, '2.1.333')).toEqual(METHODS);
   });
 
+  it('reads a call spread whose function declares a helper function, as 2.1.336 writes it', () => {
+    // 2.1.336: `...Lbo(e)`, whose `function s(h,y){…}` wraps each method before the return.
+    const table = TABLE.replace('};', ',...R(e)};');
+    const fn =
+      'function R(e){let o;function s(h,y){function E(){return(o??=e)[h]}return{...y,run:E}}' +
+      'let g={a:1};return{"ui.extra":s("ui.extra",g)}}';
+    expect(extractModMethods(table + fn, '2.1.336')).toEqual([...METHODS, '$.ui.extra'].sort());
+  });
+
   it('reads a function that returns `Object()` as an empty object, as 2.1.333 writes it', () => {
     const table = TABLE.replace('};', ',...R()};') + 'function R(){return Object()}';
     const uses = 'var k=Object.keys({}),o=f(Object),i=k instanceof Object;';
@@ -239,8 +248,7 @@ describe('extractModMethods', () => {
       [`${fn}try{}catch(R){}`, NAME], // a catch parameter
       [`${fn}R=()=>({"ui.x":{run:1}});`, NAME], // a reassignment
       ['function R(){if(a)return{};return{}}', BODY], // a second return
-      ['function R(){a();return{}}', BODY], // a statement that is not a declaration
-      ['function R(){return{};let a=1}', BODY], // the return is not last
+      ['function R(){a();return{}}', BODY], // a statement that is not a declaration      ['function R(){return{};let a=1}', BODY], // the return is not last
       ['function R(){}', BODY], // no return
       ['function R(){return a}', BODY], // not an object literal
       ['async function R(){return{"ui.x":{run:1}}}', BODY], // returns a Promise
