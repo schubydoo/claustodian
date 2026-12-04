@@ -14,6 +14,7 @@ describe('scopesFor', () => {
     expect(scopesFor('cli_flag', '--json')).toEqual([
       'agents',
       'auth status',
+      'code-review eval show',
       'plugin configure',
       'plugin disable',
       'plugin enable',
@@ -99,7 +100,8 @@ describe('scopesFor', () => {
     // The table was captured at 2.1.226; a full walk ~25 releases on found commander
     // flags whose scope only `claude <path> --help` can resolve, each a false "no"
     // until now: `claude ultrareview --post`, `claude plugin eval --mocks`, etc.
-    expect(scopesFor('cli_flag', '--eval-dir')).toEqual(['plugin eval', 'plugin eval init']);
+    expect(scopesFor('cli_flag', '--eval-dir')).toContain('plugin eval');
+    expect(scopesFor('cli_flag', '--eval-dir')).toContain('plugin eval init');
     expect(scopesFor('cli_flag', '--mocks')).toEqual(['plugin eval']);
     expect(scopesFor('cli_flag', '--post')).toEqual(['ultrareview']);
     expect(scopesFor('cli_flag', '--no-post')).toEqual(['ultrareview']);
@@ -115,9 +117,10 @@ describe('scopesFor', () => {
     expect(scopesFor('cli_flag', '--claudeai')).toEqual(['auth login', 'plugin marketplace add']);
     // `worktree-hook` is hidden from `claude --help`, so no walk reaches it. Its
     // own help lists these flags. `--name` is also top-level, so it stays unscoped.
-    for (const flag of ['--event', '--path', '--trusted-folder']) {
+    for (const flag of ['--event', '--trusted-folder']) {
       expect(scopesFor('cli_flag', flag)).toEqual(['worktree-hook']);
     }
+    expect(scopesFor('cli_flag', '--path')).toContain('worktree-hook');
     expect(scopesFor('cli_flag', '--json')).toContain('worktree-hook');
     expect(scopesFor('cli_flag', '--name')).toBeUndefined();
     // `claude project purge` became `claude purge`. One scope covers every
@@ -131,6 +134,45 @@ describe('scopesFor', () => {
   it('scopes --check to gateway, from the 2.1.334 walk', () => {
     // `claude gateway --help` lists it; bare `claude --check` is an unknown option.
     expect(scopesFor('cli_flag', '--check')).toEqual(['gateway']);
+  });
+
+  it('carries the 2.1.337 walk and the hidden code-review eval command', () => {
+    // `claude mcp add --help` lists `--web`, and the bundle registers it nowhere else.
+    expect(scopesFor('cli_flag', '--web')).toEqual(['mcp add']);
+    // `code-review` is hidden, so no walk reaches it. Each subcommand's own help
+    // lists these, and a bundle search found no other registration of them.
+    const only: Record<string, string[]> = {
+      '--add-cases': ['code-review eval init'],
+      '--sample': ['code-review eval run'],
+      '--compare': ['code-review eval show'],
+      '--extras': ['code-review eval show'],
+      '--history': ['code-review eval show'],
+      '--run': ['code-review eval show'],
+      '--limit': ['code-review eval find', 'code-review eval show'],
+      '--controls-for': ['code-review eval find'],
+      '--resolve': ['code-review eval find'],
+      '--trace': ['code-review eval find'],
+      // Hidden on `ultrareview` since 2.1.318, shown on `code-review eval run`.
+      '--max-cost': ['code-review eval run', 'ultrareview'],
+      '--path': ['code-review eval find', 'worktree-hook'],
+    };
+    for (const [flag, scopes] of Object.entries(only)) {
+      expect(scopesFor('cli_flag', flag)).toEqual(scopes);
+    }
+    // Shared flags gain the new paths, or their lists give a false "no".
+    expect(scopesFor('cli_flag', '--eval-dir')).toEqual([
+      'code-review eval export',
+      'code-review eval find',
+      'code-review eval init',
+      'code-review eval label',
+      'code-review eval run',
+      'code-review eval show',
+      'plugin eval',
+      'plugin eval init',
+    ]);
+    expect(scopesFor('cli_flag', '--json')).toContain('code-review eval show');
+    // `--continue` is also a top-level flag, so `code-review eval run` leaves it unscoped.
+    expect(scopesFor('cli_flag', '--continue')).toBeUndefined();
   });
 
   it('leaves a HIDDEN top-level flag unscoped, however a subcommand reuses the name', () => {

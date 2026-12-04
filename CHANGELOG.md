@@ -25,6 +25,12 @@ change instead. Check this file, not `schema-version.json`, to find out what is 
   current, but the 2.1.335 bundle has none of them. They now date from 2.1.336, their
   first release, with `confidence: "high"`. A later sighting alone does not move an
   estimate. The binary must also prove the method absent at the estimated release.
+- **The flags of `claude code-review eval` have `scopes`.** 2.1.337 adds this hidden
+  command with six subcommands. Ten of its flags are new, for example `--history` and
+  `--sample`. They are accepted only under their subcommand, so the records list it.
+  `--eval-dir`, `--json` and `--path` gain the new paths, and `--max-cost` has
+  `["code-review eval run", "ultrareview"]`.
+- **`--web` has `scopes: ["mcp add"]`.** It is an option of `claude mcp add` only.
 
 ### Added
 
