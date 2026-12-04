@@ -188,7 +188,10 @@
       "description": "Bearer token for auth",
       "source_url": null,
       "category": "cli",
-      "description_source": "binary"
+      "description_source": "binary",
+      "scopes": [
+        "server"
+      ]
     },
     {
       "symbol": "--available",
@@ -324,7 +327,24 @@
       "description": "Use cowork_plugins directory",
       "description_source": "binary",
       "source_url": null,
-      "category": "cli-internal"
+      "category": "cli-internal",
+      "scopes": [
+        "plugin configure",
+        "plugin details",
+        "plugin disable",
+        "plugin enable",
+        "plugin install",
+        "plugin list",
+        "plugin marketplace add",
+        "plugin marketplace list",
+        "plugin marketplace remove",
+        "plugin marketplace update",
+        "plugin prune",
+        "plugin restore-set-aside",
+        "plugin uninstall",
+        "plugin update",
+        "plugin validate"
+      ]
     },
     {
       "symbol": "--cwd",
@@ -603,7 +623,10 @@
       "description": "Bind address",
       "source_url": null,
       "category": "cli",
-      "description_source": "binary"
+      "description_source": "binary",
+      "scopes": [
+        "server"
+      ]
     },
     {
       "symbol": "--ide",
@@ -629,7 +652,10 @@
       "description": "Idle timeout for detached sessions in ms (0 = never expire)",
       "source_url": null,
       "category": "cli",
-      "description_source": "binary"
+      "description_source": "binary",
+      "scopes": [
+        "server"
+      ]
     },
     {
       "symbol": "--include-partial-messages",
@@ -782,7 +808,10 @@
       "description": "Maximum concurrent sessions (0 = unlimited)",
       "source_url": null,
       "category": "cli",
-      "description_source": "binary"
+      "description_source": "binary",
+      "scopes": [
+        "server"
+      ]
     },
     {
       "symbol": "--max-thinking-tokens",
@@ -980,7 +1009,11 @@
       "description": "HTTP port",
       "source_url": null,
       "category": "cli",
-      "description_source": "binary"
+      "description_source": "binary",
+      "scopes": [
+        "mcp serve",
+        "server"
+      ]
     },
     {
       "symbol": "--prefill",
@@ -1388,7 +1421,8 @@
       "source_url": null,
       "category": "cli",
       "scopes": [
-        "mcp add"
+        "mcp add",
+        "mcp serve"
       ]
     },
     {
@@ -1402,7 +1436,10 @@
       "description": "Listen on a unix domain socket",
       "source_url": null,
       "category": "cli",
-      "description_source": "binary"
+      "description_source": "binary",
+      "scopes": [
+        "server"
+      ]
     },
     {
       "symbol": "--verbose",
@@ -1428,7 +1465,10 @@
       "description": "Default working directory for sessions that do not specify cwd",
       "source_url": null,
       "category": "cli",
-      "description_source": "binary"
+      "description_source": "binary",
+      "scopes": [
+        "server"
+      ]
     },
     {
       "symbol": "--worktree",

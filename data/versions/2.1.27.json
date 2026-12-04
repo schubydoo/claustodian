@@ -231,7 +231,24 @@
       "description": "Use cowork_plugins directory",
       "description_source": "binary",
       "source_url": null,
-      "category": "cli-internal"
+      "category": "cli-internal",
+      "scopes": [
+        "plugin configure",
+        "plugin details",
+        "plugin disable",
+        "plugin enable",
+        "plugin install",
+        "plugin list",
+        "plugin marketplace add",
+        "plugin marketplace list",
+        "plugin marketplace remove",
+        "plugin marketplace update",
+        "plugin prune",
+        "plugin restore-set-aside",
+        "plugin uninstall",
+        "plugin update",
+        "plugin validate"
+      ]
     },
     {
       "symbol": "--cwd",
@@ -1092,7 +1109,8 @@
       "source_url": null,
       "category": "cli",
       "scopes": [
-        "mcp add"
+        "mcp add",
+        "mcp serve"
       ]
     },
     {

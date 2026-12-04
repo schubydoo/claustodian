@@ -2475,6 +2475,13 @@
       "doc_page": "settings-reference"
     },
     {
+      "symbol": "allowedAdminConsoleOrgUUIDs",
+      "type": "config_key",
+      "description": "List the Enterprise Admin Console organizations whose settings a managed machine accepts when a developer signs in. Claude Code refuses a sign-in to any other Enterprise Admin Console organization. Requires Claude Code v2.1.336 or later.",
+      "doc_min_version": "2.1.336",
+      "doc_page": "settings-reference"
+    },
+    {
       "symbol": "allowedChannelPlugins",
       "type": "config_key",
       "description": "Choose which channel plugins can push messages into sessions in your organization. When you set it, Claude Code uses your list in place of the default Anthropic allowlist; each entry names a plugin and the marketplace it comes from.",
@@ -3051,7 +3058,7 @@
     {
       "symbol": "enforceAnthropicSignIn",
       "type": "config_key",
-      "description": "Require a claude.ai login on Anthropic's API, or an Enterprise Admin Console sign-in. An Enterprise Admin Console sign-in counts only when `forceLoginOrgUUID` names your organization and you set no `policyHelper`. Requires Claude Code v2.1.329 or later.",
+      "description": "Require a claude.ai login on Anthropic's API, or an Enterprise Admin Console sign-in. An Enterprise Admin Console sign-in meets the requirement only when you list your organization in `forceLoginOrgUUID` or `allowedAdminConsoleOrgUUIDs` and leave `policyHelper` unset. Requires Claude Code v2.1.329 or later.",
       "doc_min_version": "2.1.329",
       "doc_page": "settings-reference"
     },
@@ -4995,7 +5002,7 @@
     {
       "symbol": "CLAUDE_CODE_DISABLE_AUTO_MEMORY",
       "type": "env_var",
-      "description": "Set to `1` to disable auto memory. Set to `0` to force auto memory on even when `--bare` mode or `autoMemoryEnabled: false` would otherwise disable it. When disabled, Claude does not create or load auto memory files",
+      "description": "Set to `1` to disable auto memory. Set to `0` to force auto memory on even when `autoMemoryEnabled: false` would otherwise disable it. When disabled, Claude does not create or load auto memory files",
       "doc_min_version": null,
       "doc_page": "env-vars"
     },
@@ -5975,7 +5982,7 @@
     {
       "symbol": "CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS",
       "type": "env_var",
-      "description": "Ceiling in milliseconds on idle waiting for background work, such as subagents and workflows, after the final turn in non-interactive mode with the `-p` flag. Idle waiting starts over each time Claude takes a turn to handle a background result. Default: `600000`, or 10 minutes. When idle waiting reaches the ceiling, Claude Code stops waiting for the remaining background tasks. A running background command that the main conversation started holds the run open past it. Set to `0` to wait indefinitely. Requires Claude Code v2.1.182 or later",
+      "description": "Ceiling in milliseconds on idle waiting for background work, such as subagents and workflows, after the final turn in non-interactive mode with the `-p` flag. Idle waiting starts over each time Claude takes a turn to handle a background result. Default: `600000`, or 10 minutes. See which work outlasts the ceiling or stops early. Set to `0` to wait indefinitely. Requires Claude Code v2.1.182 or later",
       "doc_min_version": "2.1.182",
       "doc_page": "env-vars"
     },
