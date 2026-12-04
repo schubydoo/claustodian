@@ -1111,6 +1111,10 @@
       {
         "from": "2.1.327",
         "description": "Read these fields of the initialize control request in place of their flags, by comma: settings for --settings, disallowedTools for --disallowedTools. Exit if one cannot be used (SDK use only; requires --await-initialize)"
+      },
+      {
+        "from": "2.1.336",
+        "description": "Read these fields of the initialize control request in place of their flags, by comma: settings for --settings, disallowedTools for --disallowedTools, additionalDirectories for --add-dir. Exit if one cannot be used (SDK use only; requires --await-initialize)"
       }
     ],
     "cli_flag:--input-format": [
@@ -3723,6 +3727,10 @@
       {
         "from": "2.1.328",
         "description": "When true (and set in managed settings), allowedMcpServers is only read from managed settings. deniedMcpServers still merges from all sources, so users can deny servers for themselves, in user settings for a server the organization provides. Users can still add their own MCP servers, but only the admin-defined allowlist applies."
+      },
+      {
+        "from": "2.1.336",
+        "description": "When true (and set in managed settings), allowedMcpServers is only read from managed settings. deniedMcpServers still merges from all sources, so users can deny servers for themselves, in user settings for a server the organization provides. Users can still add their own MCP servers, but only the admin-defined allowlist applies. In the Claude desktop app (v5.1231.0 or later), this key also covers local MCP servers added in the app, wherever the managed allowlist applies to them (see desktopMcpServersListScope). Without it, a person's own user settings can add to the managed allowlist. With it, only the managed allowlist applies."
       }
     ],
     "config_key:allowManagedPermissionRulesOnly": [
@@ -3755,6 +3763,12 @@
       {
         "from": "2.1.327",
         "description": "Self-hosted runner hosts only. Set to true to let a Claude Code started by a runner session's command use the runner's model access (--nested-model-access) when this machine's managed settings set forceLoginOrgUUID or forceLoginMethod. It asks the runner which organization the session owner's sign-in belongs to, and stops if the pin does not permit it or the runner does not answer. Without this key it is left signed out. Any program on the machine can pretend to be the runner, so with this key the pin is not a security boundary: set it on runner hosts only, never in a profile that reaches people's own computers. Honored only from this machine's own administrator sources (MDM, the managed settings file, or a policy helper that they name); ignored in server-managed, user, project, local and --settings sources."
+      }
+    ],
+    "config_key:allowedAdminConsoleOrgUUIDs": [
+      {
+        "from": "2.1.336",
+        "description": "@internal Organization UUID, or an array of UUIDs, whose admin console settings this computer takes when a person signs in to that organization. An organization sign-in to any other organization is refused, and an empty or invalid value names none. Unlike forceLoginOrgUUID, it refuses no API key, auth token or apiKeyHelper (forceLoginMethod still does) and does not limit claude.ai or Console logins. It requires no sign-in and limits no address (allowedProviders does). Outside third-party Claude Desktop, a request that sends a Microsoft Foundry key or token from the env of this computer's managed settings to any resource but the ANTHROPIC_FOUNDRY_RESOURCE set there is refused, as under forceLoginOrgUUID. Ignored where forceLoginOrgUUID is set. Only honored from this computer's own managed settings (MDM or the managed-settings file, whichever has priority); ignored in server-managed, user, project and local settings."
       }
     ],
     "config_key:allowedChannelPlugins": [
@@ -3799,6 +3813,10 @@
       {
         "from": "2.1.328",
         "description": "Enterprise allowlist of the MCP servers users may use. Governs servers users add (user, project and local config, --mcp-config, agent frontmatter, plugins, claude.ai connectors); servers the organization itself delivers (managedMcpServers, and managed-mcp.json entries with no ${VAR} in their command, args, url or header values) are allowed without being listed; a managed-mcp.json entry with ${VAR} in any of those must match this list. An entry found only in a project's .claude/settings.json or .claude/settings.local.json can admit a server the organization provides (managed-mcp.json, managedMcpServers, or a plugin that managed settings list in enabledPlugins) but can't keep one out. If undefined, all servers are allowed. If empty array, users can use no servers of their own. Denylist takes precedence - if a server is on both lists, it is denied."
+      },
+      {
+        "from": "2.1.336",
+        "description": "Enterprise allowlist of the MCP servers users may use. Governs servers users add (user, project and local config, --mcp-config, agent frontmatter, plugins, claude.ai connectors); servers the organization itself delivers (managedMcpServers, and managed-mcp.json entries with no ${VAR} in their command, args, url or header values) are allowed without being listed; a managed-mcp.json entry with ${VAR} in any of those must match this list. An entry found only in a project's .claude/settings.json or .claude/settings.local.json can admit a server the organization provides (managed-mcp.json, managedMcpServers, or a plugin that managed settings list in enabledPlugins) but can't keep one out. If undefined, all servers are allowed. If empty array, users can use no servers of their own. Denylist takes precedence - if a server is on both lists, it is denied. In the Claude desktop app (v5.1231.0 or later), a list in managed settings also governs local MCP servers added in the app (Settings > Developer, and desktop extensions). desktopMcpServersListScope (v6.28899.2 or later) sets where."
       }
     ],
     "config_key:allowedProviders": [
@@ -4243,6 +4261,10 @@
       {
         "from": "2.1.328",
         "description": "Enterprise denylist of MCP servers that are explicitly blocked. If a server is on the denylist, it will be blocked across all scopes including enterprise. An entry found only in a project's .claude/settings.json or .claude/settings.local.json does not apply to a server the organization provides (managed-mcp.json, managedMcpServers, or a plugin that managed settings list in enabledPlugins). Denylist takes precedence over allowlist - if a server is on both lists, it is denied."
+      },
+      {
+        "from": "2.1.336",
+        "description": "Enterprise denylist of MCP servers that are explicitly blocked. If a server is on the denylist, it will be blocked across all scopes including enterprise. An entry found only in a project's .claude/settings.json or .claude/settings.local.json does not apply to a server the organization provides (managed-mcp.json, managedMcpServers, or a plugin that managed settings list in enabledPlugins). Denylist takes precedence over allowlist - if a server is on both lists, it is denied. In the Claude desktop app (v5.1231.0 or later), a list in managed settings also blocks local MCP servers added in the app in local Code tab sessions and the Artifact pane. With desktopMcpServersListScope set to \"all\" (v6.28899.2 or later), it also blocks the servers in the app's config file (Settings > Developer > Edit config) in every tab and, from v7.37095.0, when the app sends them to an SSH host."
       }
     ],
     "config_key:deniedModels": [
@@ -5297,6 +5319,12 @@
         "description": "macOS only: Allow sandboxed commands to send Apple Events (and look up the appleeventsd Mach service). Needed for `open`, `osascript`, and browser-based auth flows that open URLs. **Removes code-execution isolation** — sandboxed commands can launch other applications unsandboxed with no user prompt, and can script running apps (e.g. Terminal) subject to the user's per-app TCC automation consent. Only honored from user, managed/policy, or CLI (--settings) settings — project settings (.claude/settings.json and .claude/settings.local.json) are ignored. Default: false"
       }
     ],
+    "config_key:sandbox.allowManagedExcludedCommandsOnly": [
+      {
+        "from": "2.1.336",
+        "description": "@internal When true (and set in managed settings), only excludedCommands entries from managed settings count. Entries in user, project, local and --settings sources are ignored, and /sandbox exclude is refused. It neither turns the sandbox on nor closes dangerouslyDisableSandbox: set enabled to true and allowUnsandboxedCommands to false beside it."
+      }
+    ],
     "config_key:sandbox.allowNestedUserNamespaces": [
       {
         "from": "2.1.305",
@@ -5903,6 +5931,10 @@
       {
         "from": "2.1.81",
         "description": "When set in managed settings, blocks non-plugin customization sources for the listed surfaces. Array form locks specific surfaces (e.g. [\"skills\", \"hooks\"]); `true` locks all four; `false` is an explicit no-op. Blocked: ~/.claude/{surface}/, .claude/{surface}/ (project), settings.json hooks, .mcp.json. NOT blocked: managed (policySettings) sources, plugin-provided customizations. Composes with strictKnownMarketplaces for end-to-end admin control — plugins gated by marketplace allowlist, everything else blocked here."
+      },
+      {
+        "from": "2.1.336",
+        "description": "When set in managed settings, blocks non-plugin customization sources for the listed surfaces. Array form locks specific surfaces (e.g. [\"skills\", \"hooks\"]); `true` locks all four; `false` is an explicit no-op. Blocked: ~/.claude/{surface}/, .claude/{surface}/ (project), settings.json hooks, .mcp.json. NOT blocked: managed (policySettings) sources, plugin-provided customizations. Composes with strictKnownMarketplaces for end-to-end admin control — plugins gated by marketplace allowlist, everything else blocked here. When it locks \"mcp\" (true, or an array that includes \"mcp\"), the Claude desktop app (v5.1231.0 or later) also keeps local MCP servers added in the app (Settings > Developer, and desktop extensions) out of local Code tab sessions and the Artifact pane. Connectors are not affected."
       }
     ],
     "config_key:subagentPromptCacheTtl": [

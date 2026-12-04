@@ -1,5 +1,5 @@
 {
-  "claudeCodeVersion": "2.1.335",
+  "claudeCodeVersion": "2.1.336",
   "schemaVersion": "1.0.0",
   "symbols": [
     {
@@ -1171,7 +1171,7 @@
       "status": "active",
       "provenance": "changelog",
       "confidence": "high",
-      "description": "Minimal mode: skip auto-discovery of your hooks and of skills, custom commands, subagents, installed plugins, MCP servers, auto memory, and CLAUDE.md so scripted calls start faster. Skills in a directory you pass with `--add-dir` still load. Claude has access to Bash, file read, and file edit tools. Sets `CLAUDE_CODE_SIMPLE`. See bare mode",
+      "description": "Minimal mode: skip auto-discovery of your hooks and of skills, custom commands, subagents, MCP servers, auto memory, and CLAUDE.md so scripted calls start faster. Skills in a directory you pass with `--add-dir` still load. Claude has access to Bash, file read, and file edit tools. Sets `CLAUDE_CODE_SIMPLE`. See bare mode",
       "description_source": "docs",
       "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "cli"
@@ -1774,7 +1774,7 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "Open the Claude Desktop app on the current directory and exit without starting a session in the terminal. Add `--continue`, or `--resume` with a session ID, to open that session in Desktop instead. `--resume` here takes only a session ID, not a name or transcript path. Takes no prompt and no other flags except `--verbose` and the `--debug` flags, since the app starts the session itself. Available on macOS and x64 Windows when you're signed in with a Claude subscription. Requires Claude Code v2.1.285 or later",
+      "description": "Open the Claude Desktop app on the current directory and exit without starting a session in the terminal. Add `--continue`, or `--resume` with a session ID, to open that session in Desktop. Takes no prompt and no other flags except `--verbose` and the `--debug` flags. Requires Claude Code v2.1.285 or later and a Claude subscription. See the `/desktop` requirements for supported platforms and their minimum versions",
       "description_source": "docs",
       "source_url": "https://code.claude.com/docs/en/cli-reference.md",
       "category": "cli"
@@ -2314,7 +2314,7 @@
       "status": "active",
       "provenance": "changelog",
       "confidence": "high",
-      "description": "Rewrite `https://<host>/...` source URLs to `git@<host>:...` before cloning, for SSH-only git hosts. Repeatable; flag only.",
+      "description": "Rewrite `https://<host>/...` source URLs to `git@<host>:...` before cloning, for SSH-only git hosts. Repeatable; flag only. For Bitbucket Cloud, see Rewrite git URLs for private networks.",
       "description_source": "docs",
       "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "cli",
@@ -2666,7 +2666,7 @@
       "status": "needs_review",
       "provenance": "binary",
       "confidence": "medium",
-      "description": "Read these fields of the initialize control request in place of their flags, by comma: settings for --settings, disallowedTools for --disallowedTools. Exit if one cannot be used (SDK use only; requires --await-initialize)",
+      "description": "Read these fields of the initialize control request in place of their flags, by comma: settings for --settings, disallowedTools for --disallowedTools, additionalDirectories for --add-dir. Exit if one cannot be used (SDK use only; requires --await-initialize)",
       "source_url": null,
       "category": "cli-internal",
       "description_source": "binary"
@@ -5594,7 +5594,7 @@
       "status": "active",
       "provenance": "changelog",
       "confidence": "high",
-      "description": "**Skill.** Load Claude API and Managed Agents reference material for your project's language. Also activates automatically when your code imports `anthropic` or `@anthropic-ai/sdk`. For what each subcommand does and the version it requires, see Work on Claude API projects",
+      "description": "**Skill.** Load Claude API and Managed Agents reference material for your project's language. For what each subcommand does and the version it requires, see Work on Claude API projects",
       "description_source": "docs",
       "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "command"
@@ -5920,7 +5920,7 @@
       "status": "active",
       "provenance": "changelog",
       "confidence": "high",
-      "description": "Continue the current session in the Claude Code Desktop app. Requires macOS or x64 Windows and a Claude subscription. Alias: `/app`",
+      "description": "Continue the current session in the Claude Code Desktop app. Requires a Claude subscription. See the `/desktop` requirements for supported platforms and their minimum versions. Alias: `/app`",
       "description_source": "docs",
       "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "command"
@@ -7770,6 +7770,19 @@
       "description_source": "binary"
     },
     {
+      "symbol": "allowedAdminConsoleOrgUUIDs",
+      "type": "config_key",
+      "first_seen": "2.1.336",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "@internal Organization UUID, or an array of UUIDs, whose admin console settings this computer takes when a person signs in to that organization. An organization sign-in to any other organization is refused, and an empty or invalid value names none. Unlike forceLoginOrgUUID, it refuses no API key, auth token or apiKeyHelper (forceLoginMethod still does) and does not limit claude.ai or Console logins. It requires no sign-in and limits no address (allowedProviders does). Outside third-party Claude Desktop, a request that sends a Microsoft Foundry key or token from the env of this computer's managed settings to any resource but the ANTHROPIC_FOUNDRY_RESOURCE set there is refused, as under forceLoginOrgUUID. Ignored where forceLoginOrgUUID is set. Only honored from this computer's own managed settings (MDM or the managed-settings file, whichever has priority); ignored in server-managed, user, project and local settings.",
+      "source_url": null,
+      "category": "settings-internal",
+      "description_source": "binary"
+    },
+    {
       "symbol": "allowedChannelPlugins",
       "type": "config_key",
       "first_seen": "2.1.84",
@@ -7920,7 +7933,7 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "Set the attribution text Claude Code adds to pull request descriptions. Set it to an empty string to hide pull request attribution.",
+      "description": "Set the attribution text Claude Code adds to pull request descriptions. Set it to an empty string to hide that text.",
       "description_source": "docs",
       "source_url": "https://code.claude.com/docs/en/settings-reference.md",
       "category": "settings"
@@ -9981,7 +9994,7 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "Prevent anyone from entering `bypassPermissions` mode. Claude Code then rejects the `--dangerously-skip-permissions` flag, and ignores an agent definition's `permissionMode: bypassPermissions`, so the subagent runs with the parent session's permission mode.",
+      "description": "Prevent anyone from entering `bypassPermissions` mode. A session started with the `--dangerously-skip-permissions` flag then opens in another permission mode, such as the one in the `permissions.defaultMode` setting. Claude Code also ignores an agent definition's `permissionMode: bypassPermissions`, so the subagent runs with the parent session's permission mode.",
       "description_source": "docs",
       "source_url": "https://code.claude.com/docs/en/settings-reference.md",
       "category": "settings"
@@ -10519,6 +10532,19 @@
       "description_source": "docs",
       "source_url": "https://code.claude.com/docs/en/settings-reference.md",
       "category": "settings"
+    },
+    {
+      "symbol": "sandbox.allowManagedExcludedCommandsOnly",
+      "type": "config_key",
+      "first_seen": "2.1.336",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "@internal When true (and set in managed settings), only excludedCommands entries from managed settings count. Entries in user, project, local and --settings sources are ignored, and /sandbox exclude is refused. It neither turns the sandbox on nor closes dangerouslyDisableSandbox: set enabled to true and allowUnsandboxedCommands to false beside it.",
+      "source_url": null,
+      "category": "settings-internal",
+      "description_source": "binary"
     },
     {
       "symbol": "sandbox.allowNestedUserNamespaces",
@@ -12372,7 +12398,7 @@
       "status": "active",
       "provenance": "binary",
       "confidence": "high",
-      "description": "@internal Turns speech that the host recorded into text, with the service and the sign-in of /voice. A reply holds text (finished words), interim (the current guess, shown after text) and done, or a reason why not. The reply to stop holds all the words. A dictation ends after two minutes of audio, or after max_seconds, and is dropped with its words after 15 seconds with no request. Answered only for the program that started the CLI on the same machine, over its stdin; in a public build only for the VS Code extension, behind a flag.",
+      "description": "@internal Turns speech that the host recorded into text, with the service and the sign-in of /voice. A reply holds text (finished words), interim (the current guess, shown after text) and done, or a reason why not. The reply to stop holds all the words. A dictation ends after two minutes of audio, or after max_seconds, and is dropped with its words after 15 seconds with no request. Answered only for the program that started the CLI on the same machine, over its stdin; in a public build only for the VS Code extension. A flag can turn it off.",
       "description_source": "binary",
       "source_url": null,
       "category": "control-protocol",
@@ -13469,6 +13495,21 @@
       "provenance": "binary",
       "confidence": "high",
       "description": "Tells the CLI whether anybody is watching the output that the host reads from stream-json stdout and passes on. It matters only in a CLI started with CLAUDE_CODE_STREAM_EVENT_HOLD_MS, which holds most content_block_delta and thinking_tokens lines on stdout to join them, and with CLAUDE_CODE_STREAM_EVENT_NO_SUBSCRIBER_HOLD_MS: after false, each new wait of that hold lasts the second variable's time, if longer; after true or null, the first variable's time again. No line is dropped. The reply is an empty success, also where nothing changes, and like any other line it comes after the lines held so far, so each request ends the wait that is running: send one only when the answer changes, not after each message from your server. A new CLI process starts as watched, so send the answer again to each new process. An older CLI answers with the unsupported-subtype error, and a CLI that drives a cloud-hosted session refuses the request.",
+      "description_source": "binary",
+      "source_url": null,
+      "category": "control-protocol",
+      "family": "control_request",
+      "direction": "host_to_cli"
+    },
+    {
+      "symbol": "set_hook_idle",
+      "type": "control_message",
+      "first_seen": "2.1.336",
+      "removed_in": null,
+      "status": "active",
+      "provenance": "binary",
+      "confidence": "high",
+      "description": "@internal Says that the host's hook callbacks on `event` whose matcher is `matcher` have nothing to say (true), or may have again (false). While true they are not called. It reaches only callbacks that the host registered over the stdin it owns, and none whose onFailure is block. The turn's end, the next user message and a repeated initialize that carries hooks end it. Acknowledged with an empty success, whether or not a callback matched; an older CLI answers an unknown-subtype error.",
       "description_source": "binary",
       "source_url": null,
       "category": "control-protocol",
@@ -15083,6 +15124,19 @@
       "category": "cloud"
     },
     {
+      "symbol": "BASH_DEFAULT_BACKGROUND_TIMEOUT_MS",
+      "type": "env_var",
+      "first_seen": "2.1.336",
+      "removed_in": null,
+      "status": "active",
+      "provenance": "changelog",
+      "confidence": "high",
+      "description": "Added `BASH_DEFAULT_BACKGROUND_TIMEOUT_MS` to lengthen the default time limit of background shell commands in Agent SDK and cloud sessions, leaving foreground timeouts alone",
+      "description_source": "changelog",
+      "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
+      "category": "other"
+    },
+    {
       "symbol": "BASH_DEFAULT_TIMEOUT_MS",
       "type": "env_var",
       "first_seen": "0.2.108",
@@ -15714,6 +15768,18 @@
       "symbol": "CLAUDE_BG_PTY_AUTH",
       "type": "env_var",
       "first_seen": "2.1.169",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
+      "symbol": "CLAUDE_BG_RELOAD_NETWORK_RULES",
+      "type": "env_var",
+      "first_seen": "2.1.336",
       "removed_in": null,
       "status": "needs_review",
       "provenance": "binary",
@@ -17030,7 +17096,7 @@
       "status": "active",
       "provenance": "changelog",
       "confidence": "high",
-      "description": "Set the auto-compact window, which is how full the context gets before compaction, to a token count of `100000` or more. Suffixed values such as `200k` require v2.1.304 or later. For precedence over the other ways to set the window and the effect on the status line's `used_percentage`, see Set the auto-compact window",
+      "description": "Set the auto-compact window, which is how full the context gets before compaction, to a token count of `100000` or more. Suffixed values such as `200k` require v2.1.304 or later. For precedence over the other ways to set the window, see Set the auto-compact window",
       "description_source": "docs",
       "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "claude-code"
@@ -18026,6 +18092,18 @@
       "symbol": "CLAUDE_CODE_COWORK_PLUGIN_SKILL",
       "type": "env_var",
       "first_seen": "2.1.319",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
+      "symbol": "CLAUDE_CODE_COWORK_SAVE_CARDS",
+      "type": "env_var",
+      "first_seen": "2.1.336",
       "removed_in": null,
       "status": "needs_review",
       "provenance": "binary",
@@ -20423,6 +20501,18 @@
       "category": "claude-code"
     },
     {
+      "symbol": "CLAUDE_CODE_EVAL_AWAIT_SETTINGS",
+      "type": "env_var",
+      "first_seen": "2.1.336",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
       "symbol": "CLAUDE_CODE_EVAL_CONFINED",
       "type": "env_var",
       "first_seen": "2.1.251",
@@ -20708,6 +20798,18 @@
       "symbol": "CLAUDE_CODE_FLAG_FETCH_WAIT_MS",
       "type": "env_var",
       "first_seen": "2.1.269",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
+      "symbol": "CLAUDE_CODE_FLAG_SURFACE",
+      "type": "env_var",
+      "first_seen": "2.1.336",
       "removed_in": null,
       "status": "needs_review",
       "provenance": "binary",
@@ -21669,6 +21771,18 @@
       "category": "claude-code"
     },
     {
+      "symbol": "CLAUDE_CODE_HOST_STARTED_TO_SIGN_IN",
+      "type": "env_var",
+      "first_seen": "2.1.336",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
       "symbol": "CLAUDE_CODE_HOST_WORKTREE",
       "type": "env_var",
       "first_seen": "2.1.288",
@@ -21901,6 +22015,18 @@
       "category": "claude-code"
     },
     {
+      "symbol": "CLAUDE_CODE_JOYFUL_DOVE",
+      "type": "env_var",
+      "first_seen": "2.1.336",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
       "symbol": "CLAUDE_CODE_JUNIPER_SUNDIAL",
       "type": "env_var",
       "first_seen": "2.1.218",
@@ -21916,6 +22042,18 @@
       "symbol": "CLAUDE_CODE_KB_COHESION_FIXES",
       "type": "env_var",
       "first_seen": "2.1.162",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
+      "symbol": "CLAUDE_CODE_KEEP_AGENT_MEMORY",
+      "type": "env_var",
+      "first_seen": "2.1.336",
       "removed_in": null,
       "status": "needs_review",
       "provenance": "binary",
@@ -22024,6 +22162,18 @@
       "symbol": "CLAUDE_CODE_LINKED_SPINDLE",
       "type": "env_var",
       "first_seen": "2.1.329",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
+      "symbol": "CLAUDE_CODE_LOOKING_GLASS",
+      "type": "env_var",
+      "first_seen": "2.1.336",
       "removed_in": null,
       "status": "needs_review",
       "provenance": "binary",
@@ -23113,6 +23263,18 @@
       "category": "claude-code"
     },
     {
+      "symbol": "CLAUDE_CODE_OWNER_TYPING_WAKE_AT",
+      "type": "env_var",
+      "first_seen": "2.1.336",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
       "symbol": "CLAUDE_CODE_PACKAGE_MANAGER_AUTO_UPDATE",
       "type": "env_var",
       "first_seen": "2.1.129",
@@ -23958,6 +24120,18 @@
       "category": "claude-code"
     },
     {
+      "symbol": "CLAUDE_CODE_RELAUNCH_FOLDERS_LEFT_OUT",
+      "type": "env_var",
+      "first_seen": "2.1.336",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
       "symbol": "CLAUDE_CODE_RELAUNCH_HOME_TRUST",
       "type": "env_var",
       "first_seen": "2.1.284",
@@ -24057,6 +24231,18 @@
       "symbol": "CLAUDE_CODE_RELAUNCH_TERMINAL_SIZE",
       "type": "env_var",
       "first_seen": "2.1.203",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
+      "symbol": "CLAUDE_CODE_RELOAD_LOCAL_NETWORK_RULES",
+      "type": "env_var",
+      "first_seen": "2.1.336",
       "removed_in": null,
       "status": "needs_review",
       "provenance": "binary",
@@ -24668,6 +24854,19 @@
       "confidence": "medium",
       "description": "",
       "source_url": null,
+      "category": "claude-code"
+    },
+    {
+      "symbol": "CLAUDE_CODE_RETRY_WATCHDOG_MAX_SUBAGENT_MODEL_LIMIT_WAIT_MS",
+      "type": "env_var",
+      "first_seen": "2.1.336",
+      "removed_in": null,
+      "status": "active",
+      "provenance": "changelog",
+      "confidence": "high",
+      "description": "Added `CLAUDE_CODE_RETRY_WATCHDOG_MAX_SUBAGENT_MODEL_LIMIT_WAIT_MS` so unattended retry mode can end a subagent's wait at some usage limits instead of sleeping until they reset",
+      "description_source": "changelog",
+      "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "claude-code"
     },
     {
@@ -25644,6 +25843,18 @@
       "category": "claude-code"
     },
     {
+      "symbol": "CLAUDE_CODE_SPEND_TAGS",
+      "type": "env_var",
+      "first_seen": "2.1.336",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
       "symbol": "CLAUDE_CODE_SSE_PORT",
       "type": "env_var",
       "first_seen": "0.2.106",
@@ -25888,6 +26099,18 @@
       "description": "Set to `1` to force one model onto subagents, teammates, and workflow agents. Run every subagent on one model says which model that is. Requires Claude Code v2.1.257 or later",
       "description_source": "docs",
       "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
+      "category": "claude-code"
+    },
+    {
+      "symbol": "CLAUDE_CODE_SUBAGENT_NO_SMALL_MODELS",
+      "type": "env_var",
+      "first_seen": "2.1.336",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
       "category": "claude-code"
     },
     {
@@ -26661,6 +26884,18 @@
       "category": "claude-code"
     },
     {
+      "symbol": "CLAUDE_CODE_UPLOADS_KEPT_IN",
+      "type": "env_var",
+      "first_seen": "2.1.336",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
       "symbol": "CLAUDE_CODE_USER_DELEGATED_SESSION",
       "type": "env_var",
       "first_seen": "2.1.323",
@@ -27002,11 +27237,12 @@
       "type": "env_var",
       "first_seen": "2.1.333",
       "removed_in": null,
-      "status": "needs_review",
-      "provenance": "binary",
-      "confidence": "medium",
-      "description": "",
-      "source_url": null,
+      "status": "active",
+      "provenance": "changelog",
+      "confidence": "high",
+      "description": "Upper bound in milliseconds on how long WebFetch waits with no data arriving before the fetch fails with a message such as `No data for 30s`. Set to `0` to turn this limit off. With `0` or a value above `60000`, a fetch can still time out after 60 seconds with no data. Requires Claude Code v2.1.333 or later",
+      "description_source": "docs",
+      "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "claude-code"
     },
     {
@@ -31939,7 +32175,7 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "Fires when a delivery reaches the session, before it is queued: a relay's event, a peer's message, a Remote Control prompt, room events; `{ text }`.",
+      "description": "Fires when a delivery reaches the session, before it is queued: a relay's event, a peer's message, a Remote Control prompt; `{ text }`.",
       "description_source": "docs",
       "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
       "category": "mods"
@@ -33024,14 +33260,13 @@
     {
       "symbol": "$.process.open",
       "type": "mod_method",
-      "first_seen": "2.1.335",
-      "first_seen_estimated": true,
+      "first_seen": "2.1.336",
       "removed_in": null,
       "status": "active",
-      "provenance": "docs",
-      "confidence": "medium",
+      "provenance": "changelog",
+      "confidence": "high",
       "description": "",
-      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
+      "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "mods"
     },
     {
