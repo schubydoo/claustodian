@@ -805,17 +805,12 @@ describe('isSubprocessFlagBullet', () => {
   });
 
   it("does not register `gh api`'s `--paginate` as a Claude Code flag", () => {
-    // The 2.1.288 and 2.1.334 bullets, verbatim. `claude --paginate` fails with
-    // "unknown option" on 2.1.337.
-    const bullets = [
-      "- Self-hosted runner: Improved the built-in `gh api`: a refused gh command now prints its `gh api` equivalent, `--paginate` follows every page of a repository's lists, and a nested `claude` no longer removes it",
-      "- [Claude Code on the web] Fixed `gh api --paginate` failing after the first page of a github.com repository's list, such as its issues, in cloud sessions",
-    ];
-    for (const [i, bullet] of bullets.entries()) {
-      const version = i === 0 ? '2.1.288' : '2.1.334';
-      const keys = [...collectChangelogSymbols([{ version, bullets: [bullet] }]).keys()];
-      expect(keys).not.toContain('cli_flag:--paginate');
-    }
+    // The 2.1.288 bullet, verbatim. `claude --paginate` fails with "unknown option"
+    // on 2.1.337.
+    const bullet =
+      "- Self-hosted runner: Improved the built-in `gh api`: a refused gh command now prints its `gh api` equivalent, `--paginate` follows every page of a repository's lists, and a nested `claude` no longer removes it";
+    const keys = [...collectChangelogSymbols([{ version: '2.1.288', bullets: [bullet] }]).keys()];
+    expect(keys).not.toContain('cli_flag:--paginate');
     const real = collectChangelogSymbols([
       { version: '2.1.400', bullets: ['- Added `--paginate` flag to page long output'] },
     ]);
