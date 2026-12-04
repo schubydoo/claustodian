@@ -2221,22 +2221,6 @@
       ]
     },
     {
-      "symbol": "--host",
-      "type": "cli_flag",
-      "first_seen": "2.1.64",
-      "removed_in": null,
-      "status": "needs_review",
-      "provenance": "binary",
-      "confidence": "medium",
-      "description": "Bind address",
-      "source_url": null,
-      "category": "cli",
-      "description_source": "binary",
-      "scopes": [
-        "server"
-      ]
-    },
-    {
       "symbol": "--host-auth-is-org-sign-in",
       "type": "cli_flag",
       "first_seen": "2.1.302",
@@ -3400,7 +3384,7 @@
       "symbol": "--registry",
       "type": "cli_flag",
       "first_seen": "2.1.275",
-      "removed_in": null,
+      "removed_in": "2.1.323",
       "status": "needs_review",
       "provenance": "binary",
       "confidence": "medium",
@@ -4345,22 +4329,6 @@
       ]
     },
     {
-      "symbol": "--unix",
-      "type": "cli_flag",
-      "first_seen": "2.1.64",
-      "removed_in": null,
-      "status": "needs_review",
-      "provenance": "binary",
-      "confidence": "medium",
-      "description": "Listen on a unix domain socket",
-      "source_url": null,
-      "category": "cli",
-      "description_source": "binary",
-      "scopes": [
-        "server"
-      ]
-    },
-    {
       "symbol": "--use-anthropic-git-proxy",
       "type": "cli_flag",
       "first_seen": "2.1.224",
@@ -4488,22 +4456,6 @@
       "description_source": "binary",
       "source_url": null,
       "category": "cli-internal"
-    },
-    {
-      "symbol": "--workspace",
-      "type": "cli_flag",
-      "first_seen": "2.1.64",
-      "removed_in": null,
-      "status": "needs_review",
-      "provenance": "binary",
-      "confidence": "medium",
-      "description": "Default working directory for sessions that do not specify cwd",
-      "source_url": null,
-      "category": "cli",
-      "description_source": "binary",
-      "scopes": [
-        "server"
-      ]
     },
     {
       "symbol": "--worktree",

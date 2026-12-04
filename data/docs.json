@@ -2745,7 +2745,7 @@
     {
       "symbol": "browserExternalPageTools",
       "type": "config_key",
-      "description": "Stop Claude from using its tools to read or act on external pages in the desktop app's Browser pane. People in your organization can still open external sites themselves, and local dev server previews keep working with Claude's tools. The desktop app reads this key; the terminal CLI ignores it.",
+      "description": "Stop Claude from using its tools to read or act on external pages in the desktop app's Browser pane. People in your organization can still open external sites themselves, and local dev server previews in the Code tab keep working with Claude's tools. The desktop app reads this key; the terminal CLI ignores it.",
       "doc_min_version": null,
       "doc_page": "settings-reference"
     },
@@ -2897,7 +2897,7 @@
     {
       "symbol": "disableBrowserExternalNavigation",
       "type": "config_key",
-      "description": "Turn off external browsing in the desktop app's Browser pane for people and Claude alike. Localhost dev server previews keep working. The Browser pane's HTML previews in SSH and WSL sessions still open, but they don't run scripts. The desktop app reads this key; the terminal CLI ignores it.",
+      "description": "Turn off external browsing in the desktop app's Browser pane for people and Claude alike. Localhost dev server previews in the Code tab keep working. In the desktop app's Cowork and chat, the built-in browser is off for people and Claude. The Browser pane's HTML previews in SSH and WSL sessions still open, but they don't run scripts. The desktop app reads this key; the terminal CLI ignores it.",
       "doc_min_version": null,
       "doc_page": "settings-reference"
     },

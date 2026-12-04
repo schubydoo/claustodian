@@ -1827,7 +1827,7 @@
       "type": "cli_flag",
       "first_seen": "2.1.64",
       "last_seen": "2.1.69",
-      "removed_in": null
+      "removed_in": "2.1.70"
     },
     {
       "symbol": "--host-auth-is-org-sign-in",
@@ -3004,7 +3004,7 @@
       "type": "cli_flag",
       "first_seen": "2.1.275",
       "last_seen": "2.1.322",
-      "removed_in": null
+      "removed_in": "2.1.323"
     },
     {
       "symbol": "--release-idle-session-min",
@@ -3739,7 +3739,7 @@
       "type": "cli_flag",
       "first_seen": "2.1.64",
       "last_seen": "2.1.69",
-      "removed_in": null
+      "removed_in": "2.1.70"
     },
     {
       "symbol": "--use-anthropic-gh",
@@ -3864,7 +3864,7 @@
       "type": "cli_flag",
       "first_seen": "2.1.64",
       "last_seen": "2.1.69",
-      "removed_in": null
+      "removed_in": "2.1.70"
     },
     {
       "symbol": "--worktree",
