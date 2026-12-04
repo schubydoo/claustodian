@@ -154,11 +154,12 @@ describe('scopesFor', () => {
       '--trust-only': ['workspace-trust'],
       // Gated homes: the registration is the evidence.
       '--id-token': ['mcp xaa login'],
-      '--port': ['mcp serve'],
       '--result-format': ['mcp serve'],
       '--session-tunnel': ['mcp serve'],
       '--transport': ['mcp add', 'mcp serve'],
     };
+    // `--port` of 2.1.64-2.1.69 belongs to an unknown command, so no list is complete.
+    expect(scopesFor('cli_flag', '--port')).toBeUndefined();
     for (const [flag, scopes] of Object.entries(only)) {
       expect(scopesFor('cli_flag', flag)).toEqual(scopes);
     }

@@ -31,10 +31,10 @@ change instead. Check this file, not `schema-version.json`, to find out what is 
   `--eval-dir`, `--json` and `--path` gain the new paths, and `--max-cost` has
   `["code-review eval run", "ultrareview"]`.
 - **`--web` has `scopes: ["mcp add"]`.** It is an option of `claude mcp add` only.
-- **Seventeen more subcommand flags have `scopes`.** Bare `claude` refuses each of them
+- **Sixteen more subcommand flags have `scopes`.** Bare `claude` refuses each of them
   with "unknown option". Examples are `--cowork` (most `plugin` subcommands),
   `--gateway-json` (`auth login`) and `--review-md` (`ultrareview`). `--transport` gains
-  `mcp serve`, which also takes `--port`, `--result-format` and `--session-tunnel`.
+  `mcp serve`, which also takes `--result-format` and `--session-tunnel`.
 
 ### Added
 

@@ -155,6 +155,10 @@
  * evidence. `mcp serve` adds `--transport`, `--port`, `--result-format` and
  * `--session-tunnel` only when its gate is on. `mcp xaa` is a gated command, and
  * its `login` takes `--id-token`.
+ *
+ * `--port` has no entry, because the name has two owners. 2.1.64 to 2.1.69 register
+ * an unrelated "HTTP port" beside `--host` and `--unix`, and no probe can name
+ * that command now. A list without it would deny a flag that nothing proves absent.
  */
 export const SYMBOL_SCOPES: ReadonlyMap<string, readonly string[]> = new Map([
   ['--ablation', ['plugin eval']],
@@ -284,7 +288,6 @@ export const SYMBOL_SCOPES: ReadonlyMap<string, readonly string[]> = new Map([
   ['--output', ['ultrareview']],
   ['--output-dir', ['plugin eval']],
   ['--path', ['code-review eval find', 'worktree-hook']],
-  ['--port', ['mcp serve']],
   ['--post', ['ultrareview']],
   ['--profile', ['plugin validate']],
   ['--prune', ['plugin uninstall']],
