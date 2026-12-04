@@ -136,6 +136,41 @@ describe('scopesFor', () => {
     expect(scopesFor('cli_flag', '--check')).toEqual(['gateway']);
   });
 
+  it('scopes the hidden and gated subcommand flags from the 2.1.337 sweep', () => {
+    // Each answers "unknown option" on bare `claude`, so leaving it unscoped
+    // claimed a top-level flag that does not exist.
+    const only: Record<string, string[]> = {
+      '--from-link': ['plugin marketplace add'],
+      '--resolve-only': ['plugin marketplace add'],
+      '--gateway-json': ['auth login'],
+      '--organization-gateway': ['auth login'],
+      '--locked-off': ['plugin list'],
+      '--replace': ['plugin install'],
+      '--xaa': ['mcp add'],
+      '--list': ['ultrareview'],
+      '--output': ['ultrareview'],
+      '--review-md': ['ultrareview'],
+      '--status': ['design-login'],
+      '--trust-only': ['workspace-trust'],
+      // Gated homes: the registration is the evidence.
+      '--id-token': ['mcp xaa login'],
+      '--port': ['mcp serve'],
+      '--result-format': ['mcp serve'],
+      '--session-tunnel': ['mcp serve'],
+      '--transport': ['mcp add', 'mcp serve'],
+    };
+    for (const [flag, scopes] of Object.entries(only)) {
+      expect(scopesFor('cli_flag', flag)).toEqual(scopes);
+    }
+    // `--cowork` is on most `plugin` paths, but `plugin` itself rejects it.
+    const cowork = scopesFor('cli_flag', '--cowork');
+    expect(cowork).toHaveLength(15);
+    expect(cowork).toContain('plugin marketplace update');
+    for (const path of ['plugin', 'plugin eval', 'plugin init', 'plugin tag']) {
+      expect(cowork).not.toContain(path);
+    }
+  });
+
   it('carries the 2.1.337 walk and the hidden code-review eval command', () => {
     // `claude mcp add --help` lists `--web`, and the bundle registers it nowhere else.
     expect(scopesFor('cli_flag', '--web')).toEqual(['mcp add']);

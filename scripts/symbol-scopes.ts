@@ -135,6 +135,26 @@
  * never visits it, so its entries come from each subcommand's own `--help`:
  * `init`, `run`, `show`, `label`, `export` and `find`. A search of the bundle for
  * each flag's registrations found no other home for the new names.
+ *
+ * A sweep at 2.1.337 checked every live, unscoped flag that bare `claude --help`
+ * does not show. A walk cannot see these: they are hidden options, options of a
+ * hidden command, or options behind a feature gate. Two tests found their homes:
+ *
+ * - Bare `claude <flag>` answers "unknown option" for a subcommand-only flag and
+ *   anything else for a top-level one. `--history` and `--model` are the controls.
+ * - `claude <path> <flag>` then must not answer "unknown option". Commander reports
+ *   an unknown option before a missing argument, so "missing required argument"
+ *   means the path accepts the flag (control: `plugin install --history`).
+ *
+ * Those gave `--cowork` (a hidden option on 15 `plugin` paths, not on `plugin`,
+ * `init`, `eval`, `marketplace`, `tag` or `test`), `--from-link`, `--resolve-only`,
+ * `--gateway-json`, `--organization-gateway`, `--locked-off`, `--replace`, `--xaa`,
+ * the hidden `ultrareview` options `--list`, `--output` and `--review-md`, and the
+ * hidden commands `design-login` (`--status`) and `workspace-trust` (`--trust-only`).
+ * Two homes are gated, so neither test reaches them, and the registration is the
+ * evidence. `mcp serve` adds `--transport`, `--port`, `--result-format` and
+ * `--session-tunnel` only when its gate is on. `mcp xaa` is a gated command, and
+ * its `login` takes `--id-token`.
  */
 export const SYMBOL_SCOPES: ReadonlyMap<string, readonly string[]> = new Map([
   ['--ablation', ['plugin eval']],
@@ -167,6 +187,26 @@ export const SYMBOL_SCOPES: ReadonlyMap<string, readonly string[]> = new Map([
   ['--config', ['gateway', 'plugin install']],
   ['--console', ['auth login']],
   ['--controls-for', ['code-review eval find']],
+  [
+    '--cowork',
+    [
+      'plugin configure',
+      'plugin details',
+      'plugin disable',
+      'plugin enable',
+      'plugin install',
+      'plugin list',
+      'plugin marketplace add',
+      'plugin marketplace list',
+      'plugin marketplace remove',
+      'plugin marketplace update',
+      'plugin prune',
+      'plugin restore-set-aside',
+      'plugin uninstall',
+      'plugin update',
+      'plugin validate',
+    ],
+  ],
   ['--cwd', ['agents']],
   ['--data-size', ['plugin list']],
   ['--description', ['plugin init']],
@@ -191,8 +231,11 @@ export const SYMBOL_SCOPES: ReadonlyMap<string, readonly string[]> = new Map([
   ['--event', ['worktree-hook']],
   ['--extras', ['code-review eval show']],
   ['--force', ['install', 'plugin init', 'plugin tag']],
+  ['--from-link', ['plugin marketplace add']],
+  ['--gateway-json', ['auth login']],
   ['--header', ['mcp add']],
   ['--history', ['code-review eval show']],
+  ['--id-token', ['mcp xaa login']],
   ['--interactive', ['plugin eval init', 'project purge', 'purge']],
   ['--interview', ['plugin eval init']],
   [
@@ -223,6 +266,8 @@ export const SYMBOL_SCOPES: ReadonlyMap<string, readonly string[]> = new Map([
   ['--keep-temp', ['plugin eval']],
   ['--label', ['auto-mode defaults']],
   ['--limit', ['code-review eval find', 'code-review eval show']],
+  ['--list', ['ultrareview']],
+  ['--locked-off', ['plugin list']],
   ['--marketplace', ['plugin install']],
   // `ultrareview` has hidden it since 2.1.318, so no help walk sees it there. The
   // 2.1.336 and 2.1.337 bundles register it with `.hideHelp()` on that command.
@@ -235,15 +280,22 @@ export const SYMBOL_SCOPES: ReadonlyMap<string, readonly string[]> = new Map([
   ['--no-publish', ['plugin eval']],
   ['--no-sandbox', ['remote-control']],
   ['--no-scaffold', ['plugin eval']],
+  ['--organization-gateway', ['auth login']],
+  ['--output', ['ultrareview']],
   ['--output-dir', ['plugin eval']],
   ['--path', ['code-review eval find', 'worktree-hook']],
+  ['--port', ['mcp serve']],
   ['--post', ['ultrareview']],
   ['--profile', ['plugin validate']],
   ['--prune', ['plugin uninstall']],
   ['--publish-report', ['plugin eval']],
   ['--push', ['plugin tag']],
+  ['--replace', ['plugin install']],
   ['--report', ['plugin eval']],
   ['--resolve', ['code-review eval find']],
+  ['--resolve-only', ['plugin marketplace add']],
+  ['--result-format', ['mcp serve']],
+  ['--review-md', ['ultrareview']],
   ['--run', ['code-review eval show']],
   ['--runs', ['plugin eval']],
   ['--sample', ['code-review eval run']],
@@ -266,22 +318,26 @@ export const SYMBOL_SCOPES: ReadonlyMap<string, readonly string[]> = new Map([
       'plugin update',
     ],
   ],
+  ['--session-tunnel', ['mcp serve']],
   ['--sparse', ['plugin marketplace add']],
   ['--spawn', ['remote-control']],
   ['--sso', ['auth login']],
+  ['--status', ['design-login']],
   ['--strict', ['plugin validate']],
   ['--tag', ['plugin eval']],
   ['--text', ['auth status']],
   ['--threshold', ['plugin eval']],
   ['--timeout', ['ultrareview']],
   ['--trace', ['code-review eval find']],
-  ['--transport', ['mcp add']],
+  ['--transport', ['mcp add', 'mcp serve']],
+  ['--trust-only', ['workspace-trust']],
   ['--trust-plugin', ['plugin eval']],
   ['--trust-workspace', ['ultrareview']],
   ['--trusted-folder', ['worktree-hook']],
   ['--values-stdin', ['plugin configure']],
   ['--web', ['mcp add']],
   ['--with', ['plugin init']],
+  ['--xaa', ['mcp add']],
   [
     '--yes',
     [
