@@ -1109,7 +1109,8 @@ describe('distillModObservations', () => {
       removed_in: null,
       absent_since: '2.1.280',
     });
-    // First seen in the first scanned release, or right after a quote: nothing to record.
+    // No `process` key before its first sighting: unobservable, not absent. And right
+    // after a quote there is nothing to record either.
     expect(obs.find((o) => o.symbol === '$.process.run')).not.toHaveProperty('absent_since');
     const quoted = distillModObservations([
       modEntry('2.1.260', ['$.process.run'], ['$.process.open']),

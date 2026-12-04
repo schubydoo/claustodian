@@ -1658,7 +1658,9 @@ export function uncorroboratedBy(
  *  - first_seen correction — when the binary observed a shared symbol EARLIER
  *    than its current first_seen, the earlier version wins and the upper-bound
  *    flag is cleared (confidence -> high). Same "earliest evidence wins" rule the
- *    docs overlay applies to a doc min-version.
+ *    docs overlay applies to a doc min-version. The one later move: a mod_method
+ *    ESTIMATE inside the observation's proved absence (`absent_since`) moves to
+ *    the first sighting, because the binary refutes it.
  *  - binary-only additions — a symbol no other lane knows is appended as
  *    provenance:"binary" / status:"needs_review" (null source_url, empty
  *    description, confidence "medium"), carrying the observation's conservative
@@ -1678,7 +1680,8 @@ export function uncorroboratedBy(
  *    moves (describeFromPromotion).
  *
  * Shared (changelog/docs) records keep their own removed_in — the binary lane
- * only corrects first_seen upward-in-time on them, never their lifecycle end;
+ * only corrects first_seen on them (earlier, or later for a refuted estimate),
+ * never their lifecycle end;
  * the changelog stays the sole removal authority for confirmed symbols. The one
  * exception is a mod_method, whose removal only the binary can show: the changelog
  * never retracts a mention (see withModObservations for the documented case).
@@ -1736,7 +1739,8 @@ export function enrichWithBinary(
     // to "when did --capacity appear?". An ESTIMATE is a different matter — the
     // sighting refutes the bound, so a complete-scope observation may correct it.
     // binaryRedateVersion applies that rule, and the matching one for aliases.
-    // Binary saw the symbol earlier than any other lane — earliest evidence wins.
+    // Binary saw the symbol earlier than any other lane — earliest evidence wins —
+    // or, for a refuted estimate, the first sighting after a proved absence.
     return finalizeRecord({
       ...described,
       first_seen: redateTo,
