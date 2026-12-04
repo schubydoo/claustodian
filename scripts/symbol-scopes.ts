@@ -156,9 +156,18 @@
  * `--session-tunnel` only when its gate is on. `mcp xaa` is a gated command, and
  * its `login` takes `--id-token`.
  *
- * `--port` has no entry, because the name has two owners. 2.1.64 to 2.1.69 register
- * an unrelated "HTTP port" beside `--host` and `--unix`, and no probe can name
- * that command now. A list without it would deny a flag that nothing proves absent.
+ * `--port` has two owners. 2.1.64 and 2.1.69 ship a `claude server` command ("Start
+ * a Claude Code session server") that takes `--port`, `--host`, `--auth-token`,
+ * `--unix`, `--workspace`, `--idle-timeout` and `--max-sessions`. `claude server
+ * --help` lists all seven in both releases, and bare `claude <flag>` answers
+ * "unknown option" for each. No other release registers the command. Later text
+ * with these names belongs to other tools (`sudo --host`, `npm --workspace`).
+ *
+ * Three more came from the same sweep. `--registry` is a `plugin install` option
+ * from 2.1.275 to 2.1.322, per that command's `--help` in both. `--any` is read only
+ * in the `stop` branch of the hand-rolled `claude daemon` parser, in every release
+ * from 2.1.205 to 2.1.337, and the docs row is `claude daemon stop --any`. That
+ * command can stop a live supervisor, so the bundle is the evidence, not a probe.
  */
 export const SYMBOL_SCOPES: ReadonlyMap<string, readonly string[]> = new Map([
   ['--ablation', ['plugin eval']],
@@ -173,6 +182,8 @@ export const SYMBOL_SCOPES: ReadonlyMap<string, readonly string[]> = new Map([
   ['--all', ['agents', 'plugin disable', 'project purge', 'purge', 'respawn']],
   ['--allow-real-servers', ['plugin eval']],
   ['--allow-tools', ['plugin eval']],
+  ['--any', ['daemon stop']],
+  ['--auth-token', ['server']],
   ['--author', ['plugin init']],
   ['--author-email', ['plugin init']],
   ['--available', ['plugin list']],
@@ -239,7 +250,9 @@ export const SYMBOL_SCOPES: ReadonlyMap<string, readonly string[]> = new Map([
   ['--gateway-json', ['auth login']],
   ['--header', ['mcp add']],
   ['--history', ['code-review eval show']],
+  ['--host', ['server']],
   ['--id-token', ['mcp xaa login']],
+  ['--idle-timeout', ['server']],
   ['--interactive', ['plugin eval init', 'project purge', 'purge']],
   ['--interview', ['plugin eval init']],
   [
@@ -277,6 +290,7 @@ export const SYMBOL_SCOPES: ReadonlyMap<string, readonly string[]> = new Map([
   // 2.1.336 and 2.1.337 bundles register it with `.hideHelp()` on that command.
   ['--max-cost', ['code-review eval run', 'ultrareview']],
   ['--max-cost-usd', ['plugin eval']],
+  ['--max-sessions', ['server']],
   ['--message', ['plugin tag']],
   ['--mocks', ['plugin eval']],
   ['--no-browser', ['mcp login']],
@@ -288,11 +302,13 @@ export const SYMBOL_SCOPES: ReadonlyMap<string, readonly string[]> = new Map([
   ['--output', ['ultrareview']],
   ['--output-dir', ['plugin eval']],
   ['--path', ['code-review eval find', 'worktree-hook']],
+  ['--port', ['mcp serve', 'server']],
   ['--post', ['ultrareview']],
   ['--profile', ['plugin validate']],
   ['--prune', ['plugin uninstall']],
   ['--publish-report', ['plugin eval']],
   ['--push', ['plugin tag']],
+  ['--registry', ['plugin install']],
   ['--replace', ['plugin install']],
   ['--report', ['plugin eval']],
   ['--resolve', ['code-review eval find']],
@@ -337,9 +353,11 @@ export const SYMBOL_SCOPES: ReadonlyMap<string, readonly string[]> = new Map([
   ['--trust-plugin', ['plugin eval']],
   ['--trust-workspace', ['ultrareview']],
   ['--trusted-folder', ['worktree-hook']],
+  ['--unix', ['server']],
   ['--values-stdin', ['plugin configure']],
   ['--web', ['mcp add']],
   ['--with', ['plugin init']],
+  ['--workspace', ['server']],
   ['--xaa', ['mcp add']],
   [
     '--yes',
