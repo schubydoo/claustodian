@@ -96,6 +96,16 @@ change instead. Check this file, not `schema-version.json`, to find out what is 
 
 ---
 
+## 2026-11-25
+
+### Removed
+
+- **`--hostname` is not published as a Claude Code flag.** It is an option of the
+  built-in `gh api` in cloud sessions. The changelog names it only in a `gh api`
+  bullet, and `claude --hostname` is an unknown option.
+
+---
+
 ## 2026-11-24
 
 ### Fixed
