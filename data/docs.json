@@ -1384,7 +1384,7 @@
     {
       "symbol": "--startup-timeout-min",
       "type": "cli_flag",
-      "description": "How long to wait on a child process that hasn't initialized before releasing the session's slot. See Session startup timeout for where the count starts and which sessions it leaves running. `0` disables the timeout.",
+      "description": "How long to wait on a child process that hasn't initialized before releasing the session's slot. See Session startup timeout for where the count starts and which sessions it leaves running. `0` disables the timeout. On v2.1.337 or later, if the `--release-idle-session-min` limit comes first, the runner can apply it to a resumed session that loads with nothing to run.",
       "doc_min_version": null,
       "doc_page": "self-hosted-environments-reference",
       "doc_scopes": [
@@ -3650,7 +3650,7 @@
     {
       "symbol": "sandbox.credentials.envVars",
       "type": "config_key",
-      "description": "Protect environment variables from sandboxed commands. With `\"mode\": \"deny\"`, Claude Code removes the variable from the environment of sandboxed commands. With `\"mode\": \"mask\"`, sandboxed commands see a per-session sentinel value, and the sandbox proxy substitutes the real value on outbound requests to that entry's `injectHosts`, so tools such as `gh` and `npm` keep authenticating without ever holding the real credential.",
+      "description": "Protect environment variables from sandboxed commands. With `\"mode\": \"deny\"`, Claude Code removes the variable from the environment of sandboxed commands. With `\"mode\": \"mask\"`, sandboxed commands see a per-session sentinel value, and the sandbox proxy substitutes the real value on outbound requests to that entry's `injectHosts`, so tools such as `gh` and `npm` keep authenticating.",
       "doc_min_version": null,
       "doc_page": "settings-reference"
     },
@@ -4890,7 +4890,7 @@
     {
       "symbol": "CLAUDE_CODE_CHILD_SESSION",
       "type": "env_var",
-      "description": "Set to `1` in subprocesses Claude Code spawns via the Bash, PowerShell, and Monitor tools, hook commands, and status line commands. Not set for stdio MCP server subprocesses, which are long-lived and outlive the session that spawned them. Unlike `CLAUDECODE`, this is only set by Claude Code itself when it launches a subprocess and not by IDE extensions, so it reliably distinguishes a nested session from a top-level `claude` launched in an IDE-integrated terminal. A nested interactive `claude` TUI started this way is automatically excluded from `--resume`, `--continue`, up-arrow history, and the `claude agents` list. Non-interactive `claude -p` sessions still persist. Set `CLAUDE_CODE_FORCE_SESSION_PERSISTENCE=1` to override this exclusion. Requires Claude Code v2.1.172 or later",
+      "description": "Set to `1` in subprocesses Claude Code spawns via the Bash, PowerShell, and Monitor tools, hook commands, and status line commands. Not set for stdio MCP server subprocesses. Requires Claude Code v2.1.172 or later",
       "doc_min_version": "2.1.172",
       "doc_page": "env-vars"
     },
@@ -5047,6 +5047,13 @@
       "description": "On macOS with the native installer, set to `1` to run each background session's host process from the installed binary, not `~/.local/share/claude/ClaudeCode.app`. macOS may then ask again for permissions such as folder access, including after each update. Set it in the `env` block of user settings, a managed settings file, or an MDM policy, not your shell. Requires Claude Code v2.1.295 or later",
       "doc_min_version": "2.1.295",
       "doc_page": "env-vars"
+    },
+    {
+      "symbol": "CLAUDE_CODE_DISABLE_BOOT_IDLE_REPORT",
+      "type": "env_var",
+      "description": "When `1`, the runner uses the `--startup-timeout-min` limit instead of a shorter `--release-idle-session-min` limit to release a resumed session with nothing to run. The `ready_idle_sessions` metric stays at `0`. Requires Claude Code v2.1.337 or later.",
+      "doc_min_version": "2.1.337",
+      "doc_page": "self-hosted-environments-reference"
     },
     {
       "symbol": "CLAUDE_CODE_DISABLE_BUNDLED_SKILLS",
@@ -5294,6 +5301,13 @@
       "doc_page": "env-vars"
     },
     {
+      "symbol": "CLAUDE_CODE_DISABLE_STREAM_DAMAGE_CHECK",
+      "type": "env_var",
+      "description": "Set to `1` to turn off the check that fails a streamed response when a stream event's name is damaged or missing. With the check off, a tool call can run on incomplete input. Requires Claude Code v2.1.337 or later",
+      "doc_min_version": "2.1.337",
+      "doc_page": "env-vars"
+    },
+    {
       "symbol": "CLAUDE_CODE_DISABLE_STRUCTURED_OUTPUTS",
       "type": "env_var",
       "description": "Set to `1` to stop Claude Code from sending the structured-output `output_config.format` field and the `anthropic-beta` value that pairs with it, for an LLM gateway whose upstream rejects them. This leaves on the other pre-release capabilities that `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS` turns off. Requires Claude Code v2.1.288 or later",
@@ -5333,6 +5347,13 @@
       "type": "env_var",
       "description": "Set to `1` to turn the `ultrathink` keyword off. Requires Claude Code v2.1.316 or later",
       "doc_min_version": "2.1.316",
+      "doc_page": "env-vars"
+    },
+    {
+      "symbol": "CLAUDE_CODE_DISABLE_UNCHECKED_ACTIONS_ERROR",
+      "type": "env_var",
+      "description": "Set to `1` to keep a `success` result's `is_error` field false when a `claude -p` or Agent SDK run finishes after auto mode couldn't check an action. With text or JSON output, `claude -p` can still exit with code 1 if auto mode's safety check doesn't run for the session. Claude Code reads the variable from the launch environment only. Requires Claude Code v2.1.337 or later",
+      "doc_min_version": "2.1.337",
       "doc_page": "env-vars"
     },
     {
@@ -5534,7 +5555,7 @@
     {
       "symbol": "CLAUDE_CODE_FORCE_SESSION_PERSISTENCE",
       "type": "env_var",
-      "description": "Set to `1` to force transcript persistence, prompt history, and `claude agents` registration even when this `claude` was launched from inside another Claude Code session. Use when an inherited `CLAUDE_CODE_CHILD_SESSION` value, for example from a `screen` session or a background launcher first started by Claude Code's Bash tool, causes a genuine top-level session to be misclassified as nested. As of v2.1.178, Claude Code detects the tmux case automatically and ignores the inherited marker, so tmux no longer needs this variable. Also honored on v2.1.169 and earlier; has no effect on v2.1.170 and v2.1.171, where the nested-session detection it overrides was removed",
+      "description": "Set to `1` to save an interactive session and its prompt history as usual when you start it inside another Claude Code session",
       "doc_min_version": null,
       "doc_page": "env-vars"
     },
@@ -6806,6 +6827,13 @@
       "doc_page": "self-hosted-environments-configuration"
     },
     {
+      "symbol": "CLAUDE_RUNNER_REPORT_READY_IDLE",
+      "type": "env_var",
+      "description": "The runner sets this variable to `1` so the child reports when the session has loaded with nothing to run. If your wrapper rebuilds the child's environment, carry this variable over, or the `ready_idle_sessions` metric stays at `0`. Requires v2.1.337 or later on the runner and child.",
+      "doc_min_version": null,
+      "doc_page": "self-hosted-environments-configuration"
+    },
+    {
       "symbol": "CLAUDE_RUNNER_SESSION_ID",
       "type": "env_var",
       "description": "Session ID in the tagged `session_...` form, for logging and correlation",
@@ -7739,7 +7767,7 @@
     {
       "symbol": "SELF_HOSTED_RUNNER_STARTUP_TIMEOUT_MS",
       "type": "env_var",
-      "description": "How long to wait on a child process that hasn't initialized before releasing the session's slot. See Session startup timeout for where the count starts and which sessions it leaves running. `0` disables the timeout.",
+      "description": "How long to wait on a child process that hasn't initialized before releasing the session's slot. See Session startup timeout for where the count starts and which sessions it leaves running. `0` disables the timeout. On v2.1.337 or later, if the `--release-idle-session-min` limit comes first, the runner can apply it to a resumed session that loads with nothing to run.",
       "doc_min_version": null,
       "doc_page": "self-hosted-environments-reference"
     },
