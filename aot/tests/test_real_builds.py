@@ -1,11 +1,14 @@
 """Reads real AOT builds. CI has none, so these tests skip there.
 
-Set CLAUSTODIAN_AOT_BINARIES to one or more build paths, separated by the path separator.
+Set CLAUSTODIAN_AOT_BINARIES to one or more build paths, separated by the path separator. The
+corpus test takes minutes per build, so it also needs CLAUSTODIAN_AOT_CORPUS=1.
 
 real_builds.json pins, per build file hash, the constant and template counts and a digest of
-every decoded value. The pins were taken when this reader gave the same values as the research
-decoders, except for the shapes those decoders could not read. A build without a pin gets the
-smoke checks only.
+every decoded value. The constant and template pins were taken when this reader gave the same
+values as the research decoders, except for the shapes those decoders could not read. The
+corpus pin was taken when the corpus matched the research scan, except for those shapes, the
+corrected index define, the array-only functions and the rescan that no longer repeats
+records. A build without a pin gets the smoke checks only.
 """
 
 import hashlib
@@ -15,6 +18,7 @@ from pathlib import Path
 
 import pytest
 
+from claustodian_aot.corpus import Corpus
 from claustodian_aot.image import Image
 from claustodian_aot.templates import Templates
 
@@ -61,3 +65,16 @@ def test_every_template_decodes(build):
     if pin:
         assert len(decoded) == pin["templates"]
         assert _digest(decoded) == pin["templatesSha256"]
+
+
+@pytest.mark.skipif(
+    not os.environ.get("CLAUSTODIAN_AOT_CORPUS"), reason="slow: set CLAUSTODIAN_AOT_CORPUS=1"
+)
+def test_corpus_matches_its_pin(build):
+    image, pin = build
+    corpus = Corpus(image).to_json()
+    # Dynamic objects ("d0x..." keys) come from defines alone, so require a template object.
+    assert any(not k.startswith("d") for k in corpus["objects"])
+    if pin:
+        digest = hashlib.sha256(json.dumps(corpus, sort_keys=True).encode()).hexdigest()
+        assert digest == pin["corpusSha256"]

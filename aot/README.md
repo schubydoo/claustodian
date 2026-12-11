@@ -8,8 +8,11 @@ Python reader for them. The lanes do not call it yet.
 
 - `claustodian_aot/image.py` finds the `BUNAOT01` header and decodes the string constants.
 - `claustodian_aot/templates.py` decodes the object templates: the keys of each object shape.
+- `claustodian_aot/corpus.py` builds the object corpus. It follows values through the machine
+  code and records what each object, array and closure holds. `shapes.py` finds the runtime
+  helpers that it follows, each by its code shape.
 
-The reader throws on any layout it does not recognize. Downstream, a guessed value reads as a
+The string and template readers throw on any layout they do not recognize. Downstream, a guessed value reads as a
 real symbol or as a removal.
 
 ## Tests
@@ -17,16 +20,23 @@ real symbol or as a removal.
 Run the gates from this directory:
 
 ```bash
-python3 -m venv .venv && .venv/bin/pip install --require-hashes -r requirements-dev.txt
+python3 -m venv .venv && .venv/bin/pip install --require-hashes -r requirements.txt -r requirements-dev.txt
 .venv/bin/python -m pytest
 .venv/bin/python -m ruff check && .venv/bin/python -m ruff format --check
 ```
 
 The unit tests build small AOT files by hand (`tests/fake_image.py`). The tests in
 `tests/test_real_builds.py` read real builds. CI has no real build, so they skip there. To run
-them, set `CLAUSTODIAN_AOT_BINARIES` to one or more build paths, separated by `:`.
+them, set `CLAUSTODIAN_AOT_BINARIES` to one or more build paths, separated by `:`. The corpus
+test takes minutes per build, so it also needs `CLAUSTODIAN_AOT_CORPUS=1`.
+
+To write the corpus of one build as JSON:
+
+```bash
+.venv/bin/python -m claustodian_aot.corpus /path/to/claude corpus.json
+```
 
 ## Dependencies
 
-`requirements-dev.txt` is pinned by hash. If you change `requirements-dev.in`, compile it again
-with the command at the top of `requirements-dev.txt`. You need [uv](https://docs.astral.sh/uv/).
+`requirements.txt` and `requirements-dev.txt` are pinned by hash. If you change a `.in` file,
+compile its `.txt` file again with the command at the top of that file. You need [uv](https://docs.astral.sh/uv/).

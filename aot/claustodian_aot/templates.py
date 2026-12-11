@@ -22,6 +22,8 @@ OTHER_KINDS = frozenset({1, 3, 4, 6})
 
 TEMPLATE_SIZE = 6
 KEY_SIZE = 12
+# The key entries start at this offset in a shape descriptor.
+KEYS_AT = 0x20
 
 
 @dataclass(frozen=True)
@@ -34,11 +36,15 @@ class Key:
 @dataclass(frozen=True)
 class Template:
     """`kind` 0 is a plain key list. The kinds in OTHER_KINDS have no key list here, and
-    `keys` is empty. Their layout is not decoded."""
+    `keys` is empty. Their layout is not decoded.
+
+    `keys` is sorted by slot offset. `table_keys` holds the same keys in table order, which is
+    the order that machine code indexes."""
 
     kind: int
     size: int | None
     keys: tuple[Key, ...]
+    table_keys: tuple[Key, ...] = ()
 
 
 class Templates:
@@ -78,8 +84,9 @@ class Templates:
         count = img.u32(d + 0x10) & 0xFFFF
         keys = []
         for k in range(count):
-            name, attributes, offset = struct.unpack_from("<III", img.data, d + 0x20 + KEY_SIZE * k)
+            name, attributes, offset = struct.unpack_from(
+                "<III", img.data, d + KEYS_AT + KEY_SIZE * k
+            )
             keys.append(Key(offset, img.record(name & 0xFFFFFF), attributes))
-        return Template(
-            0, img.u32(d + 0xC), tuple(sorted(keys, key=lambda k: (k.offset, k.name, k.attributes)))
-        )
+        ordered = tuple(sorted(keys, key=lambda k: (k.offset, k.name, k.attributes)))
+        return Template(0, img.u32(d + 0xC), ordered, tuple(keys))

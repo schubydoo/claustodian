@@ -83,8 +83,8 @@ exists, so a missing seed cannot pass for a history of one capture.
 
 Claude Code 2.1.339 and later ship as native (AOT) builds with no JavaScript source, so the
 scripts above read nothing from them. `aot/claustodian_aot/` is a Python reader for those builds.
-Today it decodes the string constants and the object templates. No lane calls it yet, and it
-writes nothing. See [aot/README.md](../aot/README.md).
+Today it decodes the string constants and the object templates. It also builds an object
+corpus: what each object, array and closure in the machine code holds. No lane calls it yet. See [aot/README.md](../aot/README.md).
 
 ## Why the regeneration order is what it is
 

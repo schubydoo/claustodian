@@ -17,7 +17,10 @@ def test_reads_keys_in_slot_order(make_image):
     # Two keys share slot 24. Ties sort by name, as the research reader did.
     shape = Shape(size=0x30, keys=[(0, 7, 24), (1, 9, 24), (2, 7, 8)])
     assert templates_of(make_image, [shape], [0])[0] == Template(
-        0, 0x30, (Key(8, "reason", 7), Key(24, "process", 9), Key(24, "status", 7))
+        0,
+        0x30,
+        (Key(8, "reason", 7), Key(24, "process", 9), Key(24, "status", 7)),
+        (Key(24, "status", 7), Key(24, "process", 9), Key(8, "reason", 7)),
     )
 
 

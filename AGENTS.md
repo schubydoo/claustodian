@@ -33,7 +33,7 @@ npx tsc --noEmit
 The AOT lane in `aot/` is Python. Its gates run from that directory:
 
 ```bash
-python3 -m venv .venv && .venv/bin/pip install --require-hashes -r requirements-dev.txt
+python3 -m venv .venv && .venv/bin/pip install --require-hashes -r requirements.txt -r requirements-dev.txt
 .venv/bin/python -m pytest
 .venv/bin/python -m ruff check && .venv/bin/python -m ruff format --check
 ```

@@ -1,0 +1,149 @@
+import pytest
+
+from claustodian_aot.corpus import (
+    Corpus,
+    arms,
+    index_define_key,
+    main,
+    merge,
+    merge_ghosts,
+    values_equal,
+)
+from claustodian_aot.image import AotFormatError
+from claustodian_aot.shapes import Helpers, require_all
+from claustodian_aot.templates import Key, Template
+
+OBJ_A = ("obj", 0x10)
+OBJ_B = ("obj", 0x20)
+IMM = ("imm", 7)
+
+
+def test_values_equal_compares_nested_tuples():
+    assert values_equal(("cargs", (1, (OBJ_A,), 5)), ("cargs", (1, (OBJ_A,), 5)))
+    assert not values_equal(("cargs", (1, (OBJ_A,), 5)), ("cargs", (1, (OBJ_B,), 5)))
+    assert not values_equal(OBJ_A, None)
+
+
+def test_values_equal_stops_at_the_depth_limit():
+    def deep():
+        # Built at run time, so the two values are equal but not the same object.
+        return ("x", ("x", ("x", int("1"))))
+
+    assert values_equal(deep(), deep())
+    assert not values_equal(deep(), deep(), depth=2)
+
+
+def test_merge_keeps_equal_values_and_prefers_rich_ones():
+    assert merge({"rax": OBJ_A}, {"rax": OBJ_A}) == {"rax": OBJ_A}
+    assert merge({"rax": IMM}, {"rax": OBJ_A}) == {"rax": OBJ_A}
+    assert merge({"rax": OBJ_A}, {}) == {"rax": OBJ_A}
+    assert merge({"rcx": IMM}, {"rcx": ("imm", 8)}) == {"rcx": IMM}
+
+
+def test_merge_makes_a_union_of_two_rich_values():
+    merged = merge({"rax": OBJ_A}, {"rax": OBJ_B}, at=0x99)
+    assert merged == {"rax": ("cargs", (0, (OBJ_A, OBJ_B), 0x99))}
+    assert arms(merged["rax"]) == [OBJ_A, OBJ_B]
+    # A union merged again stays flat and drops repeats.
+    again = merge(merged, {"rax": OBJ_A}, at=0x99)
+    assert arms(again["rax"]) == [OBJ_A, OBJ_B]
+
+
+def test_merge_keeps_the_first_value_when_a_union_grows_too_large():
+    many = {"rax": ("cargs", (0, tuple(("obj", i) for i in range(8)), 1))}
+    assert merge(many, {"rax": ("obj", 99)}) == many
+
+
+def test_a_value_that_is_not_a_union_is_one_arm():
+    assert arms(OBJ_A) == [OBJ_A]
+    assert arms(("cargs", (0x400, (OBJ_A,), 1))) == [("cargs", (0x400, (OBJ_A,), 1))]
+
+
+def test_merge_ghosts_keeps_one_sided_and_agreed_values():
+    assert merge_ghosts({"rdi": OBJ_A, "rsi": IMM}, {"rdi": OBJ_A, "rsi": OBJ_B, "rdx": IMM}) == {
+        "rdi": OBJ_A,
+        "rdx": IMM,
+    }
+
+
+# The settings categories object of 2.1.339 (template 22453). The key table is alphabetical,
+# and the slot offsets follow source order, so the two orders differ.
+CATEGORIES = (
+    Key(0x2000030, "Advanced", 0),
+    Key(0x10, "Appearance", 0),
+    Key(0x2000028, "Connections", 0),
+    Key(0x2000020, "Display", 0),
+    Key(0x38, "Experimental", 0),
+    Key(0x2000024, "Input & controls", 0),
+    Key(0x2000034, "Internal", 0),
+    Key(0x18, "Model & output", 0),
+    Key(0x200002C, "Plugins", 0),
+)
+
+
+def test_index_define_reads_the_entry_at_r10_in_table_order():
+    # In 2.1.339 the defines with r10 = 0x20, 0x50 and 0x68 store Advanced, Experimental and
+    # Internal (the JS source is the object `var cr`).
+    names = [index_define_key(CATEGORIES, r).name for r in (0x20, 0x50, 0x68)]
+    assert names == ["Advanced", "Experimental", "Internal"]
+
+
+def test_index_define_stores_at_the_slot_of_the_table_order_key():
+    corpus = Corpus.__new__(Corpus)
+    corpus.templates = {
+        7: Template(0, 0x40, tuple(sorted(CATEGORIES, key=lambda k: k.offset)), CATEGORIES)
+    }
+    corpus.objects = {0x1000: (7, {})}
+    value = ("str", "advanced value")
+    corpus._index_define({"rax": ("obj", 0x1000), "r10": ("imm", 0x20), "rsi": value})
+    assert corpus.objects[0x1000][1] == {0x30: value}  # Advanced, slot 0x2000030
+
+
+def test_index_define_names_no_key_off_the_table():
+    table = (Key(16, "a", 0),)
+    assert index_define_key(table, 0x21) is None  # not on an entry boundary
+    assert index_define_key(table, 0x2C) is None  # past the last entry
+    assert index_define_key(table, 0x14) is None  # before the first entry
+
+
+def test_require_all_names_each_missing_helper():
+    with pytest.raises(AotFormatError, match="alloc, alloc_r12, offst"):
+        require_all(Helpers())
+
+
+def test_undo_journal_removes_only_the_appends_of_the_pass():
+    corpus = Corpus.__new__(Corpus)
+    corpus.extra, corpus.captures = {1: ["kept"]}, {}
+    corpus._journal = []
+    corpus._append(corpus.extra, 1, "first pass")
+    corpus._append(corpus.extra, 2, "first pass")
+    corpus._capture(9, 0x10, "first pass")
+    corpus._undo_journal()
+    assert corpus.extra == {1: ["kept"]}
+    assert corpus.captures == {}
+
+
+def _field_corpus():
+    corpus = Corpus.__new__(Corpus)
+    corpus.module_values = {}
+    corpus.dynamic = {}
+    corpus.objects = {1: [0, {8: ("imm", 5)}], 2: [0, {8: ("imm", 6)}], 3: [0, {}]}
+    return corpus
+
+
+def test_field_of_a_union_keeps_the_field_of_every_arm():
+    union = ("cargs", (0, (("obj", 1), ("obj", 2), ("obj", 3)), 0x99))
+    assert _field_corpus()._encode_field((union, 8), 0) == ["C", "0x0", [["i", 5], ["i", 6]], "0x0"]
+
+
+def test_field_of_one_object_is_that_field():
+    assert _field_corpus()._encode_field((("obj", 1), 8), 0) == ["i", 5]
+
+
+def test_main_keeps_the_old_output_when_the_build_is_not_readable(tmp_path):
+    binary, out = tmp_path / "claude", tmp_path / "corpus.json"
+    binary.write_bytes(b"not a build" * 100)
+    out.write_text("old corpus")
+    with pytest.raises(AotFormatError):
+        main([str(binary), str(out)])
+    assert out.read_text() == "old corpus"
