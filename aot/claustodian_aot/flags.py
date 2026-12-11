@@ -18,7 +18,10 @@ and ".hideHelp()". Here the same calls are read from the machine code:
   constructor name most often.
 - A flag gets a description only when all its registrations agree on one text. A description
   built at run time ("`Effort level (${levels})`") can differ from every constant one, so a flag
-  with one gets no description, as in the JS rule.
+  with one gets no description, as in the JS rule. The constructor takes its description in
+  rdx, so a run-time value there is seen. A method call (".option") passes its arguments in
+  registers that vary by call site. So an option-family registration whose description this
+  reader cannot read also withholds the description. "requiredOption" gives none in any case.
 """
 
 from __future__ import annotations
@@ -31,12 +34,18 @@ import struct
 from .image import AotFormatError, Image
 from .shapes import Code, Helpers, find_helpers, norm
 
-SPEC = re.compile(r"^--?[A-Za-z0-9][\w-]*(, --?[A-Za-z0-9][\w-]*)*( [<\[].*)?$")
+# The JS OPTION_SPEC grammar: flags separated by commas or spaces, an alias in brackets
+# ("--allowedTools, [--allowed-tools]"), then an optional argument placeholder.
+SPEC = re.compile(
+    r"^-{1,2}[A-Za-z][A-Za-z0-9-]*(?:(?:\s*,\s*|\s+)\[?\s*-{1,2}[A-Za-z][A-Za-z0-9-]*\s*\]?)*"
+    r"(?:\s+[<[][^>\]]*[>\]])?$"
+)
 FAMILY = frozenset({"option", "requiredOption", "addOption"})
 FLAG_GRAMMAR = re.compile(r"--[a-z][a-z0-9-]+")
 # A description that starts like a flag is the next spec, not a description.
 FLAG_LIKE = re.compile(r"^-{1,2}[a-z]")
-TOKEN = re.compile(r"--?[A-Za-z0-9][\w-]*")
+# The JS FLAG_TOKEN: every long flag in the spec.
+TOKEN = re.compile(r"--[A-Za-z][A-Za-z0-9-]*")
 # The window after a spec load that its own calls fall into.
 WINDOW = 0x80
 # A spec load and the next one are at most this far apart in one registration.
@@ -53,8 +62,8 @@ UNDEFINED = "edx, [r14 + 0xa]"
 
 
 def spec_flags(spec: str) -> list[str]:
-    """The flag tokens of a spec, before its argument part."""
-    return TOKEN.findall(spec.split(" <")[0].split(" [")[0])
+    """The long flags of a spec, bracketed aliases included."""
+    return TOKEN.findall(spec)
 
 
 class Flags:
@@ -247,11 +256,12 @@ class Flags:
         fc = self._real_calls(a, a + WINDOW)
         return None if fc and at > fc[0][0] else d
 
-    def _runtime_description(self, a: int, call: int) -> bool:
-        """Whether the constructor call at `call` takes a description built at run time. The
-        description is the third argument (rdx). The last write to rdx after the spec load at a
-        decides: a string load, or a copy of one, is a constant. undefined is no description. A
-        copy of any other register is a run-time value. Any other write throws."""
+    def _description_argument(self, a: int, call: int) -> str:
+        """What the constructor call at `call` takes as its description, the third argument
+        (rdx): "constant", "undefined" (no description) or "runtime" (built at run time). The
+        last write to rdx after the spec load at a decides. A string load, or a copy of one, is
+        a constant. A copy of any other register, or a stack slot, is a run-time value. Any other
+        write, or no write, throws."""
         strings: set[str] = set()
         state = None
         for ins in self.code.disasm(a, call - a):
@@ -289,9 +299,9 @@ class Flags:
                 raise AotFormatError(
                     f"Option constructor at {call:#x}: unknown description write {mn} {o}"
                 )
-        if state in ("call", "load-id"):
+        if state not in ("constant", "undefined", "runtime"):
             raise AotFormatError(f"Option constructor at {call:#x}: no description argument found")
-        return state == "runtime"
+        return state
 
     def _hide(self, a: int, ctor: int, used: set[int], stores: collections.Counter):
         """How the Option built for the spec at a hides itself: "call", a field offset that
@@ -442,12 +452,12 @@ class Flags:
 
     def scan(self) -> tuple[dict[str, list], dict[str, set[str]], set[str]]:
         """(flag token -> its registrations, flag token -> its descriptions, hidden tokens). A flag
-        with a description built at run time has no descriptions."""
+        with a registration whose description this reader cannot read has no descriptions."""
         ctor = self._constructor()
         regs: dict[str, list] = collections.defaultdict(list)
         descs: dict[str, set[str]] = collections.defaultdict(set)
         hides: dict[str, set] = collections.defaultdict(set)
-        runtime: set[str] = set()  # flags with a description built at run time
+        unknown: set[str] = set()  # flags with a description that this reader cannot read
         used: set[int] = set()
         stores: collections.Counter = collections.Counter()
 
@@ -467,16 +477,23 @@ class Flags:
                 continue
             spec = self._const(i)
             assert spec is not None
+            d = self._description(a, ev)
             first = self._real_calls(a, a + WINDOW)[:1]
-            if first and first[0][1] == ctor and self._runtime_description(a, first[0][0]):
-                runtime.update(spec_flags(spec))
+            if first and first[0][1] == ctor:
+                arg = self._description_argument(a, first[0][0])
+                if arg == "runtime" or (arg == "constant" and d is None):
+                    unknown.update(spec_flags(spec))
+            elif d is None and "requiredOption" not in ev:
+                # A method call passes its arguments in registers that vary by call site, so a
+                # missing argument and a computed one look the same here.
+                unknown.update(spec_flags(spec))
             # .option() makes no Option object, so it cannot hide.
             hid = (
                 self._hide(a, ctor, used, stores)
                 if ("addOption" in ev or ev == "new Option")
                 else False
             )
-            add(spec, a, ev, self._description(a, ev), hid)
+            add(spec, a, ev, d, hid)
         # .option(...pair): an option-family site, then a read of a slot that holds a pair, with
         # no other site between them. The pair passes the description too.
         pairs = self._pairs()
@@ -491,12 +508,14 @@ class Flags:
                 keep = "requiredOption" not in n and not FLAG_LIKE.match(d)
                 add(spec, a, "spread:" + n, d if keep else None, False)
         for ca, spec, d, hid in self._spilled(ctor, used):
+            if d is None:
+                unknown.update(spec_flags(spec))
             add(spec, ca, "new Option (spilled spec)", d, hid)
         if not stores:
             raise AotFormatError("no Option field receives true after the constructor")
         field = stores.most_common(1)[0][0]
         hidden = {f for f, s in hides.items() if field in s or "call" in s}
-        for flag in runtime:
+        for flag in unknown:
             descs[flag] = set()
         return regs, descs, hidden
 
