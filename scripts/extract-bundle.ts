@@ -229,9 +229,50 @@ function optionHidden(src: string, at: number, open: number): boolean {
   const end = scanCode(src, open, ['}']);
   if (end < 0) return false;
   const name = (held[1] as string).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  return new RegExp(`(?<![\\w$.])${name}\\.hideHelp\\(\\s*(?:!0|true)?\\s*\\)`).test(
-    src.slice(open, end)
+  const shadows = shadowedSpans(src, open, end, name);
+  const call = new RegExp(`(?<![\\w$.])${name}\\.hideHelp\\(\\s*(?:!0|true)?\\s*\\)`, 'g');
+  call.lastIndex = open;
+  for (let m = call.exec(src); m && m.index < end; m = call.exec(src)) {
+    const at = m.index;
+    if (!shadows.some(([from, to]) => at >= from && at < to)) return true;
+  }
+  return false;
+}
+
+/**
+ * The spans between `open` and `end` where a nested binding hides the name, so a
+ * `NAME.hideHelp()` there belongs to another value. A nested `let`, `const` or
+ * `var` hides it to the end of its block. A function or `catch` parameter hides it
+ * in the body. An arrow parameter hides it in a block body, or to the end of the
+ * enclosing block for an expression body.
+ */
+function shadowedSpans(src: string, open: number, end: number, name: string): [number, number][] {
+  const id = `(?<![\\w$.])${name}(?![\\w$])`;
+  const binding = new RegExp(
+    `(?<![\\w$.])(?:let|const|var)\\s+${name}(?![\\w$])` +
+      `|(?<![\\w$.])(?:function\\s*[\\w$]*|catch)\\s*\\((?=[^)]*${id})[^)]*\\)\\s*\\{` +
+      `|${id}(?=(?:\\s*,[^()]*)?\\)\\s*=>|\\s*=>)`,
+    'g'
   );
+  const spans: [number, number][] = [];
+  binding.lastIndex = open;
+  for (let m = binding.exec(src); m && m.index < end; m = binding.exec(src)) {
+    if (m[0].endsWith('{')) {
+      const close = closeOf(src, m.index + m[0].length - 1);
+      spans.push([m.index, close < 0 ? end : close]);
+      continue;
+    }
+    const arrow = /^[^=]*=>\s*/.exec(src.slice(m.index, m.index + 400));
+    const bodyAt = arrow ? m.index + arrow[0].length : -1;
+    if (bodyAt >= 0 && src[bodyAt] === '{') {
+      const close = closeOf(src, bodyAt);
+      spans.push([m.index, close < 0 ? end : close]);
+      continue;
+    }
+    const close = scanCode(src, m.index + m[0].length, ['}']);
+    spans.push([m.index, close < 0 ? end : close]);
+  }
+  return spans;
 }
 
 /**
