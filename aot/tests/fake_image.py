@@ -20,6 +20,8 @@ class Shape:
     size: int = 0
     keys: list[tuple[int, int, int]] = field(default_factory=list)
     high_count_bits: int = 0
+    # Class shapes: (name word, reference) pairs after the keys.
+    methods: list[tuple[int, int]] = field(default_factory=list)
 
 
 @dataclass
@@ -34,6 +36,7 @@ class Spec:
     shapes: list[Shape] = field(default_factory=list)
     templates: list[int] = field(default_factory=list)  # shape index per template
     template_count: int | None = None  # overrides the count in the subheader
+    function_base: int = 0  # subheader word 0x38
     headers: int = 1
     elf: bool = True
 
@@ -88,6 +91,8 @@ def build(spec: Spec) -> bytes:
         struct.pack_into("<I", body, 0x10, shape.high_count_bits << 16 | len(shape.keys))
         for name, attributes, offset in shape.keys:
             body += struct.pack("<III", name, attributes, offset)
+        for word, reference in shape.methods:
+            body += struct.pack("<II", word, reference)
         out += body
     shape_table = len(out) - sub
     out += b"".join(struct.pack("<I", x) for x in shape_offsets)
@@ -97,6 +102,7 @@ def build(spec: Spec) -> bytes:
     count = len(spec.templates) if spec.template_count is None else spec.template_count
     struct.pack_into("<II", out, sub + T.TEMPLATES, template_table, count)
     struct.pack_into("<I", out, sub + 0xC, len(descriptors))
+    struct.pack_into("<I", out, sub + 0x38, spec.function_base)
 
     long_table = len(out)
     out += b"".join(struct.pack("<I", w) for w in long_words)
