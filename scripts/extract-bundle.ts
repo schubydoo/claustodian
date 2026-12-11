@@ -216,7 +216,12 @@ export function extractHiddenFlags(src: string): Set<string> {
  * `--proactivity`) counts, as it did under the earlier window rule.
  */
 function optionHidden(src: string, at: number, open: number): boolean {
-  if (chainHidesHelp(src, open)) return true;
+  const chain = chainHidesHelp(src, open);
+  if (chain === undefined) {
+    WINDOW_HIDDEN.lastIndex = at;
+    return WINDOW_HIDDEN.test(src);
+  }
+  if (chain) return true;
   const held = /(?:let|const|var)\s+([A-Za-z_$][\w$]*)\s*=\s*$/.exec(
     src.slice(Math.max(0, at - 80), at)
   );
@@ -230,29 +235,38 @@ function optionHidden(src: string, at: number, open: number): boolean {
 }
 
 /**
- * True when the call that opens at `open` is followed by a method chain that holds
- * `.hideHelp()`. A call the walk cannot close inside CHAIN_CALL_LIMIT ends the
- * chain, so an unreadable span never marks a flag hidden.
+ * Whether the call that opens at `open` is followed by a method chain that holds
+ * `.hideHelp()`, or undefined when the walk cannot read the chain. A regex
+ * literal can do that: `.replace(/"/g,"")` reads as an open string.
  */
-function chainHidesHelp(src: string, open: number): boolean {
+function chainHidesHelp(src: string, open: number): boolean | undefined {
   let at = closeOf(src, open);
-  while (at > 0) {
+  if (at < 0) return undefined;
+  for (;;) {
     CHAIN_METHOD.lastIndex = at;
     const m = CHAIN_METHOD.exec(src);
     if (!m) return false;
     const argsAt = at + m[0].length;
     const end = closeOf(src, argsAt - 1);
-    if (end < 0) return false;
+    if (end < 0) return undefined;
     if (m[1] === 'hideHelp' && HIDE_HELP_ARG.test(src.slice(argsAt, end - 1))) return true;
     at = end;
   }
-  return false;
 }
+
+/**
+ * The earlier window rule, for a chain the walk cannot read: the `.hideHelp()` must
+ * follow within 400 characters, with no other `new X(` between. It keeps the
+ * result that rule gave before the walk existed.
+ */
+const WINDOW_HIDDEN =
+  /new [A-Za-z_$][\w$]*\(\s*(["'`])((?:(?!\1)[^\\\n]|\\.)*)\1(?:(?!new [A-Za-z_$][\w$]*\().){0,400}?\.hideHelp\(\)/sy;
 
 /**
  * The index after the bracket that closes the one at `open`, or -1. Reads string
  * and template literals, so a bracket inside a description does not count. A regex
- * literal is not read; a bracket in one can end the walk early, never extend it
+ * literal is not read. A quote in one opens a string, and a bracket in one moves
+ * the depth, so the walk can fail or close at the wrong bracket. It never reads
  * past CHAIN_CALL_LIMIT.
  */
 function closeOf(src: string, open: number): number {

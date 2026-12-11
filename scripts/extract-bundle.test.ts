@@ -922,6 +922,16 @@ describe('extractHiddenFlags', () => {
     const src =
       'x.addOption(new Si("--alpha <x>","use (x").argParser((w)=>{throw new E(`bad ${w.map((v)=>")").join()}`)}).hideHelp())';
     expect([...extractHiddenFlags(src)]).toEqual(['--alpha']);
+    // A bracket in template text, outside `${…}`, is text too.
+    const text =
+      'x.addOption(new Si("--beta","b").argParser((w)=>{throw new E(`bad ( ${w}`)}).hideHelp())';
+    expect([...extractHiddenFlags(text)]).toEqual(['--beta']);
+  });
+
+  it('falls back to the window rule when a regex literal hides the chain', () => {
+    const src =
+      'x.addOption(new Si("--quoted <s>","Quoted").argParser((v)=>v.replace(/"/g,"")).hideHelp())';
+    expect([...extractHiddenFlags(src)]).toEqual(['--quoted']);
   });
 
   it('counts .hideHelp(!0) and .hideHelp(true), but not a runtime condition', () => {
