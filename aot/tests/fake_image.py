@@ -33,6 +33,7 @@ class Spec:
     others: list[tuple] = field(default_factory=list)
     shapes: list[Shape] = field(default_factory=list)
     templates: list[int] = field(default_factory=list)  # shape index per template
+    template_count: int | None = None  # overrides the count in the subheader
     headers: int = 1
     elf: bool = True
 
@@ -93,7 +94,8 @@ def build(spec: Spec) -> bytes:
     template_table = len(out) - sub
     out += b"".join(i.to_bytes(3, "little") + bytes(3) for i in spec.templates)
     struct.pack_into("<II", out, sub + T.SHAPES, shape_table, len(spec.shapes))
-    struct.pack_into("<II", out, sub + T.TEMPLATES, template_table, len(spec.templates))
+    count = len(spec.templates) if spec.template_count is None else spec.template_count
+    struct.pack_into("<II", out, sub + T.TEMPLATES, template_table, count)
     struct.pack_into("<I", out, sub + 0xC, len(descriptors))
 
     long_table = len(out)

@@ -35,6 +35,12 @@ def test_throws_on_an_unknown_shape_kind(make_image):
         templates_of(make_image, [Shape(kind=2)], [0])[0]
 
 
+def test_throws_on_a_template_table_past_the_file(make_image):
+    spec = Spec(shorts=["a"], shapes=[Shape()], templates=[0], template_count=1 << 24)
+    with pytest.raises(AotFormatError, match="template table runs past the end"):
+        Templates(make_image(spec))
+
+
 def test_throws_on_a_shape_out_of_range(make_image):
     templates = templates_of(make_image, [Shape()], [0, 5])
     assert len(templates) == 2

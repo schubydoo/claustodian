@@ -49,6 +49,13 @@ class Templates:
         self.shape_count = image.u32(sub + SHAPE_COUNT)
         self.table = sub + image.u32(sub + TEMPLATES)
         self.count = image.u32(sub + TEMPLATE_COUNT)
+        # A slice past the end of the file is short, and short bytes read as shape 0.
+        for name, start, size in (
+            ("template", self.table, TEMPLATE_SIZE * self.count),
+            ("shape", self.shapes, 4 * self.shape_count),
+        ):
+            if start + size > len(image.data):
+                raise AotFormatError(f"the {name} table runs past the end of the file")
 
     def __len__(self) -> int:
         return self.count
