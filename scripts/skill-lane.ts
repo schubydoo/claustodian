@@ -263,13 +263,18 @@ export function collectSkillEvidence(program: Node): SkillEvidence {
         const spreads = props.filter((p) => p.type === 'SpreadElement' || p.computed === true);
         const spread = spreads[0]?.argument as Node | undefined;
         if (spreads.length === 1 && spread?.type === 'Identifier') {
+          // A key written after the spread replaces the spread variable's value,
+          // even when that key cannot be read.
+          const at = props.indexOf(spreads[0] as Node);
+          const own = (k: string) => props.slice(at + 1).find((p) => keyName(p) === k);
+          const ownDescription = own('description') ?? own('menuDescription');
           entries.push({
             name: field(spread, 'name'),
             scope,
-            description: entryDescription(props),
-            aliases: field(spread, 'aliases'),
+            description: entryDescription(props.slice(at + 1)),
+            aliases: own('aliases') ? (own('aliases')?.value as Node) : field(spread, 'aliases'),
             command: true,
-            spread,
+            ...(ownDescription ? {} : { spread }),
           });
         }
         return;

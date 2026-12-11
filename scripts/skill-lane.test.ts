@@ -278,6 +278,18 @@ describe('resolveVariableSkills', () => {
     expect(skills(src.replace('="limit-reset"', '=f()'))).toEqual([]);
   });
 
+  it('prefers the aliases a spread command object writes itself', () => {
+    const src =
+      'var n="demo";var Q={name:n,aliases:["old"]},Z={...Q,type:"local",aliases:["new"]};';
+    expect(skills(src).map((s) => s.symbol)).toEqual(['/demo', '/new']);
+  });
+
+  it('does not inherit a description the object replaces with one it cannot read', () => {
+    const src =
+      'var a="x-y";var Q={name:a,description:"old"},Z={...Q,type:"local",description:f()};';
+    expect(skills(src)).toEqual([{ symbol: '/x-y', alias: false, registry: 'command' }]);
+  });
+
   it('prefers the description a spread command object writes itself', () => {
     const src =
       'var a="x-y";var Q={name:a,description:"old"},Z={...Q,type:"local",description:"new"};';
