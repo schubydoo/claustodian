@@ -765,10 +765,16 @@ class Settings:
             if any(e[0] == "$schema" for e in o["k"]) and (
                 best is None or len(thunks) > len(best[1])
             ):
-                best = (a, thunks)
+                best = (a, thunks, o)
         if best is None:
             raise AotFormatError("no settings object: no object holds the key $schema")
-        thunks = [e for e in best[1] if e[1][1]]
+        addr, thunks, settings = best
+        # Every key is a thunk with a known address, or a spread of another object. A key that
+        # the corpus could not read would vanish from the output and read as a removal.
+        for key, value, _ in settings["k"]:
+            spread = key == "..." and value and value[0] == "o"
+            if not spread and not (value and value[0] == "F" and value[1]):
+                raise AotFormatError(f"settings object {addr}: key {key} is no readable thunk")
         self._object_addrs = sorted(int(k, 16) for k in objects if not k.startswith("d"))
         top = {e[0]: self._describe(int(e[1][1], 16)) for e in thunks}
         nested: dict[str, str | None] = {}
@@ -776,11 +782,14 @@ class Settings:
             self._nested(int(e[1][1], 16), e[0], nested)
         # Gated fragments: {buildGate, shape: () => ({...})}. The shape objects give top keys.
         gated: dict[str, str | None] = {}
-        for o in objects.values():
+        for a, o in objects.items():
             d = {k: v for k, v, _ in o["k"]}
+            if "buildGate" not in d:
+                continue
             shape = d.get("shape")
-            if "buildGate" in d and shape and shape[0] == "F" and shape[1]:
-                self._nested(int(shape[1], 16), "", gated)
+            if not (shape and shape[0] == "F" and shape[1]):
+                raise AotFormatError(f"gated fragment {a}: its shape is no readable function")
+            self._nested(int(shape[1], 16), "", gated)
         return {**gated, **nested, **top}
 
     def records(self) -> list[dict]:

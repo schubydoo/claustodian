@@ -1,3 +1,8 @@
+from types import SimpleNamespace
+
+import pytest
+
+from claustodian_aot.image import AotFormatError
 from claustodian_aot.settings import Settings, _object_refs, type_getters
 
 from .fake_image import Shape, Spec
@@ -95,3 +100,125 @@ def test_records_are_config_keys_sorted_with_an_internal_category():
             "description": "Plain text",
         },
     ]
+
+
+# Chain-rule tests: listed instructions stand in for the machine code.
+ALLOC, CONSTRUCT, INIT, OPTIONAL, ARRAY, RECORD, OTHER = 0x10, 0x20, 0x30, 0x40, 0x50, 0x60, 0x70
+
+
+def chain(lines):
+    """A Settings object whose machine code is the listed (address, mnemonic, operands)."""
+    s = bare()
+    listing = [SimpleNamespace(address=a, mnemonic=m, op_str=o) for a, m, o in lines]
+    s.functions = [0x1000, 0x3000]
+    s._bases = {}
+    s._disasm = lambda start, length: [i for i in listing if start <= i.address < start + length]
+    s._site = lambda v: None
+    s._is_creator = lambda t: False
+    s._type_name = lambda t: {OPTIONAL: "optional", ARRAY: "array"}.get(t)
+    s._constructs = lambda t: {"record"} if t == RECORD else set()
+    return s
+
+
+# The shape object is filled through rbx, then built into z.object(X) by "mov [rax+0x48],X".
+SHAPE = [
+    (0x1000, "call", hex(ALLOC)),
+    (0x1005, "mov", "qword ptr [rbx + 0x18], rcx"),
+    (0x1009, "call", hex(CONSTRUCT)),
+    (0x100E, "mov", "qword ptr [rax + 0x48], rbx"),
+]
+
+
+def test_a_shape_at_the_base_of_a_method_chain_is_descended():
+    s = chain(
+        [*SHAPE, (0x1012, "mov", "rdx, rax"), (0x1015, "call", hex(OPTIONAL)), (0x101A, "ret", "")]
+    )
+    assert s._base(0x1000) == (True, "optional")
+    assert s._chain_ok(0x1000)
+
+
+def test_a_shape_passed_to_a_container_is_not_descended():
+    s = chain([*SHAPE, (0x1012, "mov", "rsi, rax"), (0x1015, "call", hex(ARRAY))])
+    assert s._base(0x1000) == (False, "array")
+    assert not s._chain_ok(0x1000)
+
+
+def test_a_record_that_takes_the_chain_value_wraps_the_shape():
+    # Te(n(), u({...}).passthrough().optional()): a second construct, an init that takes the
+    # object, a method on the result, then the record constructor that takes the chain.
+    s = chain(
+        [
+            *SHAPE,
+            (0x1012, "mov", "rbx, rax"),
+            (0x1015, "call", hex(CONSTRUCT)),
+            (0x101A, "mov", "rdi, rbx"),
+            (0x101D, "call", hex(INIT)),
+            (0x1022, "mov", "rdx, rax"),
+            (0x1025, "call", hex(OPTIONAL)),
+            (0x102A, "mov", "rcx, rax"),
+            (0x102D, "call", hex(RECORD)),
+        ]
+    )
+    assert s._base(0x1000) == (False, "record")
+    assert not s._chain_ok(0x1000)
+
+
+def test_a_record_built_after_the_chain_ends_does_not_count():
+    # The chain value goes into the parent object. A later record for a sibling key takes
+    # another value.
+    s = chain(
+        [
+            *SHAPE,
+            (0x1012, "mov", "rdx, rax"),
+            (0x1015, "call", hex(OPTIONAL)),
+            (0x101A, "mov", "qword ptr [r15 + 0x20], rax"),
+            (0x101E, "call", hex(OTHER)),
+            (0x1023, "mov", "rcx, rax"),
+            (0x1026, "call", hex(RECORD)),
+            (0x102B, "ret", ""),
+        ]
+    )
+    assert s._base(0x1000) == (True, "optional")
+
+
+def test_an_object_never_built_into_z_object_is_no_shape():
+    s = chain(
+        [
+            (0x1000, "call", hex(ALLOC)),
+            (0x1005, "mov", "qword ptr [rbx + 0x18], rcx"),
+            (0x1009, "ret", ""),
+        ]
+    )
+    assert s._base(0x1000) == ("no z.object", None)
+    assert not s._chain_ok(0x1000)
+
+
+def settings_of(objects):
+    s = bare()
+    s.objects = {
+        a: {"t": 1, "k": [[k, v, False] for k, v in o.items()]} for a, o in objects.items()
+    }
+    s._describe = lambda a: f"text {a:#x}"
+    s._nested = lambda f, prefix, out, depth=0: None
+    return s
+
+
+def test_keys_reads_every_thunk_of_the_settings_object():
+    s = settings_of(
+        {"0x10": {"$schema": ["F", "0x100", 1], "model": ["F", "0x200", 2], "...": ["o", "0x30"]}}
+    )
+    assert s.keys() == {"$schema": "text 0x100", "model": "text 0x200"}
+
+
+def test_keys_throws_on_a_thunk_the_corpus_could_not_read():
+    s = settings_of({"0x10": {"$schema": ["F", "0x100", 1], "model": ["F", None, 2]}})
+    with pytest.raises(AotFormatError, match="key model is no readable thunk"):
+        s.keys()
+
+
+def test_keys_throws_on_a_gated_fragment_without_a_readable_shape():
+    s = settings_of(
+        {"0x10": {"$schema": ["F", "0x100", 1]}, "0x20": {"buildGate": ["s", "x"], "shape": None}}
+    )
+    with pytest.raises(AotFormatError, match="gated fragment 0x20"):
+        s.keys()
