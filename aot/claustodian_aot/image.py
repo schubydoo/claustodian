@@ -84,6 +84,21 @@ class Image:
     def u32(self, offset: int) -> int:
         return struct.unpack_from("<I", self.data, offset)[0]
 
+    def u64(self, offset: int) -> int:
+        return struct.unpack_from("<Q", self.data, offset)[0]
+
+    def code_segment(self) -> Segment:
+        """The executable segment that holds the compiled JavaScript: the one large executable
+        segment above the header."""
+        header = self.vaddr_of(self.header)
+        assert header is not None  # _is_header requires a mapped header
+        found = [
+            s for s in self.segments if s.flags & 1 and s.size > 0x1000000 and s.vaddr > header
+        ]
+        if len(found) != 1:
+            raise AotFormatError(f"expected one code segment, found {len(found)}")
+        return found[0]
+
     def offset_of(self, vaddr: int) -> int | None:
         for s in self.segments:
             if s.vaddr <= vaddr < s.vaddr + s.size:

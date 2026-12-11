@@ -63,7 +63,7 @@ npm run validate
 If you change `aot/`, also run its Python gates from that directory:
 
 ```bash
-python3 -m venv .venv && .venv/bin/pip install --require-hashes -r requirements-dev.txt
+python3 -m venv .venv && .venv/bin/pip install --require-hashes -r requirements.txt -r requirements-dev.txt
 .venv/bin/python -m pytest
 .venv/bin/python -m ruff check && .venv/bin/python -m ruff format --check
 ```
