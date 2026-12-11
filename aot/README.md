@@ -18,6 +18,10 @@ Python reader for them. The lanes do not call it yet.
   the machine code. It ports the JS rules in `scripts/settings-schema.ts` and gives `config_key`
   records in the same form as `binary-cache/`. It does not descend into the value of a record
   (`Te(n(), u({...}))`), which it knows by the class whose `type` getter returns "record".
+- `claustodian_aot/flags.py` reads the CLI flags that commander registers, with their descriptions
+  and the hidden flags, from the machine code. It ports the JS registration, description and
+  hidden-flag rules in `scripts/extract-bundle.ts`. It gives `cli_flag` records with the
+  `registration` evidence, in the same form as `binary-cache/`.
 
 The string and template readers throw on any layout they do not recognize. Downstream, a guessed value reads as a
 real symbol or as a removal.
