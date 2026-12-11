@@ -89,6 +89,28 @@ def index_define_key(table_keys: tuple, r10: int):
     return table_keys[i] if 0 <= i < len(table_keys) else None
 
 
+def cell_strings(image: Image, cell: int) -> list | None:
+    """The string elements of a constant array cell, or None if the cell is no such array. An
+    element that is not a string constant is None."""
+    sub = image.subheader
+    at = sub + image.u32(sub + 0x214) + cell
+    if not 0 <= at <= len(image.data) - 4:
+        return None
+    a = sub + image.u32(sub + 0x20C) + image.u32(at) * 8
+    if not 0 <= a <= len(image.data) - 16:
+        return None
+    n, tag, n2, n3 = struct.unpack_from("<IIII", image.data, a)
+    if not (tag == 0x48 and n == n2 == n3 and 0 < n < 100000) or a + 16 + 8 * n > len(image.data):
+        return None
+    out = []
+    for k in range(n):
+        v = image.u64(a + 16 + 8 * k)
+        i = (v >> 3) - 1
+        string = v and v & 7 == 0 and 0 <= i < image.constant_count
+        out.append(image.constant(i).text if string else None)
+    return out
+
+
 def merge_ghosts(a_state: dict, b_state: dict) -> dict:
     """Values that a call dropped, where two paths meet: keep a value that one path has or that
     both paths agree on."""
@@ -112,9 +134,6 @@ class Corpus:
             t = templates[i]
             if t.kind == 0:
                 self.templates[i] = t
-        sub = image.subheader
-        self.cell_table = sub + image.u32(sub + 0x214)
-        self.cell_base = image.u32(sub + 0x20C)
         self.objects: dict[int, list] = {}  # alloc site -> [template, {slot offset: value}]
         self.extra: dict[int, list] = {}  # alloc site -> [(name, value)] defined later
         self.arrays: dict[int, list] = {}
@@ -139,23 +158,7 @@ class Corpus:
         return self.image.record(r) if 0 < r < self.image.record_count else None
 
     def cell_aggregate(self, cell: int) -> list | None:
-        """The string elements of a constant array cell, or None if the cell is no such array."""
-        img = self.image
-        at = self.cell_table + cell
-        if not 0 <= at <= len(img.data) - 4:
-            return None
-        a = img.subheader + self.cell_base + img.u32(at) * 8
-        if not 0 <= a <= len(img.data) - 16:
-            return None
-        n, tag, n2, n3 = struct.unpack_from("<IIII", img.data, a)
-        if not (tag == 0x48 and n == n2 == n3 and 0 < n < 100000) or a + 16 + 8 * n > len(img.data):
-            return None
-        out = []
-        for k in range(n):
-            v = img.u64(a + 16 + 8 * k)
-            i = (v >> 3) - 1
-            out.append(self.constant(i) if v and v & 7 == 0 else None)
-        return out
+        return cell_strings(self.image, cell)
 
     # --- what a call does to the registers ---
 

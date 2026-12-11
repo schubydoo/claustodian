@@ -28,6 +28,7 @@ from claustodian_aot.commands import Commands
 from claustodian_aot.corpus import Corpus
 from claustodian_aot.flags import Flags
 from claustodian_aot.image import Image
+from claustodian_aot.mods import records as mod_records
 from claustodian_aot.registries import Betas, hook_events, models
 from claustodian_aot.settings import Settings
 from claustodian_aot.templates import Templates
@@ -146,3 +147,11 @@ def test_corpus_matches_its_pin(build):
         assert [len(v) for v in registries.values()] == pin["registries"]
         digest = hashlib.sha256(json.dumps(registries, sort_keys=True).encode()).hexdigest()
         assert digest == pin["registriesSha256"]
+    compared = Argv(image, scan.code, scan.h).helper_compares()
+    mod = mod_records(image, corpus, compared)
+    assert {"$.ui.toast", "$.command.run"} <= set(mod["modMethods"])
+    assert "tool.call" in mod["modEvents"]
+    if pin:
+        assert [len(v) for v in mod.values()] == pin["mods"]
+        digest = hashlib.sha256(json.dumps(mod, sort_keys=True).encode()).hexdigest()
+        assert digest == pin["modsSha256"]
