@@ -863,14 +863,15 @@
       "first_seen": "2.1.30",
       "removed_in": null,
       "status": "active",
-      "provenance": "binary",
+      "provenance": "changelog",
       "confidence": "high",
       "description": "Fixed port for OAuth callback (for servers requiring pre-registered redirect URIs)",
-      "description_source": "help",
-      "source_url": null,
+      "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "cli",
+      "description_source": "binary",
       "scopes": [
-        "mcp add"
+        "mcp add",
+        "mcp xaa setup"
       ]
     },
     {
@@ -966,7 +967,8 @@
       "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "cli",
       "scopes": [
-        "mcp add"
+        "mcp add",
+        "mcp xaa setup"
       ]
     },
     {
@@ -983,7 +985,8 @@
       "category": "cli",
       "scopes": [
         "mcp add",
-        "mcp add-json"
+        "mcp add-json",
+        "mcp xaa setup"
       ]
     },
     {
@@ -1181,11 +1184,11 @@
       "first_seen": "2.1.224",
       "removed_in": null,
       "status": "active",
-      "provenance": "docs",
+      "provenance": "changelog",
       "confidence": "high",
       "description": "Write each spawn request's work order and hook stderr to disk. Debug only; never set in production.",
       "description_source": "docs",
-      "source_url": "https://code.claude.com/docs/en/self-hosted-environments-reference.md",
+      "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "cli",
       "scopes": [
         "self-hosted-runner orchestrator"
@@ -1617,6 +1620,7 @@
       },
       "scopes": [
         "install",
+        "mcp xaa login",
         "plugin init",
         "plugin tag"
       ]
@@ -1799,11 +1803,11 @@
       "first_seen": "2.1.224",
       "removed_in": null,
       "status": "active",
-      "provenance": "docs",
+      "provenance": "changelog",
       "confidence": "high",
       "description": "Directory of lifecycle hook scripts. See Lifecycle hooks.",
       "description_source": "docs",
-      "source_url": "https://code.claude.com/docs/en/self-hosted-environments-reference.md",
+      "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "cli",
       "scopes": [
         "self-hosted-runner",
@@ -1936,6 +1940,21 @@
       "category": "cli-internal",
       "scopes": [
         "plugin eval init"
+      ]
+    },
+    {
+      "symbol": "--issuer",
+      "type": "cli_flag",
+      "first_seen": "2.1.83",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "cli",
+      "scopes": [
+        "mcp xaa setup"
       ]
     },
     {
@@ -3138,12 +3157,12 @@
       "first_seen": "1.0.124",
       "removed_in": null,
       "status": "active",
-      "provenance": "binary",
+      "provenance": "changelog",
       "confidence": "high",
       "description": "Use remote WebSocket endpoint for SDK I/O streaming (only with -p and stream-json format)",
-      "description_source": "binary",
-      "source_url": null,
-      "category": "cli-internal"
+      "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
+      "category": "cli-internal",
+      "description_source": "binary"
     },
     {
       "symbol": "--session-id",
@@ -3384,7 +3403,7 @@
       "confidence": "medium",
       "description": "API-side task budget in tokens (output_config.task_budget)",
       "source_url": null,
-      "category": "cli",
+      "category": "cli-internal",
       "description_source": "binary"
     },
     {
@@ -9674,8 +9693,9 @@
       "removed_in": null,
       "status": "active",
       "provenance": "binary",
-      "confidence": "medium",
-      "description": "",
+      "confidence": "high",
+      "description": "Invokes an MCP tool via the subprocess MCP client without a model turn. No permission check (control channel is trusted, same as other subtypes). SDK-type MCP servers (config.type === \"sdk\") are rejected — they are caller-provided, so the caller can invoke them directly without the subprocess round-trip. Result content passes through the same processing as model-turn MCP calls. Session expiry is not retried automatically; callers can mcp_reconnect and retry. UrlElicitationRequired (-32042) tries Elicitation hooks; if no hook resolves, the call errors with the URL in the message — open it out-of-band, then retry mcp_call. STAGED calls (input_files/output_files declared) additionally stage lane rows in/out around the call — see the input_files describe. Staged failures come back as a success-subtype response whose staging field carries a typed error_code; subtype:error is emitted only when the call could not be attempted at all (server not connected, kill switch, dispatch failure) and means nothing ran. A target server that is not yet connected is brought up on demand: dispatch runs the deferred plugin/MCP startup resolution (the work a first model turn would have done) and waits up to 30s — shortened by expires_at when that is sooner — for the server to connect before answering \"MCP server not connected\", so a dispatch that races plugin startup (e.g. after an idle-wake reattach) succeeds instead of failing until a turn runs. Standard RPC semantics: a redelivered request_id supersedes the in-flight run (it is aborted and its response suppressed — exactly one response per request_id); conversion is idempotent, so re-running is safe. Cancellable via control_cancel_request.",
+      "description_source": "binary",
       "source_url": null,
       "category": "control-protocol",
       "family": "control_request",
@@ -17461,11 +17481,11 @@
       "first_seen": "2.1.224",
       "removed_in": null,
       "status": "active",
-      "provenance": "docs",
+      "provenance": "changelog",
       "confidence": "high",
       "description": "Anthropic API base URL for session-scoped calls",
       "description_source": "docs",
-      "source_url": "https://code.claude.com/docs/en/self-hosted-environments-configuration.md",
+      "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "claude-code"
     },
     {
@@ -18887,6 +18907,18 @@
       "category": "runtime"
     },
     {
+      "symbol": "NODE_OPTIONS",
+      "type": "env_var",
+      "first_seen": "0.2.51",
+      "removed_in": null,
+      "status": "active",
+      "provenance": "changelog",
+      "confidence": "high",
+      "description": "",
+      "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
+      "category": "runtime"
+    },
+    {
       "symbol": "NO_COLOR",
       "type": "env_var",
       "first_seen": "2.1.98",
@@ -19626,11 +19658,12 @@
       "type": "env_var",
       "first_seen": "1.0.98",
       "removed_in": null,
-      "status": "needs_review",
-      "provenance": "binary",
-      "confidence": "medium",
-      "description": "",
-      "source_url": null,
+      "status": "active",
+      "provenance": "changelog",
+      "confidence": "high",
+      "description": "The Anthropic API address for session-scoped calls. If your wrapper rebuilds the child's environment, carry both variables over.",
+      "description_source": "docs",
+      "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "other"
     },
     {

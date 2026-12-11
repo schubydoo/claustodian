@@ -1124,7 +1124,7 @@
       "symbol": "generate_session_title",
       "family": "control_request",
       "first_seen": "2.1.74",
-      "last_seen": "2.1.270",
+      "last_seen": "2.1.337",
       "removed_in": null,
       "direction_eras": [
         {
@@ -1805,6 +1805,32 @@
       "admitted_at_first_seen": "dispatch"
     },
     {
+      "symbol": "launch_fork",
+      "family": "control_request",
+      "first_seen": "2.1.329",
+      "last_seen": "2.1.337",
+      "removed_in": null,
+      "direction_eras": [
+        {
+          "from": "2.1.329",
+          "value": null
+        }
+      ],
+      "description_eras": [
+        {
+          "from": "2.1.329",
+          "value": ""
+        }
+      ],
+      "evidence_eras": [
+        {
+          "from": "2.1.329",
+          "value": "dispatch"
+        }
+      ],
+      "admitted_at_first_seen": "dispatch"
+    },
+    {
       "symbol": "list_cloud_sessions",
       "family": "control_request",
       "first_seen": "2.1.307",
@@ -1991,7 +2017,27 @@
       "description_eras": [
         {
           "from": "2.1.116",
-          "value": ""
+          "value": "Invokes an MCP tool via the subprocess MCP client without a model turn. No permission check (control channel is trusted, same as other subtypes). SDK-type MCP servers (config.type === \"sdk\") are rejected — they are caller-provided, so the caller can invoke them directly without the subprocess round-trip. Result content passes through the same processing as model-turn MCP calls. Session expiry is not retried automatically; callers can mcp_reconnect and retry. UrlElicitationRequired (-32042) tries Elicitation hooks; if no hook resolves, the call errors with the URL in the message — open it out-of-band, then retry mcp_call."
+        },
+        {
+          "from": "2.1.206",
+          "value": "Invokes an MCP tool via the subprocess MCP client without a model turn. No permission check (control channel is trusted, same as other subtypes). SDK-type MCP servers (config.type === \"sdk\") are rejected — they are caller-provided, so the caller can invoke them directly without the subprocess round-trip. Result content passes through the same processing as model-turn MCP calls. Session expiry is not retried automatically; callers can mcp_reconnect and retry. UrlElicitationRequired (-32042) tries Elicitation hooks; if no hook resolves, the call errors with the URL in the message — open it out-of-band, then retry mcp_call. STAGED calls (input_files/output_files declared) additionally stage lane rows in/out around the call — see the input_files describe. Staged failures come back as a success-subtype response whose staging field carries a typed error_code; subtype:error is emitted only when the call could not be attempted at all (server not connected, kill switch, dispatch failure) and means nothing ran. Standard RPC semantics: a redelivered request_id supersedes the in-flight run (it is aborted and its response suppressed — exactly one response per request_id); conversion is idempotent, so re-running is safe. Cancellable via control_cancel_request."
+        },
+        {
+          "from": "2.1.211",
+          "value": "Invokes an MCP tool via the subprocess MCP client without a model turn. No permission check (control channel is trusted, same as other subtypes). SDK-type MCP servers (config.type === \"sdk\") are rejected — they are caller-provided, so the caller can invoke them directly without the subprocess round-trip. Result content passes through the same processing as model-turn MCP calls. Session expiry is not retried automatically; callers can mcp_reconnect and retry. UrlElicitationRequired (-32042) tries Elicitation hooks; if no hook resolves, the call errors with the URL in the message — open it out-of-band, then retry mcp_call. STAGED calls (input_files/output_files declared) additionally stage lane rows in/out around the call — see the input_files describe. Staged failures come back as a success-subtype response whose staging field carries a typed error_code; subtype:error is emitted only when the call could not be attempted at all (server not connected, kill switch, dispatch failure) and means nothing ran. A target server that is not yet connected is brought up on demand: dispatch runs the deferred plugin/MCP startup resolution (the work a first model turn would have done) and waits up to 30s — shortened by expires_at when that is sooner — for the server to connect before answering \"MCP server not connected\", so a dispatch that races plugin startup (e.g. after an idle-wake reattach) succeeds instead of failing until a turn runs. Standard RPC semantics: a redelivered request_id supersedes the in-flight run (it is aborted and its response suppressed — exactly one response per request_id); conversion is idempotent, so re-running is safe. Cancellable via control_cancel_request."
+        },
+        {
+          "from": "2.1.301",
+          "value": "Invokes an MCP tool via the subprocess MCP client without a model turn. No permission check (control channel is trusted, same as other subtypes). SDK-type MCP servers (config.type === \"sdk\") are rejected — they are caller-provided, so the caller can invoke them directly without the subprocess round-trip. Result content passes through the same processing as model-turn MCP calls, unless result_not_for_model is set. Session expiry is not retried automatically; callers can mcp_reconnect and retry. UrlElicitationRequired (-32042) tries Elicitation hooks; if no hook resolves, the call errors with the URL in the message — open it out-of-band, then retry mcp_call. STAGED calls (input_files/output_files declared) additionally stage lane rows in/out around the call — see the input_files describe. Staged failures come back as a success-subtype response whose staging field carries a typed error_code; subtype:error is emitted only when the call could not be attempted at all (server not connected, kill switch, dispatch failure) and means nothing ran. A target server that is not yet connected is brought up on demand: dispatch runs the deferred plugin/MCP startup resolution (the work a first model turn would have done) and waits up to 30s — shortened by expires_at when that is sooner — for the server to connect before answering \"MCP server not connected\", so a dispatch that races plugin startup (e.g. after an idle-wake reattach) succeeds instead of failing until a turn runs. Standard RPC semantics: a redelivered request_id supersedes the in-flight run (it is aborted and its response suppressed — exactly one response per request_id); conversion is idempotent, so re-running is safe. Cancellable via control_cancel_request."
+        },
+        {
+          "from": "2.1.319",
+          "value": "Invokes an MCP tool via the subprocess MCP client without a model turn. No permission check (control channel is trusted, same as other subtypes) unless check_permissions is set. SDK-type MCP servers (config.type === \"sdk\") are rejected — they are caller-provided, so the caller can invoke them directly without the subprocess round-trip. Result content passes through the same processing as model-turn MCP calls, unless result_not_for_model is set. Session expiry is not retried automatically; callers can mcp_reconnect and retry. UrlElicitationRequired (-32042) tries Elicitation hooks; if no hook resolves, the call errors with the URL in the message — open it out-of-band, then retry mcp_call. STAGED calls (input_files/output_files declared) additionally stage lane rows in/out around the call — see the input_files describe. Staged failures come back as a success-subtype response whose staging field carries a typed error_code; subtype:error is emitted only when the call could not be attempted at all (server not connected, kill switch, dispatch failure) and means nothing ran. A target server that is not yet connected is brought up on demand: dispatch runs the deferred plugin/MCP startup resolution (the work a first model turn would have done) and waits up to 30s — shortened by expires_at when that is sooner — for the server to connect before answering \"MCP server not connected\", so a dispatch that races plugin startup (e.g. after an idle-wake reattach) succeeds instead of failing until a turn runs. Standard RPC semantics: a redelivered request_id supersedes the in-flight run (it is aborted and its response suppressed — exactly one response per request_id); conversion is idempotent, so re-running is safe. Cancellable via control_cancel_request."
+        },
+        {
+          "from": "2.1.323",
+          "value": "Invokes an MCP tool via the subprocess MCP client without a model turn. No permission check (control channel is trusted, same as other subtypes) unless check_permissions is set. In a cloud session, tools on the user's own computer or browser are rejected. SDK-type MCP servers (config.type === \"sdk\") are rejected — they are caller-provided, so the caller can invoke them directly without the subprocess round-trip. Result content passes through the same processing as model-turn MCP calls, unless result_not_for_model is set. Session expiry is not retried automatically; callers can mcp_reconnect and retry. UrlElicitationRequired (-32042) tries Elicitation hooks; if no hook resolves, the call errors with the URL in the message — open it out-of-band, then retry mcp_call. STAGED calls (input_files/output_files declared) additionally stage lane rows in/out around the call — see the input_files describe. Staged failures come back as a success-subtype response whose staging field carries a typed error_code; subtype:error is emitted only when the call could not be attempted at all (server not connected, kill switch, dispatch failure) and means nothing ran. A target server that is not yet connected is brought up on demand: dispatch runs the deferred plugin/MCP startup resolution (the work a first model turn would have done) and waits up to 30s — shortened by expires_at when that is sooner — for the server to connect before answering \"MCP server not connected\", so a dispatch that races plugin startup (e.g. after an idle-wake reattach) succeeds instead of failing until a turn runs. Standard RPC semantics: a redelivered request_id supersedes the in-flight run (it is aborted and its response suppressed — exactly one response per request_id); conversion is idempotent, so re-running is safe. Cancellable via control_cancel_request."
         }
       ],
       "evidence_eras": [
@@ -2255,24 +2301,24 @@
     {
       "symbol": "mcp_tasks_changed",
       "family": "control_request",
-      "first_seen": "2.1.323",
+      "first_seen": "2.1.288",
       "last_seen": "2.1.337",
       "removed_in": null,
       "direction_eras": [
         {
-          "from": "2.1.323",
+          "from": "2.1.288",
           "value": null
         }
       ],
       "description_eras": [
         {
-          "from": "2.1.323",
+          "from": "2.1.288",
           "value": ""
         }
       ],
       "evidence_eras": [
         {
-          "from": "2.1.323",
+          "from": "2.1.288",
           "value": "dispatch"
         }
       ],
@@ -2413,24 +2459,50 @@
     {
       "symbol": "prefetch_attachments",
       "family": "control_request",
-      "first_seen": "2.1.282",
-      "last_seen": "2.1.286",
+      "first_seen": "2.1.281",
+      "last_seen": "2.1.337",
       "removed_in": null,
       "direction_eras": [
         {
-          "from": "2.1.282",
+          "from": "2.1.281",
           "value": null
         }
       ],
       "description_eras": [
         {
-          "from": "2.1.282",
+          "from": "2.1.281",
           "value": ""
         }
       ],
       "evidence_eras": [
         {
-          "from": "2.1.282",
+          "from": "2.1.281",
+          "value": "dispatch"
+        }
+      ],
+      "admitted_at_first_seen": "dispatch"
+    },
+    {
+      "symbol": "prepare_turn",
+      "family": "control_request",
+      "first_seen": "2.1.287",
+      "last_seen": "2.1.289",
+      "removed_in": null,
+      "direction_eras": [
+        {
+          "from": "2.1.287",
+          "value": null
+        }
+      ],
+      "description_eras": [
+        {
+          "from": "2.1.287",
+          "value": ""
+        }
+      ],
+      "evidence_eras": [
+        {
+          "from": "2.1.287",
           "value": "dispatch"
         }
       ],
@@ -3099,6 +3171,58 @@
       "admitted_at_first_seen": "both"
     },
     {
+      "symbol": "send_task_message",
+      "family": "control_request",
+      "first_seen": "2.1.286",
+      "last_seen": "2.1.337",
+      "removed_in": null,
+      "direction_eras": [
+        {
+          "from": "2.1.286",
+          "value": null
+        }
+      ],
+      "description_eras": [
+        {
+          "from": "2.1.286",
+          "value": ""
+        }
+      ],
+      "evidence_eras": [
+        {
+          "from": "2.1.286",
+          "value": "dispatch"
+        }
+      ],
+      "admitted_at_first_seen": "dispatch"
+    },
+    {
+      "symbol": "set_attached_project",
+      "family": "control_request",
+      "first_seen": "2.1.318",
+      "last_seen": "2.1.337",
+      "removed_in": null,
+      "direction_eras": [
+        {
+          "from": "2.1.318",
+          "value": null
+        }
+      ],
+      "description_eras": [
+        {
+          "from": "2.1.318",
+          "value": ""
+        }
+      ],
+      "evidence_eras": [
+        {
+          "from": "2.1.318",
+          "value": "dispatch"
+        }
+      ],
+      "admitted_at_first_seen": "dispatch"
+    },
+    {
       "symbol": "set_chrome_browser_hints",
       "family": "control_request",
       "first_seen": "2.1.274",
@@ -3553,6 +3677,32 @@
         }
       ],
       "admitted_at_first_seen": "both"
+    },
+    {
+      "symbol": "set_spend_tags",
+      "family": "control_request",
+      "first_seen": "2.1.336",
+      "last_seen": "2.1.337",
+      "removed_in": null,
+      "direction_eras": [
+        {
+          "from": "2.1.336",
+          "value": null
+        }
+      ],
+      "description_eras": [
+        {
+          "from": "2.1.336",
+          "value": ""
+        }
+      ],
+      "evidence_eras": [
+        {
+          "from": "2.1.336",
+          "value": "dispatch"
+        }
+      ],
+      "admitted_at_first_seen": "dispatch"
     },
     {
       "symbol": "side_question",

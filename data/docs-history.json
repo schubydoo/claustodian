@@ -3465,6 +3465,10 @@
       {
         "from": "2.1.251",
         "description": "Make the managed allowlist the only one that applies. Claude Code then reads `allowedMcpServers` from managed settings alone and ignores allowlists in user, project, and local settings; `deniedMcpServers` still merges from every settings scope, so users can still block servers for themselves. Administrators set it so a user's own settings can't broaden what the managed allowlist permits."
+      },
+      {
+        "from": "2.1.337",
+        "description": "Make the managed allowlist the only one that applies. Users can still block servers with `deniedMcpServers` entries in their user settings."
       }
     ],
     "config_key:allowManagedPermissionRulesOnly": [
@@ -3999,6 +4003,12 @@
         "description": "Choose what this session does with messages arriving from your other Claude Code sessions. When no value applies, Claude Code decides per message from the two sessions' permission-mode classes."
       }
     ],
+    "config_key:customHeadersHelper": [
+      {
+        "from": "2.1.337",
+        "description": "Run your own command to generate HTTP headers, for a gateway that requires a short-lived token in an extra header. The command must print a JSON object of string values, such as `{\"X-Workspace-Token\": \"abc123\"}`. Sessions that get their provider from Claude Desktop's configuration or the Enterprise Admin Console ignore this key. Requires Claude Code v2.1.341 or later."
+      }
+    ],
     "config_key:defaultShell": [
       {
         "from": "2.1.226",
@@ -4031,12 +4041,22 @@
       {
         "from": "2.1.267",
         "description": "Block specific MCP servers. Claude Code refuses to load a matching server wherever it's defined, including plugin servers, servers passed with `--mcp-config`, servers from `managed-mcp.json`, servers from `managedMcpServers`, and the claude.ai connectors it fetches itself. In-process `type: \"sdk\"` servers are exempt; the app that started the session registers them."
+      },
+      {
+        "from": "2.1.337",
+        "description": "Block specific MCP servers. An entry in managed or user settings blocks a matching server that Claude Code loads itself. The entry can block servers from `managed-mcp.json` or `managedMcpServers`, and the claude.ai connectors Claude Code fetches itself."
       }
     ],
     "config_key:deniedModels": [
       {
         "from": "2.1.282",
         "description": "Block specific models, with or without an `availableModels` allowlist and even when that list permits them. Claude Code hides a blocked model from the `/model` picker, and the model can't be selected anywhere `availableModels` is enforced. A session on the Default option doesn't run a blocked model either, as Block specific models or versions describes. Requires Claude Code v2.1.283 or later."
+      }
+    ],
+    "config_key:desktopMcpServersListScope": [
+      {
+        "from": "2.1.337",
+        "description": "Choose where the desktop app checks the MCP servers people add to it against your managed `allowedMcpServers` and `deniedMcpServers` lists. Requires Claude Desktop v6.28899.2 or later."
       }
     ],
     "config_key:desktopSessionCleanupPeriodDays": [
@@ -4857,6 +4877,10 @@
       {
         "from": "2.1.268",
         "description": "Cap the effort level a session can use, leaving lower levels available. Any higher level runs at the cap instead, including one from `/effort`, the `/model` picker, `--effort`, `CLAUDE_CODE_EFFORT_LEVEL`, a skill's or subagent's `effort` frontmatter, or the model's own default. Claude Code applies the cap itself before each request, so it holds on every provider, including Amazon Bedrock, Google Cloud's Agent Platform, and Microsoft Foundry. Requires Claude Code v2.1.267 or later."
+      },
+      {
+        "from": "2.1.337",
+        "description": "Cap the effort level a session can use, leaving lower levels available. Requires Claude Code v2.1.267 or later."
       }
     ],
     "config_key:maxProseWidth": [
@@ -5173,6 +5197,10 @@
       {
         "from": "2.1.239",
         "description": "Add your organization's own text to the plugin trust warning Claude Code shows before installation, for example to confirm that plugins from your internal marketplace are vetted."
+      },
+      {
+        "from": "2.1.337",
+        "description": "Add your organization's own text to the plugin trust warning in the `/plugin` details pane, for example to confirm that plugins from your internal marketplace are vetted. On v2.1.339 or later, users who type `/plugin install` with `name@marketplace` or a git address see your text after the install succeeds."
       }
     ],
     "config_key:policyHelper": [
@@ -5447,6 +5475,10 @@
       {
         "from": "2.1.282",
         "description": "Declare the credential files and environment variables to protect from sandboxed commands. Each entry names a file `path` or a variable `name` and a `mode`: `deny` hides the credential inside the sandbox, and `mask` shows sandboxed commands a placeholder while the sandbox proxy substitutes the real value on outbound requests. Claude Code protects only the entries you list; there is no built-in credential deny list."
+      },
+      {
+        "from": "2.1.337",
+        "description": "Declare the credential files and environment variables to protect from sandboxed commands. Each entry names a file `path` or a variable `name` and a `mode`. `deny` hides the credential inside the sandbox, and `mask` shows sandboxed commands a placeholder while the sandbox proxy substitutes the real value on outbound requests."
       }
     ],
     "config_key:sandbox.credentials.allowPlaintextInject": [
@@ -5507,6 +5539,12 @@
       {
         "from": "2.1.282",
         "description": "Protect credential files or directories from sandboxed commands. With `\"mode\": \"deny\"`, Claude Code blocks reads of the path inside the sandbox, the same read block as `sandbox.filesystem.denyRead`. With `\"mode\": \"mask\"`, sandboxed commands on Linux and WSL2 read a sentinel copy of the file, and the sandbox proxy substitutes the real value on outbound requests to that entry's `injectHosts`; on macOS the file is unreadable inside the sandbox instead. `\"mode\": \"mask\"` requires Claude Code v2.1.221 or later."
+      }
+    ],
+    "config_key:sandbox.credentials.preset": [
+      {
+        "from": "2.1.337",
+        "description": "Choose whether sandboxed commands can read common credential locations, such as `~/.ssh` and `~/.aws`. Credentials hidden by default, on the sandboxing page, lists them. Requires Claude Code v2.1.341 or later."
       }
     ],
     "config_key:sandbox.credentials.sigv4": [
@@ -5597,6 +5635,10 @@
       {
         "from": "2.1.282",
         "description": "Control which paths sandboxed commands can read and write. By default they can write to the working directory, the per-user temp directory, and directories you add with `--add-dir`, `/add-dir`, or `permissions.additionalDirectories`, and can read the rest of the filesystem, including credential files. Widen or narrow that with the four path lists, or switch the filesystem layer off with `disabled`. See Filesystem isolation for the default boundaries."
+      },
+      {
+        "from": "2.1.337",
+        "description": "Control which paths sandboxed commands can read and write. By default they can write to the working directory, the per-user temp directory, and directories you add with `--add-dir`, `/add-dir`, or `permissions.additionalDirectories`. They can read most of the filesystem, including credential files that aren't hidden by default."
       }
     ],
     "config_key:sandbox.filesystem.allowManagedReadPathsOnly": [
@@ -5619,6 +5661,10 @@
       {
         "from": "2.1.334",
         "description": "Honor only the `allowRead` entries that come from managed settings. Claude Code still merges `denyRead` entries from every settings scope the session loads."
+      },
+      {
+        "from": "2.1.337",
+        "description": "Honor only the `allowRead` entries that come from managed settings. Claude Code still merges `denyRead` entries from every settings scope the session loads. If your organization sets Claude Desktop's `allowedWorkspaceFolders` policy, Desktop turns this key on in the settings it passes to Claude Code."
       }
     ],
     "config_key:sandbox.filesystem.allowRead": [
@@ -5633,6 +5679,10 @@
       {
         "from": "2.1.239",
         "description": "Re-open reading for specific paths inside a region that `denyRead` blocks, to build workspace-only read access. An exact or wildcard `denyRead` entry stays blocked inside a broader `allowRead`, as the overlap table shows. When a wildcard `denyRead` entry such as `~/**/.env` matches a directory, Claude Code blocks reads of its contents as well. Before v2.1.236 on macOS, Claude Code re-opened the paths a wildcard `denyRead` entry matched wherever a broader `allowRead` entry covered them, and left a matched directory's contents readable."
+      },
+      {
+        "from": "2.1.337",
+        "description": "Re-open reading for specific paths inside a region that `denyRead` blocks or that's hidden by default, for example to build workspace-only read access. An exact or wildcard `denyRead` entry stays blocked inside a broader `allowRead`, as the overlap table shows."
       }
     ],
     "config_key:sandbox.filesystem.allowWrite": [
@@ -5787,6 +5837,10 @@
       {
         "from": "2.1.239",
         "description": "Block domains for outbound traffic from sandboxed commands, using the same wildcard, port, and IPv6 syntax as `allowedDomains`. A denied domain stays blocked even when an `allowedDomains` entry matches it too."
+      },
+      {
+        "from": "2.1.337",
+        "description": "Block domains for outbound traffic from sandboxed commands, using the same wildcard, port, and IPv6 syntax as `allowedDomains`. A denied domain stays blocked even when an `allowedDomains` entry matches it too. A domain entry without a wildcard blocks only the exact host it names, so `bitbucket.org` doesn't block `ssh.bitbucket.org`, Bitbucket Cloud's SSH host. To block both and every other subdomain, list `bitbucket.org` and `*.bitbucket.org`."
       }
     ],
     "config_key:sandbox.network.httpProxyPort": [
@@ -6323,6 +6377,10 @@
       {
         "from": "2.1.282",
         "description": "Choose whether Claude Code uses the auto mode classifier to review shell commands in plan mode. With the default `true`, the classifier reviews each command during planning when auto mode is available and you see no prompt, except for critical-path removals. Set `false` to get a permission prompt for every command outside the built-in read-only set. Appears in `/config` as **Use auto mode during plan**."
+      },
+      {
+        "from": "2.1.337",
+        "description": "Choose whether Claude Code uses the auto mode classifier to review shell commands in plan mode. Appears in `/config` as **Use auto mode during plan**."
       }
     ],
     "config_key:verbose": [
@@ -7405,6 +7463,10 @@
       {
         "from": "2.1.282",
         "description": "Controls whether Claude Code asks the server to review auto mode actions. Set to `0` to use Claude Code's own classifier requests instead. On a direct connection to the Anthropic API, requires v2.1.281 or later. The linked section lists which sessions ask the server when the variable is unset, and from which version. Requires Claude Code v2.1.271 or later"
+      },
+      {
+        "from": "2.1.337",
+        "description": "Controls whether Claude Code asks the server to review auto mode actions. Set to `0` to stop asking the server. On a direct connection to the Anthropic API, requires v2.1.281 or later. The linked section lists which sessions ask the server when the variable is unset, and from which version. Requires Claude Code v2.1.271 or later. If your self-hosted runners run PR Steward, see what PR Steward needs from them"
       }
     ],
     "env_var:CLAUDE_CODE_AWS_CHAIN_RESOLVE_TIMEOUT_MS": [
@@ -7499,6 +7561,12 @@
         "description": "Removed in v2.1.186 and now a no-op. Previously set a separate timeout for the connect, TLS, and response-header phase of a streaming API request. Use `API_TIMEOUT_MS` instead. For the response-header phase of a streaming request, see `CLAUDE_STREAM_FIRST_BYTE_TIMEOUT_MS`"
       }
     ],
+    "env_var:CLAUDE_CODE_CUSTOM_HEADERS_HELPER_TTL_MS": [
+      {
+        "from": "2.1.337",
+        "description": "Interval in milliseconds after which Claude Code refreshes the headers from `customHeadersHelper`. Defaults to `300000`, or five minutes. Requires Claude Code v2.1.341 or later"
+      }
+    ],
     "env_var:CLAUDE_CODE_DEBUG_LOGS_DIR": [
       {
         "from": "2.1.201",
@@ -7573,6 +7641,12 @@
       {
         "from": "2.1.209",
         "description": "Set to `1` to disable the advisor tool. The `/advisor` command becomes unavailable, any configured `advisorModel` is ignored, and the `--advisor` flag is accepted but has no effect, so existing scripts that pass it continue to work without errors"
+      }
+    ],
+    "env_var:CLAUDE_CODE_DISABLE_AGENT_PROGRESS_SUMMARIES": [
+      {
+        "from": "2.1.337",
+        "description": "Set to `1` to stop the requests that write subagents' progress summaries, such as \"Running auth module tests\". Those requests have `query_source` set to `agent_summary` in the API request event. Subagents keep working without them. Overrides `agentProgressSummaries`: Agent SDK apps passing `true` get subagents' `task_progress` events without the `summary` field. Requires Claude Code v2.1.318 or later"
       }
     ],
     "env_var:CLAUDE_CODE_DISABLE_AGENT_VIEW": [
@@ -8745,6 +8819,10 @@
       {
         "from": "2.1.201",
         "description": "Set to `1` to make `/init` run an interactive setup flow. The flow asks which files to generate, including CLAUDE.md, skills, and hooks, before exploring the codebase and writing them. Without this variable, `/init` generates a CLAUDE.md automatically without prompting"
+      },
+      {
+        "from": "2.1.337",
+        "description": "Set to `1` to make `/init` run an interactive setup flow. The flow asks which files to generate, including CLAUDE.md, skills, and hooks, before exploring the codebase and writing them"
       }
     ],
     "env_var:CLAUDE_CODE_NONBLOCKING_STDOUT": [
@@ -9189,6 +9267,12 @@
         "description": "Minimum interval in milliseconds between checks of whether a usage limit was already lifted, while a request waits for that limit to reset with `CLAUDE_CODE_RETRY_WATCHDOG` set. When a check finds the limit lifted, the request goes out at once. Give a whole number in plain digits from `60000`, one minute, to `10800000`, three hours. Checks are made only for a claude.ai subscription's session or weekly limit while usage credits aren't in use, and not while `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` is set. When this variable is unset or its value is outside that range, no checks are made. Requires Claude Code v2.1.305 or later"
       }
     ],
+    "env_var:CLAUDE_CODE_RUNNER_FORWARDER_ORIGIN": [
+      {
+        "from": "2.1.337",
+        "description": "When set, the address of the runner's proxy-authorization listener. If your wrapper rebuilds the child's environment, carry this variable over. Requires v2.1.339 or later on the runner and child."
+      }
+    ],
     "env_var:CLAUDE_CODE_SAFE_MODE": [
       {
         "from": "2.1.201",
@@ -9275,6 +9359,10 @@
       {
         "from": "2.1.327",
         "description": "Set to `1` to run with a minimal system prompt and the Bash, file read, and file edit tools. MCP tools from `--mcp-config` are still available. OAuth tokens and keychain credentials aren't read, so for the Anthropic API, set `ANTHROPIC_API_KEY` or an `apiKeyHelper` in `--settings`. Equivalent to passing `--bare`"
+      },
+      {
+        "from": "2.1.337",
+        "description": "Set to `1` to run with a minimal system prompt and the Bash, file read, and file edit tools. MCP tools from `--mcp-config` are still available. For the Anthropic API, set `ANTHROPIC_API_KEY` in the environment or supply an `apiKeyHelper` in `--settings`. Equivalent to passing `--bare`"
       }
     ],
     "env_var:CLAUDE_CODE_SIMPLE_SYSTEM_PROMPT": [
@@ -9721,6 +9809,10 @@
       {
         "from": "2.1.330",
         "description": "Set to the number of milliseconds WebFetch keeps each fetched page cached. The default is `900000`, which is 15 minutes. Takes plain digits only; `0`, a decimal, or any other spelling keeps the default. Claude Code reads the value once per launch, so a change in a settings `env` block applies when you next launch `claude`. Requires Claude Code v2.1.233 or later"
+      },
+      {
+        "from": "2.1.337",
+        "description": "Set to the number of milliseconds WebFetch keeps each fetched page cached. The default is `900000`, which is 15 minutes. Takes plain digits only; `0`, a decimal, or any other spelling keeps the default. Claude Code reads the value once per launch, so a change in a settings `env` block applies when you next launch `claude`"
       }
     ],
     "env_var:CLAUDE_CODE_WEBFETCH_DEADLINE_MS": [
@@ -9733,6 +9825,10 @@
       {
         "from": "2.1.336",
         "description": "Upper bound in milliseconds on how long WebFetch waits with no data arriving before the fetch fails with a message such as `No data for 30s`. Set to `0` to turn this limit off. With `0` or a value above `60000`, a fetch can still time out after 60 seconds with no data. Requires Claude Code v2.1.333 or later"
+      },
+      {
+        "from": "2.1.337",
+        "description": "Upper bound in milliseconds on how long WebFetch waits with no data arriving before the fetch fails with a message such as `No data for 30s`. The default is `30000` on v2.1.336 or later. Set to `0` to turn this limit off. With `0` or a value above `60000`, a fetch can still time out after 60 seconds with no data. Requires Claude Code v2.1.333 or later"
       }
     ],
     "env_var:CLAUDE_CODE_WEB_SEARCH_REFILLS_PER_HOUR": [
@@ -9917,6 +10013,10 @@
       {
         "from": "2.1.314",
         "description": "Anthropic API base URL for session-scoped calls"
+      },
+      {
+        "from": "2.1.337",
+        "description": "The Anthropic API address for session-scoped calls. If your wrapper rebuilds the child's environment, carry both variables over. Wrappers receive `CLAUDE_RUNNER_API_BASE_URL` from runners on v2.1.339 or later."
       }
     ],
     "env_var:CLAUDE_RUNNER_ATTEMPT": [
@@ -10557,6 +10657,10 @@
       {
         "from": "2.1.220",
         "description": "Set to any non-empty value, such as `1`, to enable demo mode: hides your email and organization name from the header and `/status` output, and skips onboarding. **Setting it to `0` or `false` still enables demo mode**, unlike most on/off variables; unset the variable to turn it off. Useful when streaming or recording a session"
+      },
+      {
+        "from": "2.1.337",
+        "description": "Set to `1` to enable demo mode: hides your email and organization name from the header and `/status` output, and skips onboarding. Useful when streaming or recording a session"
       }
     ],
     "env_var:MAX_MCP_OUTPUT_TOKENS": [
@@ -11263,6 +11367,12 @@
         "description": "Seed persisted trust for each session's repository paths so repo-committed `permissions.allow` and `additionalDirectories` are honored. Set `false` to drop repo-committed permission grants and configure allow rules in the host config's `settings.json` instead; repository-committed `sandbox.*` settings still apply either way, which is why the repo-settings guard scans them regardless of this flag."
       }
     ],
+    "env_var:SESSION_INGRESS_URL": [
+      {
+        "from": "2.1.337",
+        "description": "The Anthropic API address for session-scoped calls. If your wrapper rebuilds the child's environment, carry both variables over. Wrappers receive `CLAUDE_RUNNER_API_BASE_URL` from runners on v2.1.339 or later."
+      }
+    ],
     "env_var:SLASH_COMMAND_TOOL_CHAR_BUDGET": [
       {
         "from": "2.1.201",
@@ -11431,6 +11541,10 @@
       {
         "from": "2.1.267",
         "description": "Override region for Claude Fable 5.1 when using Google Cloud's Agent Platform. Added in v2.1.257"
+      },
+      {
+        "from": "2.1.337",
+        "description": "Override region for Claude Fable 5.1 when using Google Cloud's Agent Platform"
       }
     ],
     "env_var:VERTEX_REGION_CLAUDE_FABLE_5_2": [
@@ -11491,6 +11605,12 @@
       {
         "from": "2.1.316",
         "description": "When a CLAUDE.md or `.claude/rules/*.md` file is loaded into context. Fires at session start and when files are lazily loaded during a session"
+      }
+    ],
+    "hook_event:Interrupt": [
+      {
+        "from": "2.1.337",
+        "description": "When an interrupt ends the main conversation's turn"
       }
     ],
     "hook_event:MessageDisplay": [
@@ -11777,6 +11897,10 @@
       {
         "from": "2.1.333",
         "description": "Fires when the engine composes a git text the model is to write (`kind`: `commit`, `pr`, `exemption`, `remedy`); `next(e)` resolves to `{ text }`."
+      },
+      {
+        "from": "2.1.337",
+        "description": "Fires when the engine composes a git text the model is to write (`kind`: `commit`, `pr`); `next(e)` resolves to `{ text }`."
       }
     ],
     "mod_event:command.describe": [
