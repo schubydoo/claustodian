@@ -26,6 +26,9 @@ Python reader for them. The lanes do not call it yet.
   hand. It ports the JS `argv-switch` and `argv` rules, and the usage-banner scopes of
   `scripts/argv-scopes.ts`. If one compare function of the flag has no banner, the scope is
   withheld.
+- `claustodian_aot/registries.py` reads the hook events, the models and the beta headers from the
+  corpus. It ports `scripts/hook-lane.ts`, `scripts/model-lane.ts` and `scripts/beta-lane.ts`,
+  with their floors.
 
 The string and template readers throw on any layout they do not recognize. Downstream, a guessed value reads as a
 real symbol or as a removal.

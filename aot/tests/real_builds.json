@@ -13,7 +13,9 @@
     "flags": 241,
     "flagsSha256": "ba649de9100576f4241733b0f5ff2245d020b996afd2ac6ae40e04a006a833be",
     "argv": 77,
-    "argvSha256": "7e2401d9f4d0a5666ef52d6383d38a853bdc42b81c32841f35cdd6f375722733"
+    "argvSha256": "7e2401d9f4d0a5666ef52d6383d38a853bdc42b81c32841f35cdd6f375722733",
+    "registries": [35, 24, 52],
+    "registriesSha256": "20c9ef49a0f4d05a04aed2ea1d802af3a12b57d775f1e87bcc5f887a673d4b8b"
   },
   "cbb5466c580f0d0dbff671571eba215867736d43af8e7b894446fd4393aac5b4": {
     "version": "2.1.340",
@@ -29,7 +31,9 @@
     "flags": 243,
     "flagsSha256": "dc23713e183bc950406a7277b6c8a48d9716b6edcad498e9f44632c0e3afcba7",
     "argv": 78,
-    "argvSha256": "5442edaba6cd5c19552a68f60a613bb6ca223e817bdcfef2ef24fadc23f3ff3d"
+    "argvSha256": "5442edaba6cd5c19552a68f60a613bb6ca223e817bdcfef2ef24fadc23f3ff3d",
+    "registries": [35, 24, 53],
+    "registriesSha256": "8c51a1d1819c015b1f8f0151a6fd03dc565b8353a84bee971637a74f5a050264"
   },
   "7ed575937424744e244f16560d71438c1f4e77f3d1487b24d153d2750eb4baaa": {
     "version": "2.1.341",
@@ -45,7 +49,9 @@
     "flags": 246,
     "flagsSha256": "4b6bdabdd62b17867c42f20950590a428dcd700e62df537bf0397c2b2b61a17d",
     "argv": 79,
-    "argvSha256": "90cdeaa58c61a0859342489bc2e0b616ea59700aa8dfa2e4000d509c5b77ab56"
+    "argvSha256": "90cdeaa58c61a0859342489bc2e0b616ea59700aa8dfa2e4000d509c5b77ab56",
+    "registries": [35, 24, 52],
+    "registriesSha256": "156323e02802faefdacdaa96add372ea5029568b6cf5fcb509edd1357e67a808"
   },
   "ae700e8ead0ca546017716bb07d708b13647de63e0cb9218eed14f3ec59139d6": {
     "version": "2.1.345",
@@ -61,6 +67,8 @@
     "flags": 248,
     "flagsSha256": "6584323aaf0610616fc7502b83be7bccefbb9267333e7a77145071dec3ccecae",
     "argv": 79,
-    "argvSha256": "90cdeaa58c61a0859342489bc2e0b616ea59700aa8dfa2e4000d509c5b77ab56"
+    "argvSha256": "90cdeaa58c61a0859342489bc2e0b616ea59700aa8dfa2e4000d509c5b77ab56",
+    "registries": [35, 24, 52],
+    "registriesSha256": "156323e02802faefdacdaa96add372ea5029568b6cf5fcb509edd1357e67a808"
   }
 }

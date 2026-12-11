@@ -1,0 +1,166 @@
+from types import SimpleNamespace
+
+import capstone
+import pytest
+
+from claustodian_aot.registries import Betas, RegistryError, hook_events, models
+from claustodian_aot.templates import Key
+
+LIST = ["PreToolUse", "PostToolUse", "Stop"]
+
+
+def corpus(arrays=None, cells=None, darrays=None, objects=None):
+    return {
+        "arrays": arrays or {},
+        "cells": cells or {},
+        "darrays": darrays or {},
+        "objects": objects or {},
+    }
+
+
+def s(text):
+    return ["s", text]
+
+
+def test_hook_list_is_the_largest_array_of_event_names():
+    c = corpus(
+        cells={"0x1": LIST, "0x2": ["PreToolUse", "PostToolUse"], "0x3": list(LIST)},
+        arrays={"0x4": [s("PreToolUse"), ["o", "0x9"]], "0x5": [s("Other")]},
+        darrays={"0x6": [s("PreToolUse")]},
+    )
+    assert hook_events(c) == sorted(LIST)
+
+
+def test_runner_labels_never_make_the_list():
+    c = corpus(cells={"0x1": LIST, "0x2": [*LIST, "Extra", "StatusLine"]})
+    with pytest.raises(RegistryError, match="Extra"):
+        hook_events(c)
+    c = corpus(cells={"0x1": LIST, "0x2": ["PreToolUse", "Stop", "StatusLine"]})
+    assert hook_events(c) == sorted(LIST)
+
+
+def test_hook_lists_that_disagree_or_are_missing_throw():
+    with pytest.raises(RegistryError, match="disagree"):
+        hook_events(corpus(cells={"0x1": LIST, "0x2": ["PreToolUse", "PostToolUse", "Start"]}))
+    with pytest.raises(RegistryError, match="no hook event list"):
+        hook_events(corpus(cells={"0x1": ["PreToolUse", "lower"]}))
+
+
+def entry(n, provider, display=None):
+    keys = [["id", s(f"claude-m-{n}"), 0], ["provider_ids", provider, 0]]
+    if display is not None:
+        keys.append(["display_name", display, 0])
+    return {"t": 1, "k": keys}
+
+
+def registry(extra=None):
+    objects = {}
+    for n in range(10):
+        objects[f"0x{n}1"] = entry(n, ["o", f"0x{n}2"], s(f"Model {n}"))
+        objects[f"0x{n}2"] = {"t": 2, "k": [["first_party", s(f"claude-m-{n}"), 0]]}
+    objects.update(extra or {})
+    return corpus(objects=objects)
+
+
+def test_models_read_the_registry():
+    got = models(
+        registry(
+            {
+                # The schema object: its display name is a call.
+                "0xa1": entry("s", ["C", "0x1", [], "0x2"], ["C", "0x3", [], "0x4"]),
+                # A null or a retirement date is no model.
+                "0xb1": entry("n", ["o", "0xb2"]),
+                "0xb2": {"t": 2, "k": [["first_party", ["i", 2], 0]]},
+                "0xc1": entry("d", ["o", "0xc2"]),
+                "0xc2": {"t": 2, "k": [["first_party", s("June 15, 2026"), 0]]},
+            }
+        )
+    )
+    assert len(got) == 10
+    assert got[0] == {"id": "claude-m-0", "name": "Model 0"}
+
+
+@pytest.mark.parametrize(
+    ("extra", "message"),
+    [
+        ({"0xa1": entry("x", ["C", "0x1", [], "0x2"], s("Lost"))}, "no readable first-party"),
+        (
+            {"0xa1": entry("x", ["o", "0xa2"]), "0xa2": {"t": 2, "k": [["first_party", None, 0]]}},
+            "first-party id None",
+        ),
+        (
+            {
+                "0xa1": entry("x", ["o", "0xa2"], ["C", "0x1", [], "0x2"]),
+                "0xa2": {"t": 2, "k": [["first_party", s("claude-m-1"), 0]]},
+            },
+            "display name",
+        ),
+        (
+            {
+                "0xa1": entry("x", ["o", "0xa2"], s("Other")),
+                "0xa2": {"t": 2, "k": [["first_party", s("claude-m-1"), 0]]},
+            },
+            "two display names",
+        ),
+    ],
+)
+def test_unreadable_model_entries_throw(extra, message):
+    with pytest.raises(RegistryError, match=message):
+        models(registry(extra))
+
+
+def test_a_short_model_registry_throws():
+    c = registry()
+    del c["objects"]["0x01"]
+    with pytest.raises(RegistryError, match="floor"):
+        models(c)
+
+
+VA = 0x1000
+# Each fixture object is an allocation call, then the stores into its slots.
+ALLOC = "e800000000"
+KOL = ALLOC + "48895818" + "c7400800000100" + "48895820" + "e800000000"  # rbx, rbx
+OTHER = ALLOC + "48895818" + "48894820" + "e800000000"  # rbx, rcx
+
+
+def betas(extra=None, code=""):
+    objects = {
+        f"0x{n}": {"t": 7, "k": [["name", s(f"beta_{n}"), 0], ["header", s(f"h-{n}"), 0]]}
+        for n in range(12)
+    }
+    objects["0xa0"] = {"t": 7, "k": [["name", s("beta_0"), 0], ["header", s("h-0"), 0]]}
+    objects["0xb0"] = {"t": 7, "k": [["name", s("kr"), 0], ["header", ["i", 2], 0]]}
+    objects.update(extra or {})
+    data = bytes.fromhex(code)
+    md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
+    reader = Betas.__new__(Betas)
+    reader.corpus = corpus(objects=objects)
+    reader.code = SimpleNamespace(disasm=lambda a, n: md.disasm(data[a - VA : a - VA + n], a))
+    keys = (Key(0x18, "name", 0), Key(0x20, "header", 0))
+    reader.templates = {7: SimpleNamespace(keys=keys)}
+    return reader
+
+
+def test_betas_pair_each_header_with_its_names():
+    got = betas().records()
+    assert len(got) == 12
+    assert got[0] == {"header": "h-0", "names": ["beta_0"]}
+
+
+def test_the_fallback_that_stores_one_register_twice_is_skipped():
+    unknown = {"t": 7, "k": [["name", None, 0], ["header", ["i", 0], 0]]}
+    assert len(betas({hex(VA): unknown}, KOL).records()) == 12
+    with pytest.raises(RegistryError, match="unreadable"):
+        betas({hex(VA): unknown}, OTHER).records()
+    with pytest.raises(RegistryError, match="unreadable"):
+        betas({"d0x5": unknown}, KOL).records()
+
+
+def test_bad_beta_shapes_throw():
+    with pytest.raises(RegistryError, match="registers"):
+        betas({"0xc0": {"t": 7, "k": [["name", s("Bad"), 0], ["header", s("h-x"), 0]]}}).records()
+    reader = betas()
+    for n in range(2):
+        del reader.corpus["objects"][f"0x{n}"]
+    with pytest.raises(RegistryError, match="floor"):
+        reader.records()
