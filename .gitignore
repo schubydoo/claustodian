@@ -24,3 +24,6 @@ data/catalog.json
 # Python bytecode (from running examples/*.py)
 __pycache__/
 *.pyc
+.pytest_cache/
+.ruff_cache/
+aot/.venv/

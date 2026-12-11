@@ -60,6 +60,14 @@ npm test
 npm run validate
 ```
 
+If you change `aot/`, also run its Python gates from that directory:
+
+```bash
+python3 -m venv .venv && .venv/bin/pip install --require-hashes -r requirements-dev.txt
+.venv/bin/python -m pytest
+.venv/bin/python -m ruff check && .venv/bin/python -m ruff format --check
+```
+
 `prettier --check` reads the working tree while CI reads the commit, so format
 before you stage, not after.
 

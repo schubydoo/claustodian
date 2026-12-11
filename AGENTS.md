@@ -30,6 +30,14 @@ npx prettier --check .    # CI gate; generated data is excluded
 npx tsc --noEmit
 ```
 
+The AOT lane in `aot/` is Python. Its gates run from that directory:
+
+```bash
+python3 -m venv .venv && .venv/bin/pip install --require-hashes -r requirements-dev.txt
+.venv/bin/python -m pytest
+.venv/bin/python -m ruff check && .venv/bin/python -m ruff format --check
+```
+
 Full regeneration — **the order is load-bearing, not alphabetical**:
 
 ```bash
@@ -65,6 +73,7 @@ this** — there is a reconciliation step that has to happen first.
 | `scripts/scrape-changelog.ts` | changelog + all lanes → `data/versions/*.json`                                                                                     |
 | `schema/symbol.schema.json`   | the record contract                                                                                                                |
 | `data/`                       | **generated** — never hand-edit                                                                                                    |
+| `aot/claustodian_aot/`        | Python reader for the native (AOT) builds, 2.1.339 and later. Not wired into the lanes yet                                         |
 | `site/index.html`             | the whole site, hand-written, no build step                                                                                        |
 
 Full detail: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
