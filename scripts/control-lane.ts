@@ -370,6 +370,12 @@ interface Candidate {
    * `<expr>.subtype` is some other family's handler and proves nothing here.
    */
   onRequestPath?: boolean;
+  /**
+   * For a dispatch candidate (a comparison or a `case` label against any
+   * `<expr>.subtype`): the function that holds it, or the program. See
+   * routingTableNames.
+   */
+  site?: Node;
 }
 
 /**
@@ -476,6 +482,22 @@ function collectCandidates(root: Node): ChunkCollection {
           evidence: 'dispatch',
           description: '',
           onRequestPath: dispatched.onRequestPath,
+          site: enclosingFunction(ancestors, root),
+        });
+      }
+      return;
+    }
+    // `switch(<expr>.subtype){case"name":…}`, which routingTableNames reads.
+    if (node.type === 'SwitchStatement' && isSubtypeMember(node.discriminant)) {
+      const site = enclosingFunction(ancestors, root);
+      for (const c of node.cases as Node[]) {
+        if (!isStringLiteral(c.test)) continue;
+        candidates.push({
+          symbol: c.test.value,
+          node: c,
+          evidence: 'dispatch',
+          description: '',
+          site,
         });
       }
       return;
@@ -553,6 +575,73 @@ function collectFromObject(
   }
 }
 
+const FUNCTION_TYPES = new Set([
+  'FunctionDeclaration',
+  'FunctionExpression',
+  'ArrowFunctionExpression',
+]);
+
+/** The nearest function that holds a node, or the program. */
+function enclosingFunction(ancestors: readonly Node[], root: Node): Node {
+  for (let i = ancestors.length - 1; i >= 0; i -= 1) {
+    const node = ancestors[i] as Node;
+    if (FUNCTION_TYPES.has(node.type)) return node;
+  }
+  return root;
+}
+
+/** `<expr>.subtype`, read structurally. */
+function isSubtypeMember(n: unknown): boolean {
+  return isNode(n) && n.type === 'MemberExpression' && (n.property as Node)?.name === 'subtype';
+}
+
+/**
+ * The extra names of the CLI's control-request ROUTING TABLE, a function that
+ * compares a request's `subtype` against most of the protocol. In 2.1.337 that is
+ * the host filter of a cloud-hosted session:
+ *   function St(e,o){…switch(e.subtype){case"initialize":…case"launch_fork":return{kind:"reject",…}…}}
+ * Its subtype is `e.subtype`, not `<expr>.request.subtype`, so the handler-path
+ * signal cannot admit its names. A union or a handler comparison admits the others,
+ * but none names `launch_fork`, `send_task_message` or `set_spend_tags`, which are
+ * control requests too.
+ *
+ * The table is the LARGEST function whose compared names are mostly `admitted`
+ * and that compares at least one name that is not. Only that one: the next such
+ * function in 2.1.337 is a transport's, whose extra name `error` is a response, not
+ * a request. A second such function more than half its size makes the choice
+ * unsound, so it throws. Read only from CONTROL_UNION_FLOOR, where `admitted`
+ * holds the unions.
+ */
+function routingTableNames(
+  candidates: readonly Candidate[],
+  admitted: ReadonlySet<string>,
+  version: string
+): Set<string> {
+  if (compareVersionsAsc(version, CONTROL_UNION_FLOOR) < 0) return new Set();
+  const bySite = new Map<Node, Set<string>>();
+  for (const c of candidates) {
+    if (c.site === undefined) continue;
+    const names = bySite.get(c.site) ?? new Set<string>();
+    names.add(c.symbol);
+    bySite.set(c.site, names);
+  }
+  const tables = [...bySite.values()]
+    .filter((names) => {
+      const known = [...names].filter((n) => admitted.has(n)).length;
+      return known * 2 > names.size && known < names.size;
+    })
+    .sort((a, b) => b.size - a.size);
+  const [table, next] = tables;
+  if (table === undefined) return new Set();
+  if (next !== undefined && next.size * 2 > table.size) {
+    throw new Error(
+      `control lane: two subtype routing tables at ${version} (${table.size} and ${next.size} ` +
+        'names) could each add control requests. Refusing to pick one.'
+    );
+  }
+  return new Set([...table].filter((n) => !admitted.has(n)));
+}
+
 /**
  * `<expr>.subtype === "name"` in either operand order, with the member path so
  * the caller can tell a control-request handler from any other family's.
@@ -595,8 +684,23 @@ function ownDescription(ancestors: readonly Node[]): string {
   if ((member.property as Node)?.name !== 'describe') return '';
   const call = ancestors[ancestors.length - 3];
   if (!call || call.type !== 'CallExpression') return '';
-  const first = (call.arguments as unknown[])[0];
-  return isStringLiteral(first) ? first.value : '';
+  return joinedString((call.arguments as unknown[])[0]) ?? '';
+}
+
+/**
+ * A string literal, a template with no `${…}`, or a `+` join of them. 2.1.337
+ * describes `mcp_call` as `"…"+'…'+"…"`. Anything else is not one fixed text.
+ */
+function joinedString(n: unknown): string | undefined {
+  if (isStringLiteral(n)) return n.value;
+  if (!isNode(n)) return undefined;
+  if (n.type === 'TemplateLiteral' && (n.expressions as unknown[]).length === 0) {
+    return ((n.quasis as Node[])[0]?.value as { cooked?: string }).cooked;
+  }
+  if (n.type !== 'BinaryExpression' || n.operator !== '+') return undefined;
+  const left = joinedString(n.left);
+  const right = joinedString(n.right);
+  return left === undefined || right === undefined ? undefined : left + right;
 }
 
 /**
@@ -916,8 +1020,13 @@ export function extractControlMessages(
   // Positive admission. Everything else carrying a `subtype` key — system
   // messages, control responses, result-message enums, telemetry payloads — is
   // absent because nothing proves it belongs, not because it was filtered out.
+  const routed = routingTableNames(
+    candidates,
+    new Set([...controlMembers, ...requestDispatched]),
+    version
+  );
   const belongs = (symbol: string): boolean =>
-    controlMembers.has(symbol) || requestDispatched.has(symbol);
+    controlMembers.has(symbol) || requestDispatched.has(symbol) || routed.has(symbol);
 
   // Which side of that union admitted it. Recorded per symbol because it is the
   // only place the distinction exists: downstream, `evidence` has already

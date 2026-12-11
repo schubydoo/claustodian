@@ -969,3 +969,62 @@ describe('extractControlMessages', () => {
     });
   });
 });
+
+describe('extractControlMessages — the routing table', () => {
+  // A host filter that switches on a plain `e.subtype`, as 2.1.337 writes it.
+  const table =
+    'function St(e,o){switch(e.subtype){case"initialize":case"set_model":return 1;' +
+    'case"hook_callback":case"can_use_tool":return 2;case"launch_fork":return{kind:"reject"}}}';
+
+  it('admits the extra names of the largest mostly-control routing table', () => {
+    const found = bySymbol(extractControlMessages(`${bundle({})}\n${table}`, '2.1.337'));
+    expect(found.get('launch_fork')?.admittedBy).toBe('dispatch');
+    expect(found.get('launch_fork')?.evidence).toBe('dispatch');
+    // A system-message handler on a plain `.subtype` still proves nothing.
+    expect(found.has('api_error')).toBe(false);
+  });
+
+  it('admits nothing from a table that is mostly other names', () => {
+    const other =
+      'function N(m){switch(m.subtype){case"initialize":return 1;case"api_error":case"init":case"status":return 2}}';
+    const found = bySymbol(extractControlMessages(`${bundle({})}\n${other}`, '2.1.337'));
+    expect(found.has('init')).toBe(false);
+    expect(found.has('status')).toBe(false);
+  });
+
+  it('reads only the largest table', () => {
+    const big = table.replace(
+      'case"launch_fork"',
+      'case"remote_control":case"add_directory":case"launch_fork"'
+    );
+    const small =
+      'function F(e){if(e.subtype==="initialize"||e.subtype==="set_model"||e.subtype==="error")return 1}';
+    const found = bySymbol(extractControlMessages(`${bundle({})}\n${big}\n${small}`, '2.1.337'));
+    expect(found.has('launch_fork')).toBe(true);
+    expect(found.has('error')).toBe(false);
+    // Against the smaller `table`, `F` is more than half its size: not a sound choice.
+    expect(() => extractControlMessages(`${bundle({})}\n${table}\n${small}`, '2.1.337')).toThrow(
+      /two subtype routing tables/
+    );
+  });
+
+  it('reads no table below the union floor', () => {
+    const found = bySymbol(
+      extractControlMessages(`${bundle({ split: false })}\n${table}`, '2.1.50')
+    );
+    expect(found.has('launch_fork')).toBe(false);
+  });
+});
+
+describe('extractControlMessages — a joined description', () => {
+  it('reads a description joined from string literals, as 2.1.337 describes mcp_call', () => {
+    const src =
+      `${bundle({})}\nvar M=Ee(()=>Se({subtype:xt("mcp_call"),x:$()}).describe("Invokes a tool. "+'No checks. '+\`Done.\`));` +
+      '\nvar Q=Ee(()=>Se({subtype:xt("set_color"),x:$()}).describe("A "+n));' +
+      '\nfunction h2(e){if(e.request.subtype==="mcp_call")return 1;if(e.request.subtype==="set_color")return 2}';
+    const found = bySymbol(extractControlMessages(src, '2.1.337'));
+    expect(found.get('mcp_call')?.description).toBe('Invokes a tool. No checks. Done.');
+    // A join with a name in it is not one fixed text.
+    expect(found.get('set_color')?.description).toBe('');
+  });
+});
