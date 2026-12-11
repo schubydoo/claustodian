@@ -22,6 +22,10 @@ Python reader for them. The lanes do not call it yet.
   and the hidden flags, from the machine code. It ports the JS registration, description and
   hidden-flag rules in `scripts/extract-bundle.ts`. It gives `cli_flag` records with the
   `registration` evidence, in the same form as `binary-cache/`.
+- `claustodian_aot/argv.py` reads the flags that the code compares against its arguments by
+  hand. It ports the JS `argv-switch` and `argv` rules, and the usage-banner scopes of
+  `scripts/argv-scopes.ts`. If one compare function of the flag has no banner, the scope is
+  withheld.
 
 The string and template readers throw on any layout they do not recognize. Downstream, a guessed value reads as a
 real symbol or as a removal.
