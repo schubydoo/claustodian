@@ -763,17 +763,24 @@ class Corpus:
         return None
 
     def _encode_field(self, x: tuple, depth: int) -> Any:
+        """The field at slot offset off of the base object. If the base is a union, the field of
+        every arm that has it, as a union."""
         base, off = x
         if base[0] == "mslot":
             base = self.module_values.get(base[1])
+        found: list = []
         for arm in arms(base) if base else []:
             if arm[0] == "mslot":
                 arm = self.module_values.get(arm[1]) or arm
             if arm[0] == "obj" and arm[1] in self.objects and depth < MAX_DEPTH:
                 field = self.objects[arm[1]][1].get(off)
-                if field:
-                    return self.encode(field, depth + 1)
-        return None
+                if field and not any(values_equal(field, f) for f in found):
+                    found.append(field)
+        if not found:
+            return None
+        if len(found) == 1:
+            return self.encode(found[0], depth + 1)
+        return self.encode(("cargs", (0, tuple(found), 0)), depth)
 
     def to_json(self) -> dict:
         enc = self.encode
@@ -812,11 +819,15 @@ class Corpus:
 def main(argv: list[str] | None = None) -> None:
     """python -m claustodian_aot.corpus BINARY OUT.json"""
     import json
+    import os
     import sys
 
     binary, out = (argv if argv is not None else sys.argv[1:])[:2]
-    with open(out, "w") as f:
-        json.dump(Corpus(Image(binary)).to_json(), f)
+    corpus = Corpus(Image(binary)).to_json()
+    # Replace the output only after a complete write, so a failed run keeps the old file.
+    with open(out + ".tmp", "w") as f:
+        json.dump(corpus, f)
+    os.replace(out + ".tmp", out)
 
 
 if __name__ == "__main__":

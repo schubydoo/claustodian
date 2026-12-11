@@ -1,6 +1,14 @@
 import pytest
 
-from claustodian_aot.corpus import Corpus, arms, index_define_key, merge, merge_ghosts, values_equal
+from claustodian_aot.corpus import (
+    Corpus,
+    arms,
+    index_define_key,
+    main,
+    merge,
+    merge_ghosts,
+    values_equal,
+)
 from claustodian_aot.image import AotFormatError
 from claustodian_aot.shapes import Helpers, require_all
 from claustodian_aot.templates import Key, Template
@@ -113,3 +121,29 @@ def test_undo_journal_removes_only_the_appends_of_the_pass():
     corpus._undo_journal()
     assert corpus.extra == {1: ["kept"]}
     assert corpus.captures == {}
+
+
+def _field_corpus():
+    corpus = Corpus.__new__(Corpus)
+    corpus.module_values = {}
+    corpus.dynamic = {}
+    corpus.objects = {1: [0, {8: ("imm", 5)}], 2: [0, {8: ("imm", 6)}], 3: [0, {}]}
+    return corpus
+
+
+def test_field_of_a_union_keeps_the_field_of_every_arm():
+    union = ("cargs", (0, (("obj", 1), ("obj", 2), ("obj", 3)), 0x99))
+    assert _field_corpus()._encode_field((union, 8), 0) == ["C", "0x0", [["i", 5], ["i", 6]], "0x0"]
+
+
+def test_field_of_one_object_is_that_field():
+    assert _field_corpus()._encode_field((("obj", 1), 8), 0) == ["i", 5]
+
+
+def test_main_keeps_the_old_output_when_the_build_is_not_readable(tmp_path):
+    binary, out = tmp_path / "claude", tmp_path / "corpus.json"
+    binary.write_bytes(b"not a build" * 100)
+    out.write_text("old corpus")
+    with pytest.raises(AotFormatError):
+        main([str(binary), str(out)])
+    assert out.read_text() == "old corpus"
