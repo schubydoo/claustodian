@@ -104,7 +104,8 @@ const COMMAND_BACK = 700;
 /**
  * A flag literal is Claude Code's own when the code positively inspects it —
  * one of:
- *   - commander registration: `.option(…)` / `.addOption(…)` (the flag is the arg);
+ *   - commander registration: `.option(…)` / `.requiredOption(…)` / `.addOption(…)`
+ *     (the flag is the arg);
  *   - Option construction: `new G5("--flag", …)` whose first argument is a complete
  *     option spec — matched separately (FLAG_CTOR_SPEC + OPTION_SPEC), not by the
  *     look-back below, because a shared-factory refactor puts the `.addOption(` call
@@ -124,7 +125,7 @@ const COMMAND_BACK = 700;
  *     see FLAG_PREDICATE.
  */
 const FLAG_OWN_EVIDENCE =
-  /\.(?:option|addOption)\([^)]{0,85}$|process\.argv(?:\.slice\(\s*\d*\s*\))?\.(?:includes|indexOf)\(\s*["'`]$/;
+  /\.(?:option|requiredOption|addOption)\([^)]{0,85}$|process\.argv(?:\.slice\(\s*\d*\s*\))?\.(?:includes|indexOf)\(\s*["'`]$/;
 
 /**
  * An args-array predicate, `.some((o)=>o==="--flag")`. Claude Code checks its own argv
@@ -173,25 +174,123 @@ const FLAG_CTOR_SPEC = /new [A-Za-z_$][\w$]*\(\s*(["'`])((?:(?!\1)[^\\\n]|\\.)*)
  * "internal-looking" flags, and there is no way to keep such a list honest as
  * Anthropic promotes or retires them. `.hideHelp()` moves when they move.
  *
- * Matched from the constructor through the chained call, so an `.hideHelp()`
- * belonging to a LATER option cannot be attributed to this one: the gap may hold
- * only further chained calls on the same Option, never another `new X(`.
+ * Read by walking the constructor's own method chain (`.argParser(…).hideHelp()`),
+ * with balanced parentheses, so a `.hideHelp()` that belongs to a LATER option
+ * cannot be attributed to this one. A character window was the earlier rule. It
+ * missed a description longer than the window (`--hold-repository-while-parked`)
+ * and an `argParser` body that throws `new X(…)` (`--task-budget`).
+ *
+ * `.hideHelp(!0)` and `.hideHelp(true)` hide the option as `.hideHelp()` does
+ * (`--replace`). Any other argument is a runtime condition (`.hideHelp(!Wue())`),
+ * so the text cannot say whether the option is hidden, and it does not count.
  */
-const FLAG_CTOR_HIDDEN =
-  /new [A-Za-z_$][\w$]*\(\s*(["'`])((?:(?!\1)[^\\\n]|\\.)*)\1(?:(?!new [A-Za-z_$][\w$]*\().){0,400}?\.hideHelp\(\)/gs;
+const HIDE_HELP_ARG = /^\s*(?:!0|true)?\s*$/;
+
+/** The longest constructor call or chained call the hidden-flag walk reads. */
+const CHAIN_CALL_LIMIT = 20000;
+
+/** A chained method call: `.name(` with optional spaces. Group 1 is the name. */
+const CHAIN_METHOD = /\.\s*([A-Za-z_$][\w$]*)\s*\(/y;
 
 /** Long flags the bundle registers as hidden from `--help`. */
 export function extractHiddenFlags(src: string): Set<string> {
   const hidden = new Set<string>();
-  for (const m of src.matchAll(FLAG_CTOR_HIDDEN)) {
-    /* v8 ignore next -- FLAG_CTOR_HIDDEN group 2 is non-optional (it can match empty, never undefined); the ?? only narrows the TS type */
+  for (const m of src.matchAll(FLAG_CTOR_SPEC)) {
+    /* v8 ignore next -- FLAG_CTOR_SPEC group 2 is non-optional (it can match empty, never undefined); the ?? only narrows the TS type */
     const spec = m[2] ?? '';
-    if (!OPTION_SPEC.test(spec)) continue;
+    if (!OPTION_SPEC.test(spec) || !optionHidden(src, m.index, m.index + m[0].indexOf('(')))
+      continue;
     for (const flag of spec.match(FLAG_TOKEN) ?? []) {
       if (FLAG_GRAMMAR.test(flag)) hidden.add(flag);
     }
   }
   return hidden;
+}
+
+/**
+ * True when the Option built by the constructor at `at` (its call opens at `open`)
+ * hides itself. Two shapes do that. The constructor's own chain can call
+ * `.hideHelp()`. Or a variable can hold the Option, as in
+ * `{let w=new Si(…);w.hideHelp(),o.addOption(w)}`, and the same block calls the
+ * variable's `.hideHelp()`. A conditional call (`o.addOption(c?w:w.hideHelp())`,
+ * `--proactivity`) counts, as it did under the earlier window rule.
+ */
+function optionHidden(src: string, at: number, open: number): boolean {
+  if (chainHidesHelp(src, open)) return true;
+  const held = /(?:let|const|var)\s+([A-Za-z_$][\w$]*)\s*=\s*$/.exec(
+    src.slice(Math.max(0, at - 80), at)
+  );
+  if (!held) return false;
+  const end = scanCode(src, open, ['}']);
+  if (end < 0) return false;
+  const name = (held[1] as string).replace(/\$/g, '\\$');
+  return new RegExp(`(?<![\\w$.])${name}\\.hideHelp\\(\\s*(?:!0|true)?\\s*\\)`).test(
+    src.slice(open, end)
+  );
+}
+
+/**
+ * True when the call that opens at `open` is followed by a method chain that holds
+ * `.hideHelp()`. A call the walk cannot close inside CHAIN_CALL_LIMIT ends the
+ * chain, so an unreadable span never marks a flag hidden.
+ */
+function chainHidesHelp(src: string, open: number): boolean {
+  let at = closeOf(src, open);
+  while (at > 0) {
+    CHAIN_METHOD.lastIndex = at;
+    const m = CHAIN_METHOD.exec(src);
+    if (!m) return false;
+    const argsAt = at + m[0].length;
+    const end = closeOf(src, argsAt - 1);
+    if (end < 0) return false;
+    if (m[1] === 'hideHelp' && HIDE_HELP_ARG.test(src.slice(argsAt, end - 1))) return true;
+    at = end;
+  }
+  return false;
+}
+
+/**
+ * The index after the bracket that closes the one at `open`, or -1. Reads string
+ * and template literals, so a bracket inside a description does not count. A regex
+ * literal is not read; a bracket in one can end the walk early, never extend it
+ * past CHAIN_CALL_LIMIT.
+ */
+function closeOf(src: string, open: number): number {
+  return scanCode(src, open, []);
+}
+
+/**
+ * Reads code from `from` and returns the index after the bracket that empties
+ * `stack` (its expected closers), or -1. An empty stack reads one bracketed span.
+ * `['}']` reads to the end of the enclosing block.
+ */
+function scanCode(src: string, from: number, stack: string[]): number {
+  const limit = Math.min(src.length, from + CHAIN_CALL_LIMIT);
+  const pairs: Record<string, string> = { '(': ')', '[': ']', '{': '}' };
+  // Expected closers. `\`` marks template text, and `\${` a code span inside it.
+  for (let i = from; i < limit; i++) {
+    const c = src[i] as string;
+    const top = stack.at(-1);
+    if (top === '`') {
+      if (c === '\\') i++;
+      else if (c === '`') stack.pop();
+      else if (c === '$' && src[i + 1] === '{') {
+        stack.push('${');
+        i++;
+      }
+    } else if (c === '"' || c === "'") {
+      for (i++; i < limit && src[i] !== c; i++) if (src[i] === '\\') i++;
+    } else if (c === '`') {
+      stack.push('`');
+    } else if (c in pairs) {
+      stack.push(pairs[c] as string);
+    } else if (c === ')' || c === ']' || c === '}') {
+      if ((top === '${' ? '}' : top) !== c) return -1;
+      stack.pop();
+      if (stack.length === 0) return i + 1;
+    }
+  }
+  return -1;
 }
 
 /**
@@ -1256,7 +1355,10 @@ export function extractFlags(
     if (!own && !FLAG_PREDICATE.test(before)) continue;
     // The first occurrence with any evidence sets the label, as it always has.
     if (!out.has(flag)) {
-      out.set(flag, /\.(?:option|addOption)\(/.test(before) ? 'registration' : 'argv');
+      out.set(
+        flag,
+        /\.(?:option|requiredOption|addOption)\(/.test(before) ? 'registration' : 'argv'
+      );
       if (!own) fromPredicate.add(flag);
     }
     if (own) {
