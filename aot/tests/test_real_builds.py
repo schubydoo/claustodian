@@ -28,6 +28,7 @@ from claustodian_aot.commands import Commands
 from claustodian_aot.corpus import Corpus
 from claustodian_aot.flags import Flags
 from claustodian_aot.image import Image
+from claustodian_aot.registries import Betas, hook_events, models
 from claustodian_aot.settings import Settings
 from claustodian_aot.templates import Templates
 
@@ -134,3 +135,14 @@ def test_corpus_matches_its_pin(build):
         assert len(settings) == pin["settings"]
         digest = hashlib.sha256(json.dumps(settings, sort_keys=True).encode()).hexdigest()
         assert digest == pin["settingsSha256"]
+    registries = {
+        "hookEvents": hook_events(corpus),
+        "models": models(corpus),
+        "betaHeaders": Betas(image, corpus, scan.code).records(),
+    }
+    assert {"PreToolUse", "SessionStart"} <= set(registries["hookEvents"])
+    assert "fast-mode-2026-02-01" in {b["header"] for b in registries["betaHeaders"]}
+    if pin:
+        assert [len(v) for v in registries.values()] == pin["registries"]
+        digest = hashlib.sha256(json.dumps(registries, sort_keys=True).encode()).hexdigest()
+        assert digest == pin["registriesSha256"]
