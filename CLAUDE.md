@@ -34,7 +34,8 @@ a broken pointer.
 ## Working in this repo
 
 - **Before proposing a PR**, run the same gates CI does: `npm run lint`,
-  `npx prettier --check .`, `npx tsc --noEmit`, `npm test`, `npm run validate`.
+  `npx prettier --check .`, `npx tsc --noEmit`, `npm test`, `npm run validate`, and
+  for `aot/` the Python gates listed in AGENTS.md.
   Formatting is a merge gate, and `prettier --check` reads the working tree while CI
   reads the commit — format before you stage, not after.
 - **Changing an extractor?** The tests will pass and still be wrong. Diff the output
