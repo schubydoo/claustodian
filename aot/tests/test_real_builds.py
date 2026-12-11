@@ -8,7 +8,8 @@ every decoded value. The constant and template pins were taken when this reader 
 values as the research decoders, except for the shapes those decoders could not read. The
 corpus pin was taken when the corpus matched the research scan, except for those shapes, the
 corrected index define, the array-only functions and the rescan that no longer repeats
-records. A build without a pin gets the smoke checks only.
+records. The settings pin was taken when the keys and descriptions matched the research script.
+A build without a pin gets the smoke checks only.
 """
 
 import hashlib
@@ -21,6 +22,7 @@ import pytest
 from claustodian_aot.commands import Commands
 from claustodian_aot.corpus import Corpus
 from claustodian_aot.image import Image
+from claustodian_aot.settings import Settings
 from claustodian_aot.templates import Templates
 
 PATHS = [p for p in os.environ.get("CLAUSTODIAN_AOT_BINARIES", "").split(os.pathsep) if p]
@@ -73,7 +75,8 @@ def test_every_template_decodes(build):
 )
 def test_corpus_matches_its_pin(build):
     image, pin = build
-    corpus = Corpus(image).to_json()
+    scan = Corpus(image)
+    corpus = scan.to_json()
     # Dynamic objects ("d0x..." keys) come from defines alone, so require a template object.
     assert any(not k.startswith("d") for k in corpus["objects"])
     if pin:
@@ -83,3 +86,12 @@ def test_corpus_matches_its_pin(build):
         assert len(commands) == pin["commands"]
         digest = hashlib.sha256(json.dumps(commands, sort_keys=True).encode()).hexdigest()
         assert digest == pin["commandsSha256"]
+    settings = Settings(image, corpus, scan.code, scan.h).records()
+    paths = {r["symbol"] for r in settings}
+    assert {"$schema", "permissions.allow", "sandbox.windows.backend"} <= paths
+    # modelSettings and pluginConfigs are records of objects: their value keys are no paths.
+    assert not any(p.startswith(("modelSettings.", "pluginConfigs.")) for p in paths)
+    if pin:
+        assert len(settings) == pin["settings"]
+        digest = hashlib.sha256(json.dumps(settings, sort_keys=True).encode()).hexdigest()
+        assert digest == pin["settingsSha256"]

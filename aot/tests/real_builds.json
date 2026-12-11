@@ -7,7 +7,9 @@
     "templatesSha256": "bb10e48a17c6e95d32a8062f6abcd00a8a1c82d41c5a024bc8d9ae4747f3288b",
     "corpusSha256": "fc65b8bc24397deb14a3b0471740106ab39e5354b9a09aeaf2a1610c22531c2d",
     "commands": 176,
-    "commandsSha256": "29a26c4e2ca660d07f894590d1ce9300d3a0a017d0888f034ec3627eb7a271e7"
+    "commandsSha256": "29a26c4e2ca660d07f894590d1ce9300d3a0a017d0888f034ec3627eb7a271e7",
+    "settings": 327,
+    "settingsSha256": "78fd61c5ed232d529fd5a10eec623e62abab7842639c493d53db0fc0c19f0bce"
   },
   "cbb5466c580f0d0dbff671571eba215867736d43af8e7b894446fd4393aac5b4": {
     "version": "2.1.340",
@@ -17,7 +19,9 @@
     "templatesSha256": "a0214ff62df92c7bd2587cfaac64e7e2b896826875c68ab305eff5d3aafed8c9",
     "corpusSha256": "d6d8e63d74a4205e4ab2d9a3b1bcfd1a058e68e4e35fd678a260c285b9739921",
     "commands": 177,
-    "commandsSha256": "127d7ba6c0c1ab6ceafcf48eedeb3309f1fbfcd97c30ddd4288879da54161d56"
+    "commandsSha256": "127d7ba6c0c1ab6ceafcf48eedeb3309f1fbfcd97c30ddd4288879da54161d56",
+    "settings": 330,
+    "settingsSha256": "2446bd3d0386f62011c766c1d90e114eec1c0bfbeaa8300d6e9ce38b79c83445"
   },
   "7ed575937424744e244f16560d71438c1f4e77f3d1487b24d153d2750eb4baaa": {
     "version": "2.1.341",
@@ -27,7 +31,9 @@
     "templatesSha256": "606787ee73b983e536139c6b6f70a78f8c3f54e7dd63e5d32c35fc9ca6a7a706",
     "corpusSha256": "a8d4b2b490c7875222669c86002486e2da41e8dc8c6d8dad7ba6ca0db43acfba",
     "commands": 178,
-    "commandsSha256": "950cd99e8abf073605ac2a7c0d85e26fb3a1ee5295ab4c413812811b09a252fe"
+    "commandsSha256": "950cd99e8abf073605ac2a7c0d85e26fb3a1ee5295ab4c413812811b09a252fe",
+    "settings": 332,
+    "settingsSha256": "e72972288fb0e992fc18c38253a26e6901dd6f8840fc51b980ea568cc3cda542"
   },
   "ae700e8ead0ca546017716bb07d708b13647de63e0cb9218eed14f3ec59139d6": {
     "version": "2.1.345",
@@ -37,6 +43,8 @@
     "templatesSha256": "258beaa30bb1efad849438db4266bbc2020800abab078899a245abb33a8ae7f6",
     "corpusSha256": "2a2ecf3b058c26ee964a1b7cfdc27a06cf7f33c74c978f1764ba6d0542ccb603",
     "commands": 180,
-    "commandsSha256": "b12ec2411a1c7d5424aa12bcf93b5cf58def452f2a447683e6d26a68e97a9efc"
+    "commandsSha256": "b12ec2411a1c7d5424aa12bcf93b5cf58def452f2a447683e6d26a68e97a9efc",
+    "settings": 336,
+    "settingsSha256": "f23ce3a4b3ca5483ec3eba77a1a61eaa721b2795aaf6088ef12d48e8be147904"
   }
 }

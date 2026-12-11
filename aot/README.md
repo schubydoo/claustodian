@@ -14,6 +14,10 @@ Python reader for them. The lanes do not call it yet.
 - `claustodian_aot/commands.py` reads the slash commands from the corpus: the command registry,
   skills and aliases. It ports the JS rules in `scripts/extract-bundle.ts` and gives records in the
   same form as `binary-cache/`, without `category`.
+- `claustodian_aot/settings.py` reads the settings keys and their descriptions from the corpus and
+  the machine code. It ports the JS rules in `scripts/settings-schema.ts` and gives `config_key`
+  records in the same form as `binary-cache/`. It does not descend into the value of a record
+  (`Te(n(), u({...}))`), which it knows by the class whose `type` getter returns "record".
 
 The string and template readers throw on any layout they do not recognize. Downstream, a guessed value reads as a
 real symbol or as a removal.
