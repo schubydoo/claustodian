@@ -89,7 +89,50 @@ def fixture():
     a.label("F_cmp")
     a.raw("554889e5")
     constants += chunks(a, "--alpha-flag", "F_cmp_fail")
+    a.raw("c3")  # the success path leaves the chain
     a.label("F_cmp_fail")
+    # A register tail: an 8-byte head, then movzx eax,word [r12+8]; cmp eax,"ns"; jne.
+    a.raw("498b3c24")
+    a.rel32("483b3d", "dry@0")
+    a.jne("F_dry_fail")
+    a.raw("410fb7442408")
+    a.imm32("3d", struct.unpack("<H", b"ns")[0])
+    a.jne("F_dry_fail")
+    a.raw("c3")
+    a.label("F_dry_fail")
+    constants.append(("dry@0", b"--dry-ru"))
+    # The last chunk ends in "je SUCCESS", and the fail path falls through.
+    a.raw("498b3c24")
+    a.rel32("483b3d", "proxy@0")
+    a.jne("F_proxy_fail")
+    a.raw("498b7c2408")
+    a.rel32("483b3d", "proxy@1")
+    a.raw("7401")  # je over the ret
+    a.label("F_proxy_fail")
+    a.raw("c3")
+    constants += [("proxy@0", b"--proxy-"), ("proxy@1", b"auth-cmd")]
+    # Two literals with a shared head: the host tail fails over to the port tail.
+    a.raw("498b3c24")
+    a.rel32("483b3d", "health@0")
+    a.jne("F_health_fail")
+    a.raw("498b7c2405")
+    a.rel32("483b3d", "health@host")
+    a.jne("F_health_port")
+    a.raw("c3")
+    a.label("F_health_port")
+    a.raw("498b7c2405")
+    a.rel32("483b3d", "health@port")
+    a.jne("F_health_fail")
+    a.label("F_health_fail")
+    a.raw("c3")
+    constants += [
+        ("health@0", b"--health"),
+        ("health@host", b"lth-host"),
+        ("health@port", b"lth-port"),
+    ]
+    # An 8-byte literal as one immediate: movabs r10, "--json-x"; call.
+    a.raw("49ba" + b"--json-x".hex())
+    a.rel32("e8", "HELPER2")
     short(a, "--gamma", "F_cmp_end")
     a.label("F_cmp_end")
     a.raw("c3")
@@ -114,7 +157,8 @@ def fixture():
     a.imm32("bf", 0)
     a.rel32("e8", "HELPER")
     a.raw("c3")
-    # process.argv.includes("--inc-flag")
+    # process.argv.includes("--inc-flag"). The site window reads the 0x40 bytes before the load.
+    a.raw("90" * 0x40)
     a.label("F_inc")
     a.raw("554889e5")
     a.imm32("bf", SITE_ARGV)
@@ -131,6 +175,8 @@ def fixture():
     a.raw("4d0395b01a0000")  # add r10, [r13 + 0x1ab0]
     a.raw("c3")
     a.label("LOADER")
+    a.raw("c3")
+    a.label("HELPER2")
     a.raw("c3")
     a.raw("90" * 32)
     for name, data in constants:
@@ -164,8 +210,17 @@ def fixture():
 
 def test_each_compare_form_gives_its_literal():
     argv, labels = fixture()
-    assert "--alpha-flag" in argv.chunk_compares()
-    assert len(argv.short_compares()["--gamma"]) == 2
+    # A chunk chain, a register tail, a final je chunk and two siblings with a shared head.
+    assert set(argv.chunk_compares()) == {
+        "--alpha-flag",
+        "--dry-runs",
+        "--proxy-auth-cmd",
+        "--health-host",
+        "--health-port",
+    }
+    short = argv.short_compares()
+    assert set(short) == {"--gamma", "--json-x"}
+    assert len(short["--gamma"]) == 2
     assert sorted(argv.helper_compares()["--delta-mode"]) == [
         labels["main_delta"],
         labels["slot_delta"],
@@ -178,12 +233,28 @@ def test_switch_flags_take_the_banners_of_their_functions_and_callers():
         "--alpha-flag": ["runner"],  # through its caller
         "--delta-mode": ["runner", "runner orchestrator"],  # its own banner and a module slot
         "--gamma": None,  # also compared in a function without a banner
+        **{
+            flag: ["runner"]
+            for flag in [
+                "--dry-runs",
+                "--health-host",
+                "--health-port",
+                "--json-x",
+                "--proxy-auth-cmd",
+            ]
+        },
     }
 
 
 def test_records_label_includes_flags_argv():
     argv, _ = fixture()
-    assert argv.records() == [
+    records = [
+        r
+        for r in argv.records()
+        if r["symbol"]
+        not in ["--dry-runs", "--health-host", "--health-port", "--json-x", "--proxy-auth-cmd"]
+    ]
+    assert records == [
         {
             "symbol": "--alpha-flag",
             "type": "cli_flag",
