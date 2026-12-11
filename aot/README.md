@@ -11,6 +11,9 @@ Python reader for them. The lanes do not call it yet.
 - `claustodian_aot/corpus.py` builds the object corpus. It follows values through the machine
   code and records what each object, array and closure holds. `shapes.py` finds the runtime
   helpers that it follows, each by its code shape.
+- `claustodian_aot/commands.py` reads the slash commands from the corpus: the command registry,
+  skills and aliases. It ports the JS rules in `scripts/extract-bundle.ts` and gives records in the
+  same form as `binary-cache/`, without `category`.
 
 The string and template readers throw on any layout they do not recognize. Downstream, a guessed value reads as a
 real symbol or as a removal.
