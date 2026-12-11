@@ -6,8 +6,9 @@ corpus test takes minutes per build, so it also needs CLAUSTODIAN_AOT_CORPUS=1.
 real_builds.json pins, per build file hash, the constant and template counts and a digest of
 every decoded value. The constant and template pins were taken when this reader gave the same
 values as the research decoders, except for the shapes those decoders could not read. The
-corpus pin was taken when the corpus matched the research scan, except for those shapes and the
-corrected index define. A build without a pin gets the smoke checks only.
+corpus pin was taken when the corpus matched the research scan, except for those shapes, the
+corrected index define, the array-only functions and the rescan that no longer repeats
+records. A build without a pin gets the smoke checks only.
 """
 
 import hashlib

@@ -101,3 +101,15 @@ def test_index_define_names_no_key_off_the_table():
 def test_require_all_names_each_missing_helper():
     with pytest.raises(AotFormatError, match="alloc, alloc_r12, offst"):
         require_all(Helpers())
+
+
+def test_undo_journal_removes_only_the_appends_of_the_pass():
+    corpus = Corpus.__new__(Corpus)
+    corpus.extra, corpus.captures = {1: ["kept"]}, {}
+    corpus._journal = []
+    corpus._append(corpus.extra, 1, "first pass")
+    corpus._append(corpus.extra, 2, "first pass")
+    corpus._capture(9, 0x10, "first pass")
+    corpus._undo_journal()
+    assert corpus.extra == {1: ["kept"]}
+    assert corpus.captures == {}

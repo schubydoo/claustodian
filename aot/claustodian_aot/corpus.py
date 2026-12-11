@@ -124,6 +124,8 @@ class Corpus:
         self.dynamic: dict[int, list] = {}  # dynamic objects: key -> [(name, value)]
         self.assigns: dict[int, tuple] = {}
         self.captures: dict[int, dict[int, list]] = {}
+        # The appends of the current pass, so that a rescan can undo them (see _scan).
+        self._journal: list = []
         self._clobbers: dict[int, set | None] = {}
         self._builders: dict[int, tuple | None] = {}
         self._scan()
@@ -269,6 +271,7 @@ class Corpus:
                 or t in h.spread
                 or t in h.materializer
                 or t in h.define
+                or self.array_builder(t)
             ):
                 calls.append(va + m.start())
         anchors = sorted(
@@ -296,11 +299,37 @@ class Corpus:
         queue = [(st, None) for st in sorted(groups)][::-1]
         while queue:
             start, seed = queue.pop()
+            self._journal = []
             back = self._scan_group(start, max(groups[start]), seed)
             # A cold block after the body jumps back into it. The second pass merges the states
-            # of those backward jumps in at their targets.
+            # of those backward jumps in at their targets. It records everything again, so undo
+            # the appends of the first pass. The second pass runs next, before any other group.
             if back and seed is None:
+                self._undo_journal()
                 queue.append((start, back))
+
+    def _append(self, table: dict, key, value) -> None:
+        """Append value to table[key], and journal the append."""
+        if key in table:
+            self._journal.append((table, key, len(table[key])))
+        else:
+            table[key] = []
+            self._journal.append((table, key, None))
+        table[key].append(value)
+
+    def _capture(self, code: int, off: int, value) -> None:
+        if code not in self.captures:
+            self.captures[code] = {}
+            self._journal.append((self.captures, code, None))
+        self._append(self.captures[code], off, value)
+
+    def _undo_journal(self) -> None:
+        for table, key, n in reversed(self._journal):
+            if n is None:
+                table.pop(key, None)
+            elif key in table:
+                del table[key][n:]
+        self._journal = []
 
     def _scan_group(self, start: int, last: int, seed: dict | None) -> dict:
         h = self.h
@@ -438,7 +467,7 @@ class Corpus:
                 if code:
                     for o2, v2 in record_stores.get(base, {}).items():
                         if v2 and v2[0] in RICH:
-                            self.captures.setdefault(code, {}).setdefault(o2, []).append(v2)
+                            self._capture(code, o2, v2)
             elif not IMM.fullmatch(m.group(3)):
                 record_stores.setdefault(base, {})[off] = v
         return False
@@ -562,7 +591,7 @@ class Corpus:
                 self.darrays[at] = []
                 reg["rsi"] = arr
             v = reg.get("rdx")
-            self.darrays[arr[1]].append(("spread", v) if t in h.spread else v)
+            self._append(self.darrays, arr[1], ("spread", v) if t in h.spread else v)
             for r in ("rax", "rdi", "r8", "r10", "r11"):
                 reg.pop(r, None)
             return
@@ -590,12 +619,12 @@ class Corpus:
             target, src = reg.get("rsi"), reg.get("rdx")
             if target and src and src[0] in RICH:
                 if target[0] == "obj":
-                    self.extra.setdefault(target[1], []).append(("...", src))
+                    self._append(self.extra, target[1], ("...", src))
                 elif target[0] == "dobj":
-                    self.dynamic[target[1]].append(("...", src))
+                    self._append(self.dynamic, target[1], ("...", src))
                 elif target[0] in ("cargs", "ret"):
                     key = target[1][2] if target[0] == "cargs" else target[1][1]
-                    self.dynamic.setdefault(key, []).append(("...", src))
+                    self._append(self.dynamic, key, ("...", src))
         if t in h.capture_closure:
             out, stores = h.capture_closure[t]
             fid = reg.get("rdi")
@@ -605,7 +634,7 @@ class Corpus:
                     for off, src in stores.items():
                         v = reg.get(src)
                         if v:
-                            self.captures.setdefault(code, {}).setdefault(off, []).append(v)
+                            self._capture(code, off, v)
             for r in ("r10", "r12", out):
                 reg.pop(r, None)
             if fid and fid[0] == "imm":
@@ -645,9 +674,9 @@ class Corpus:
                 reg[moved_from["rax"]] = target
         if name:
             if target[0] == "obj":
-                self.extra.setdefault(target[1], []).append((name, reg.get("rsi")))
+                self._append(self.extra, target[1], (name, reg.get("rsi")))
             else:
-                self.dynamic[target[1]].append((name, reg.get("rsi")))
+                self._append(self.dynamic, target[1], (name, reg.get("rsi")))
         for r in ("rdi", "r9", "r10", "r11", "r12", "rsi"):
             reg.pop(r, None)
         reg["rax"] = target
