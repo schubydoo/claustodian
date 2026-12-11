@@ -1498,8 +1498,15 @@ export function extractFlagDescriptions(
   flags: ReadonlySet<string>
 ): Map<string, string> {
   const seen = new Map<string, Set<string>>();
+  // Flags with a registration whose text is built at run time. That text is
+  // unknown, so it can differ from every static one: emit none for such a flag.
+  const unknown = new Set<string>();
   for (const m of src.matchAll(FLAG_SPEC_DESC)) {
     const description = concatDescription(src, m);
+    if (description === undefined) {
+      for (const long of m[2]!.match(FLAG_TOKEN) ?? []) unknown.add(long);
+      continue;
+    }
     if (!description) continue;
     if (/^-{1,2}[a-z]/.test(description)) continue; // a flag, not a description
     // FLAG_SPEC_DESC group 2 is non-optional, so a match always populates it.
@@ -1513,7 +1520,7 @@ export function extractFlagDescriptions(
   }
   const out = new Map<string, string>();
   for (const [long, descs] of seen) {
-    if (descs.size === 1) out.set(long, [...descs][0] as string);
+    if (descs.size === 1 && !unknown.has(long)) out.set(long, [...descs][0] as string);
   }
   return out;
 }

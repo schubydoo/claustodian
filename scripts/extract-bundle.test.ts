@@ -52,6 +52,17 @@ describe('extractFlagDescriptions', () => {
     expect(d.has('--verbose')).toBe(false);
   });
 
+  it('gives no description when a concatenation includes a template with a substitution', () => {
+    const d = extractFlagDescriptions('.option("--verbose","Pick "+`one of ${UV}`)', known);
+    expect(d.has('--verbose')).toBe(false);
+  });
+
+  it('withholds a static description when another registration of the flag is computed', () => {
+    const src =
+      '.option("--verbose","Disable "+pluginLabel);.option("--verbose","Purge state for every project")';
+    expect(extractFlagDescriptions(src, known).has('--verbose')).toBe(false);
+  });
+
   it('reads the long flag from a "-p, --print" spec', () => {
     const d = extractFlagDescriptions('.option("-p, --print","Print and exit")', known);
     expect(d.get('--print')).toBe('Print and exit');
