@@ -1,0 +1,203 @@
+import struct
+from types import SimpleNamespace
+
+import capstone
+
+from claustodian_aot.argv import Argv
+
+VA = 0x10000
+BANNER_ID, OTHER_BANNER_ID, FLAG_ID = 0x1201, 0x1202, 0x1203
+TEXTS = {
+    BANNER_ID: "Usage: claude runner [options]",
+    OTHER_BANNER_ID: "Usage: claude runner orchestrator\n",
+    FLAG_ID: "--inc-flag",
+}
+SITE_ARGV, SITE_INCLUDES = 0x7000001, 0x7000002
+SITES = {SITE_ARGV: "argv", SITE_INCLUDES: "includes"}
+SLOT = 0x2000
+
+
+class Asm:
+    """Machine code with labels: rel32 calls, rip-relative operands and short jumps."""
+
+    def __init__(self):
+        self.out, self.labels, self.fixups = bytearray(), {}, []
+
+    def raw(self, hexbytes):
+        self.out += bytes.fromhex(hexbytes)
+
+    def label(self, name):
+        self.labels[name] = VA + len(self.out)
+
+    def rel32(self, prefix, name):
+        """An instruction that ends with a rel32 to a label (call, cmp reg,[rip+X])."""
+        self.out += bytes.fromhex(prefix)
+        self.fixups.append(("rel32", len(self.out), name))
+        self.out += b"\0\0\0\0"
+
+    def jne(self, name):
+        self.out += b"\x75\0"
+        self.fixups.append(("rel8", len(self.out) - 1, name))
+
+    def imm32(self, prefix, value):
+        self.out += bytes.fromhex(prefix) + struct.pack("<I", value)
+
+    def text(self, name, data):
+        self.label(name)
+        self.out += data
+
+    def finish(self):
+        for kind, at, name in self.fixups:
+            if kind == "rel32":
+                self.out[at : at + 4] = struct.pack("<i", self.labels[name] - (VA + at + 4))
+            else:
+                self.out[at] = (self.labels[name] - (VA + at + 1)) & 0xFF
+        return bytes(self.out)
+
+
+def chunks(a, text, fail):
+    """Compare [r12] with text in 8-byte chunks. The last chunk overlaps the one before."""
+    offsets = [*range(0, len(text) - 8, 8), len(text) - 8]
+    for n, k in enumerate(offsets):
+        a.raw("498b3c24" if k == 0 else f"498b7c24{k:02x}")  # mov rdi, [r12 + k]
+        a.rel32("483b3d", f"{text}@{n}")  # cmp rdi, [rip + chunk]
+        a.jne(fail)
+    return [(f"{text}@{n}", text[k : k + 8].encode()) for n, k in enumerate(offsets)]
+
+
+def short(a, text, fail):
+    """Compare a 7-byte literal as two overlapping dwords: cmp [rdi]; jne; cmp [rdi+3]."""
+    a.imm32("813f", struct.unpack("<I", text[:4].encode())[0])
+    a.jne(fail)
+    a.imm32("817f03", struct.unpack("<I", text[3:7].encode())[0])
+    a.jne(fail)
+
+
+def fixture():
+    a, constants = Asm(), []
+    # F_main loads the runner banner, calls F_cmp and compares --delta-mode through the helper.
+    a.label("F_main")
+    a.raw("554889e5")
+    a.imm32("bf", BANNER_ID)
+    a.rel32("e8", "LOADER")
+    a.rel32("e8", "F_cmp")
+    a.label("main_delta")
+    a.imm32("bf", 0)  # mov edi, pool offset of --delta-mode
+    a.rel32("e8", "HELPER")
+    a.raw("c3")
+    # F_cmp has no banner of its own. Its caller F_main gives it one.
+    a.label("F_cmp")
+    a.raw("554889e5")
+    constants += chunks(a, "--alpha-flag", "F_cmp_fail")
+    a.label("F_cmp_fail")
+    short(a, "--gamma", "F_cmp_end")
+    a.label("F_cmp_end")
+    a.raw("c3")
+    # F_other has no banner and no caller: --gamma loses its scope.
+    a.label("F_other")
+    a.raw("554889e5")
+    short(a, "--gamma", "F_other_end")
+    a.label("F_other_end")
+    a.raw("c3")
+    # F_init stores the orchestrator banner into a module slot.
+    a.label("F_init")
+    a.raw("554889e5")
+    a.imm32("bf", OTHER_BANNER_ID)
+    a.rel32("e8", "LOADER")
+    a.imm32("498985", SLOT)  # mov [r13 + SLOT], rax
+    a.raw("c3")
+    # F_slot reads the slot that holds the orchestrator banner.
+    a.label("F_slot")
+    a.raw("554889e5")
+    a.imm32("498b85", SLOT)  # mov rax, [r13 + SLOT]
+    a.label("slot_delta")
+    a.imm32("bf", 0)
+    a.rel32("e8", "HELPER")
+    a.raw("c3")
+    # process.argv.includes("--inc-flag")
+    a.label("F_inc")
+    a.raw("554889e5")
+    a.imm32("bf", SITE_ARGV)
+    a.rel32("e8", "LOADER")
+    a.imm32("be", FLAG_ID)
+    a.rel32("e8", "LOADER")
+    a.imm32("bf", SITE_INCLUDES)
+    a.rel32("e8", "LOADER")
+    a.raw("c3")
+    # The compare helper checks the length, then adds [r13 + 0x1ab0].
+    a.label("HELPER")
+    a.raw("488b4708")  # mov rax, [rdi + 8]
+    a.imm32("817804", len("--delta-mode"))  # cmp dword ptr [rax + 4], 12
+    a.raw("4d0395b01a0000")  # add r10, [r13 + 0x1ab0]
+    a.raw("c3")
+    a.label("LOADER")
+    a.raw("c3")
+    a.raw("90" * 32)
+    for name, data in constants:
+        a.text(name, data)
+    a.text("POOL", b"--delta-mode")
+    code = a.finish()
+    md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
+
+    def constant(i):
+        if i not in TEXTS:
+            raise IndexError(i)
+        return SimpleNamespace(text=TEXTS[i])
+
+    image = SimpleNamespace(
+        data=code,
+        pool=a.labels["POOL"] - VA,
+        constant=constant,
+        constant_count=max(TEXTS) + 1,
+        offset_of=lambda v: v - VA if VA <= v < VA + len(code) else None,
+    )
+    argv = Argv.__new__(Argv)
+    argv.image = image
+    argv.code = SimpleNamespace(
+        bytes=code, va=VA, disasm=lambda s, n: md.disasm(code[s - VA : s - VA + n], s)
+    )
+    argv.h = SimpleNamespace(loadreg={a.labels["LOADER"]: "rax"})
+    argv.c, argv.va = code, VA
+    argv.sites = SimpleNamespace(name=SITES.get)
+    return argv, a.labels
+
+
+def test_each_compare_form_gives_its_literal():
+    argv, labels = fixture()
+    assert "--alpha-flag" in argv.chunk_compares()
+    assert len(argv.short_compares()["--gamma"]) == 2
+    assert sorted(argv.helper_compares()["--delta-mode"]) == [
+        labels["main_delta"],
+        labels["slot_delta"],
+    ]
+
+
+def test_switch_flags_take_the_banners_of_their_functions_and_callers():
+    argv, _ = fixture()
+    assert argv.switch_flags() == {
+        "--alpha-flag": ["runner"],  # through its caller
+        "--delta-mode": ["runner", "runner orchestrator"],  # its own banner and a module slot
+        "--gamma": None,  # also compared in a function without a banner
+    }
+
+
+def test_records_label_includes_flags_argv():
+    argv, _ = fixture()
+    assert argv.records() == [
+        {
+            "symbol": "--alpha-flag",
+            "type": "cli_flag",
+            "category": "cli",
+            "evidence": "argv-switch",
+            "scopes": ["runner"],
+        },
+        {
+            "symbol": "--delta-mode",
+            "type": "cli_flag",
+            "category": "cli",
+            "evidence": "argv-switch",
+            "scopes": ["runner", "runner orchestrator"],
+        },
+        {"symbol": "--gamma", "type": "cli_flag", "category": "cli", "evidence": "argv-switch"},
+        {"symbol": "--inc-flag", "type": "cli_flag", "category": "cli", "evidence": "argv"},
+    ]

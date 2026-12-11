@@ -85,8 +85,8 @@ Claude Code 2.1.339 and later ship as native (AOT) builds with no JavaScript sou
 scripts above read nothing from them. `aot/claustodian_aot/` is a Python reader for those builds.
 Today it decodes the string constants and the object templates. It also builds an object
 corpus: what each object, array and closure in the machine code holds. It reads the slash
-commands and the settings keys from that corpus, and the registered CLI flags from the machine
-code. No lane calls it yet. See [aot/README.md](../aot/README.md).
+commands and the settings keys from that corpus, and the CLI flags from the machine code: the
+registered flags and the flags that the code compares by hand. No lane calls it yet. See [aot/README.md](../aot/README.md).
 
 ## Why the regeneration order is what it is
 

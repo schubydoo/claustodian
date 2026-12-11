@@ -11,8 +11,9 @@ not read. The corpus pin was taken when the corpus matched the research scan, ex
 shapes, the corrected index define, the array-only functions and the rescan that no longer
 repeats records. The settings pin was taken when the keys and descriptions matched the research
 script. The flags pin was taken when the flags, descriptions and hidden flags matched the
-research script, except for the descriptions built at run time. A build without a pin gets the
-smoke checks only.
+research script, except for the descriptions built at run time. The argv pin was taken when the
+compare literals, the switch flags with their scopes and the includes flags matched the research
+scripts. A build without a pin gets the smoke checks only.
 """
 
 import hashlib
@@ -22,6 +23,7 @@ from pathlib import Path
 
 import pytest
 
+from claustodian_aot.argv import Argv
 from claustodian_aot.commands import Commands
 from claustodian_aot.corpus import Corpus
 from claustodian_aot.flags import Flags
@@ -88,6 +90,23 @@ def test_registered_flags_match_their_pin(build):
         assert len(records) == pin["flags"]
         digest = hashlib.sha256(json.dumps(records, sort_keys=True).encode()).hexdigest()
         assert digest == pin["flagsSha256"]
+
+
+def test_argv_flags_match_their_pin(build):
+    image, pin = build
+    flags = {r["symbol"]: r for r in Argv(image).records()}
+    assert flags["--agent-proxy-url"]["scopes"] == [
+        "self-hosted-runner",
+        "self-hosted-runner orchestrator",
+    ]
+    assert flags["--session-tunnel"]["evidence"] == "argv"
+    # --capacity is also compared in the main argv pre-pass, which has no banner.
+    assert "scopes" not in flags["--capacity"]
+    if pin:
+        records = [flags[s] for s in sorted(flags)]
+        assert len(records) == pin["argv"]
+        digest = hashlib.sha256(json.dumps(records, sort_keys=True).encode()).hexdigest()
+        assert digest == pin["argvSha256"]
 
 
 @pytest.mark.skipif(
