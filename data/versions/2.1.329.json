@@ -5427,19 +5427,6 @@
       "category": "command"
     },
     {
-      "symbol": "/claim-credit",
-      "type": "command",
-      "first_seen": "2.1.275",
-      "removed_in": null,
-      "status": "needs_review",
-      "provenance": "binary",
-      "confidence": "medium",
-      "description": "Open the page of the offer shown at start-up",
-      "source_url": null,
-      "category": "command",
-      "description_source": "binary"
-    },
-    {
       "symbol": "/claude-api",
       "type": "command",
       "first_seen": "2.1.69",

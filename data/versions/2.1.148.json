@@ -977,8 +977,8 @@
       "status": "active",
       "provenance": "changelog",
       "confidence": "high",
-      "description": "Effort level for the current session (low, medium, high, xhigh, max)",
-      "description_source": "binary",
+      "description": "Set the effort level for the current session. Options: `low`, `medium`, `high`, `xhigh`, `max`; available levels depend on the model. Overrides the `effortLevel` setting for this session and does not persist",
+      "description_source": "docs",
       "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "cli"
     },

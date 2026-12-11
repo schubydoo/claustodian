@@ -2000,8 +2000,8 @@
       "status": "active",
       "provenance": "binary",
       "confidence": "high",
-      "description": "Set WebSocket headers (e.g. -H \"X-Api-Key: abc123\" -H \"X-Custom: value\")",
-      "description_source": "help",
+      "description": "Set headers for HTTP/SSE servers (e.g. -H \"X-Api-Key: abc123\" -H \"X-Custom: value\")",
+      "description_source": "binary",
       "source_url": null,
       "category": "cli",
       "scopes": [
