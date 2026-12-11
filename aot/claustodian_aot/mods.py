@@ -19,15 +19,21 @@ mention is a name in the namespace of a table key that is not a table key.
 
 The event list. The array with at least one spread and at least MIN_EVENT_LITERALS dotted literals.
 Each dotted literal is an event. A bare capitalized literal is a settings hook event and is
-skipped. Any other element throws.
+skipped. Any other element throws. The JS rule reads no spread, but refuses one that is not a bare
+name, because an inlined array could carry events. Here a spread is a call over constant lists
+(the "g" values of the corpus): the settings hook events, mapped to "classic.<Name>". So a spread
+must reach a constant list, every such list must hold bare hook event names only, and the spread
+may hold nothing but calls and unknown arms. An inline array of events compiles to a constant list
+with dotted names or to an array literal, and either throws.
 """
 
 from __future__ import annotations
 
 import re
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from typing import Any
 
+from .corpus import cell_strings
 from .image import Image
 
 METHOD_KEY = re.compile(r"[a-z][a-zA-Z0-9]*\.[a-z][a-zA-Z0-9]*")
@@ -95,15 +101,57 @@ def mentions(methods: Iterable[str], strings: Iterable[str]) -> list[str]:
 
 
 def strings(image: Image, compared: Iterable[str] = ()) -> set[str]:
-    """Every method-shaped string of the build: constants, records, and compared literals."""
+    """Every method-shaped string of the build: constants, records, and compared literals. Pass
+    Argv.helper_compares() as `compared`. The chunk and short compares give only fragments of
+    method names (a cut-off "tool.che", a doubled-letter "fs.ccopy") and no whole name."""
     texts = {image.constant(i).text for i in range(image.constant_count)}
     texts |= {image.record(r) for r in range(image.record_count)}
     texts |= set(compared)
     return {t for t in texts if METHOD_KEY.fullmatch(t)}
 
 
-def events(corpus: dict) -> list[str]:
-    """modEventsFrom: the dotted literals of the one event list, sorted."""
+def constant_list(image: Image) -> Callable[[int], list | None]:
+    """The reader of a "g" value: the site of "mov esi, CELL" before the call that builds the
+    constant list. None if the site is no such instruction or the cell is no string list."""
+
+    def read(site: int) -> list | None:
+        at = image.offset_of(site)
+        if at is None or image.data[at] != 0xBE:
+            return None
+        return cell_strings(image, image.u32(at + 1))
+
+    return read
+
+
+def _spread_problems(value: Any, lists: Callable[[int], list | None]) -> list[str]:
+    """Why a spread of the event list could carry events this rule does not read."""
+    problems: list[str] = []
+    sites: list[int] = []
+
+    def walk(v: Any) -> None:
+        if v is None:
+            return  # an arm the scan could not follow
+        if isinstance(v, list) and v[:1] == ["C"]:
+            for arg in v[2]:
+                walk(arg)
+        elif isinstance(v, list) and v[:1] == ["g"]:
+            sites.append(int(v[1], 16))
+        else:
+            problems.append(f"a spread of {v!r:.60}")
+
+    walk(value)
+    if not sites:
+        problems.append("a spread that reaches no constant list")
+    for site in sites:
+        names = lists(site)
+        if not names or not all(n and HOOK_EVENT_NAME.fullmatch(n) for n in names):
+            problems.append(f"a spread of the constant list at {site:#x}: {names!r:.80}")
+    return problems
+
+
+def events(corpus: dict, lists: Callable[[int], list | None]) -> list[str]:
+    """modEventsFrom: the dotted literals of the one event list, sorted. `lists` reads the
+    constant list behind a "g" value (see constant_list)."""
     found = []
     for collection in ("arrays", "cells", "darrays"):
         for items in corpus[collection].values():
@@ -123,6 +171,9 @@ def events(corpus: dict) -> list[str]:
         if not (isinstance(v, list) and v[:1] == [SPREAD])
         and not (n is not None and (METHOD_KEY.fullmatch(n) or HOOK_EVENT_NAME.fullmatch(n)))
     ]
+    for v in items:
+        if isinstance(v, list) and v[:1] == [SPREAD]:
+            unreadable += _spread_problems(v[1], lists)
     if unreadable:
         raise ModError(f"the mods event list holds {unreadable}, which are no events")
     return sorted(set(dotted))
@@ -134,5 +185,5 @@ def records(image: Image, corpus: dict, compared: Iterable[str] = ()) -> dict[st
     return {
         "modMethods": ["$." + m for m in methods],
         "modMentions": ["$." + m for m in mentions(methods, strings(image, compared))],
-        "modEvents": events(corpus),
+        "modEvents": events(corpus, constant_list(image)),
     }
