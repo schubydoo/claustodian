@@ -18,6 +18,7 @@ from pathlib import Path
 
 import pytest
 
+from claustodian_aot.commands import Commands
 from claustodian_aot.corpus import Corpus
 from claustodian_aot.image import Image
 from claustodian_aot.templates import Templates
@@ -78,3 +79,7 @@ def test_corpus_matches_its_pin(build):
     if pin:
         digest = hashlib.sha256(json.dumps(corpus, sort_keys=True).encode()).hexdigest()
         assert digest == pin["corpusSha256"]
+        commands = Commands(corpus).records()
+        assert len(commands) == pin["commands"]
+        digest = hashlib.sha256(json.dumps(commands, sort_keys=True).encode()).hexdigest()
+        assert digest == pin["commandsSha256"]
