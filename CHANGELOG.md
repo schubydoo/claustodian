@@ -16,6 +16,18 @@ change instead. Check this file, not `schema-version.json`, to find out what is 
 
 ---
 
+## 2026-12-11
+
+### Fixed
+
+- **Flag descriptions written as joined string literals are whole.** `--max-cost-usd`
+  and `--safe-mode` had only their first piece, ending in a space. A description that
+  goes on with a value computed at run time now has no description, not a cut one.
+- **`--header` has a description.** Its spec `-H, --header <header...>` starts with an
+  uppercase short flag, which the binary lane did not read.
+- **`/sandbox` is in the binary lane again from 2.1.227.** Its computed description
+  grew past the window that the lane reads before a command's `type`.
+
 ## 2026-12-10
 
 ### Fixed

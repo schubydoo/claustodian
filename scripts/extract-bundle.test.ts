@@ -28,6 +28,30 @@ describe('extractFlagDescriptions', () => {
     expect(d.get('--verbose')).toBe('Override verbose mode');
   });
 
+  it('reads the long flag from a spec whose short flag is uppercase', () => {
+    const d = extractFlagDescriptions(
+      `.option("-H, --header <header...>",'Set headers (e.g. -H "X-Api-Key: abc123")')`,
+      new Set(['--header'])
+    );
+    expect(d.get('--header')).toBe('Set headers (e.g. -H "X-Api-Key: abc123")');
+  });
+
+  it('joins a description written as a concatenation of literals', () => {
+    const d = extractFlagDescriptions(
+      '.option("--verbose","Start with it off "+\'and keep it off\')',
+      known
+    );
+    expect(d.get('--verbose')).toBe('Start with it off and keep it off');
+  });
+
+  it('gives no description when a concatenation goes on with a non-literal', () => {
+    const d = extractFlagDescriptions(
+      '.option("--verbose","Pick one of "+UV.join(", ")+".")',
+      known
+    );
+    expect(d.has('--verbose')).toBe(false);
+  });
+
   it('reads the long flag from a "-p, --print" spec', () => {
     const d = extractFlagDescriptions('.option("-p, --print","Print and exit")', known);
     expect(d.get('--print')).toBe('Print and exit');
@@ -550,6 +574,15 @@ describe('extractCommands — registry objects', () => {
     const cmds = extractCommands(src);
     expect(cmds.has('/sandbox')).toBe(true);
     expect(cmds.get('/sandbox')).toBeUndefined(); // computed getter → no static description
+  });
+
+  it('recovers a type-last command whose getter has grown past several hundred characters', () => {
+    // 2.1.337's /sandbox getter puts `name:` 764 chars before `type:`, past the old cap of 700.
+    const getter =
+      'get description(){let s="sandbox";' + 'if(cond){s+=" enabled"}'.repeat(45) + 'return s}';
+    const src = `{name:"sandbox",${getter},immediate:(e)=>e!=="install",type:"local-jsx",requires:{ink:!0}}`;
+    expect(getter.length).toBeGreaterThan(1000);
+    expect(extractCommands(src).has('/sandbox')).toBe(true);
   });
 
   it('keeps a forward description for a "type-middle" object (name before, description after)', () => {

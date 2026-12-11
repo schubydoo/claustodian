@@ -97,9 +97,11 @@ const COMMAND_FWD = 450;
  * "type-last" objects where name/description precede type (e.g. /vim, /rewind).
  * Bounded and stopped at the object's own opening brace (depth-aware) so no
  * bleed-in. Sized to clear a computed-description getter body between `name:` and
- * a trailing `type:` — e.g. `/sandbox`, whose `get description(){…}` puts `name:`
- * ~626 chars back; a tighter cap silently dropped it (see extract-bundle.test). */
-const COMMAND_BACK = 700;
+ * a trailing `type:` — e.g. `/sandbox`, whose `get description(){…}` keeps growing
+ * between releases; each time it outgrew the cap, the command was silently dropped
+ * (see extract-bundle.test). The depth-aware scan stops at the object's own `{`, so
+ * the cap is only a cost bound and is set well past any getter seen so far. */
+const COMMAND_BACK = 2000;
 
 /**
  * A flag literal is Claude Code's own when the code positively inspects it —
@@ -1451,7 +1453,30 @@ export function extractFlags(
  */
 // Groups: 1 = spec delimiter, 2 = flag spec, 3 = desc delimiter, 4 = description.
 const FLAG_SPEC_DESC =
-  /(?:\.option|\.addOption|new [A-Za-z_$][\w$]*)\(\s*(["'`])(-{1,2}[a-z](?:(?!\1)[^\\]|\\.)*)\1\s*,\s*(["'`])((?:(?!\3)[^\\]|\\.)*)\3/g;
+  /(?:\.option|\.addOption|new [A-Za-z_$][\w$]*)\(\s*(["'`])(-{1,2}[A-Za-z](?:(?!\1)[^\\]|\\.)*)\1\s*,\s*(["'`])((?:(?!\3)[^\\]|\\.)*)\3/g;
+
+/** One more `+"literal"` of a description written as a concatenation (`"a "+"b"`). */
+const DESC_CONCAT_PART = /\s*\+\s*(["'`])((?:(?!\1)[^\\]|\\.)*)\1/y;
+
+/**
+ * The whole description that starts at FLAG_SPEC_DESC's group 4: the literal plus
+ * every `+"literal"` after it. A chain that goes on with anything else (`+x`) is
+ * built at run time, so it has no static text: undefined, never the first piece.
+ */
+function concatDescription(src: string, m: RegExpMatchArray): string | undefined {
+  let text = cleanDescription(m[4], m[3]);
+  let at = (m.index ?? 0) + m[0].length;
+  for (;;) {
+    DESC_CONCAT_PART.lastIndex = at;
+    const part = DESC_CONCAT_PART.exec(src);
+    if (!part) break;
+    const piece = cleanDescription(part[2], part[1]);
+    if (text === undefined || piece === undefined) return undefined;
+    text += piece;
+    at = DESC_CONCAT_PART.lastIndex;
+  }
+  return /^\s*\+/.test(src.slice(at, at + 16)) ? undefined : text;
+}
 
 /**
  * Descriptions for flags that already have own-evidence (`flags`). A flag NAME is
@@ -1474,7 +1499,7 @@ export function extractFlagDescriptions(
 ): Map<string, string> {
   const seen = new Map<string, Set<string>>();
   for (const m of src.matchAll(FLAG_SPEC_DESC)) {
-    const description = cleanDescription(m[4], m[3]);
+    const description = concatDescription(src, m);
     if (!description) continue;
     if (/^-{1,2}[a-z]/.test(description)) continue; // a flag, not a description
     // FLAG_SPEC_DESC group 2 is non-optional, so a match always populates it.
