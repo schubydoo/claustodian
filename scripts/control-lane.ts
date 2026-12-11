@@ -200,6 +200,14 @@ export const CONTROL_DISPATCH_FLOOR = '1.0.45';
 export const CONTROL_SPLIT_FLOOR = '2.1.133';
 
 /**
+ * The first release whose routing table (routingTableNames) qualifies. Measured over
+ * every archived release from CONTROL_UNION_FLOOR to 2.1.337: none before it, and
+ * every release from it on. At or above it a missing table throws, because the
+ * names only the table admits would otherwise read downstream as removals.
+ */
+export const CONTROL_ROUTING_FLOOR = '2.1.271';
+
+/**
  * Prose anchors from the sub-unions' own `.describe()` text. The bundle states
  * each side in English — "Control requests the agent loop originates …" versus
  * "Control requests a client sends to drive the loop …" — which is positive
@@ -225,8 +233,11 @@ export type ControlDirection = 'host_to_cli' | 'cli_to_host' | null;
 export type ControlEvidence = 'schema' | 'call_site' | 'dispatch';
 
 /**
- * Which of the two admission signals proved this subtype belongs. `belongs` is
- * their union, so every published symbol carries one of these three.
+ * Which admission signal proved this subtype belongs. `belongs` is the union of
+ * three signals: a control union, a handler comparison, and the routing table
+ * (routingTableNames). A name the table admits reads `'dispatch'`, the closest of
+ * the three values. Like `'union'`, it can hide an earlier, unseen release: the
+ * table first qualifies at CONTROL_ROUTING_FLOOR.
  */
 export type ControlAdmission = 'union' | 'dispatch' | 'both';
 
@@ -605,19 +616,21 @@ function isSubtypeMember(n: unknown): boolean {
  * but none names `launch_fork`, `send_task_message` or `set_spend_tags`, which are
  * control requests too.
  *
- * The table is the LARGEST function whose compared names are mostly `admitted`
- * and that compares at least one name that is not. Only that one: the next such
- * function in 2.1.337 is a transport's, whose extra name `error` is a response, not
- * a request. A second such function more than half its size makes the choice
- * unsound, so it throws. Read only from CONTROL_UNION_FLOOR, where `admitted`
- * holds the unions.
+ * The evidence is positive and has two parts. The function compares more than half
+ * of ALL the names the other signals admit, so it routes the protocol as a whole.
+ * And more than half of its own names are admitted, so it routes little else. A
+ * transport in 2.1.337 that compares a few requests and the response subtype
+ * `error` fails the first part. The table must also add a name. Two functions
+ * that both pass throw, because their extra names cannot both be trusted.
+ * Read only from CONTROL_UNION_FLOOR, where `admitted` holds the unions.
  */
 function routingTableNames(
   candidates: readonly Candidate[],
   admitted: ReadonlySet<string>,
   version: string
-): Set<string> {
-  if (compareVersionsAsc(version, CONTROL_UNION_FLOOR) < 0) return new Set();
+): { names: Set<string>; found: boolean } {
+  if (compareVersionsAsc(version, CONTROL_UNION_FLOOR) < 0)
+    return { names: new Set(), found: false };
   const bySite = new Map<Node, Set<string>>();
   for (const c of candidates) {
     if (c.site === undefined) continue;
@@ -625,21 +638,21 @@ function routingTableNames(
     names.add(c.symbol);
     bySite.set(c.site, names);
   }
-  const tables = [...bySite.values()]
-    .filter((names) => {
-      const known = [...names].filter((n) => admitted.has(n)).length;
-      return known * 2 > names.size && known < names.size;
-    })
-    .sort((a, b) => b.size - a.size);
-  const [table, next] = tables;
-  if (table === undefined) return new Set();
-  if (next !== undefined && next.size * 2 > table.size) {
+  const tables = [...bySite.values()].filter((names) => {
+    const known = [...names].filter((n) => admitted.has(n)).length;
+    return known * 2 > names.size && known * 2 > admitted.size && known < names.size;
+  });
+  if (tables.length > 1) {
     throw new Error(
-      `control lane: two subtype routing tables at ${version} (${table.size} and ${next.size} ` +
-        'names) could each add control requests. Refusing to pick one.'
+      `control lane: ${tables.length} subtype routing tables at ${version} could each add ` +
+        'control requests. Refusing to pick one.'
     );
   }
-  return new Set([...table].filter((n) => !admitted.has(n)));
+  const [table] = tables;
+  return {
+    names: new Set([...(table ?? [])].filter((n) => !admitted.has(n))),
+    found: table !== undefined,
+  };
 }
 
 /**
@@ -1020,7 +1033,7 @@ export function extractControlMessages(
   // Positive admission. Everything else carrying a `subtype` key — system
   // messages, control responses, result-message enums, telemetry payloads — is
   // absent because nothing proves it belongs, not because it was filtered out.
-  const routed = routingTableNames(
+  const { names: routed, found: routedFound } = routingTableNames(
     candidates,
     new Set([...controlMembers, ...requestDispatched]),
     version
@@ -1061,9 +1074,20 @@ export function extractControlMessages(
 
   const result = [...observations.values()].sort((a, b) => a.symbol.localeCompare(b.symbol));
 
-  // Three guards, one per way this can fail, because `belongs` is a UNION of two
-  // independent signals: a final-count check alone fires only if both die in the
-  // same release, and either dying alone is silent and wrong.
+  // One guard per way this can fail, because `belongs` is a UNION of independent
+  // signals: a final-count check alone fires only if all die in the same release,
+  // and any one dying alone is silent and wrong.
+  //
+  // The routing table dies (its switch becomes an object map): the names only it
+  // admits vanish, and downstream reads each one as a removal.
+  if (compareVersionsAsc(version, CONTROL_ROUTING_FLOOR) >= 0 && !routedFound) {
+    throw new Error(
+      `control lane: no subtype routing table at ${version}, at or above the ` +
+        `${CONTROL_ROUTING_FLOOR} routing floor. The names only it admits would read as ` +
+        'removed. Refusing.'
+    );
+  }
+  //
   //
   // Unions die, dispatch survives (a `union([...])` → `discriminatedUnion(...)`
   // refactor replaces the array with an object map): the call-site-only subtypes

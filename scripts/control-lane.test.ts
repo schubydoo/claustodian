@@ -4,6 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   CONTROL_DISPATCH_FLOOR,
+  CONTROL_ROUTING_FLOOR,
   CONTROL_SPLIT_FLOOR,
   CONTROL_UNION_FLOOR,
   controlMessageConfidence,
@@ -971,41 +972,50 @@ describe('extractControlMessages', () => {
 });
 
 describe('extractControlMessages — the routing table', () => {
-  // A host filter that switches on a plain `e.subtype`, as 2.1.337 writes it.
+  // A host filter that switches on a plain `e.subtype`, as 2.1.337 writes it. It
+  // compares four of the six names bundle({}) admits, and one extra.
   const table =
     'function St(e,o){switch(e.subtype){case"initialize":case"set_model":return 1;' +
     'case"hook_callback":case"can_use_tool":return 2;case"launch_fork":return{kind:"reject"}}}';
+  // A transport that compares a few requests and the response subtype `error`.
+  const transport =
+    'function F(e){if(e.subtype==="initialize"||e.subtype==="set_model"||e.subtype==="error")return 1}';
 
-  it('admits the extra names of the largest mostly-control routing table', () => {
-    const found = bySymbol(extractControlMessages(`${bundle({})}\n${table}`, '2.1.337'));
+  it('admits the extra names of a table that routes most of the protocol', () => {
+    const found = bySymbol(
+      extractControlMessages(`${bundle({})}\n${table}\n${transport}`, '2.1.337')
+    );
     expect(found.get('launch_fork')?.admittedBy).toBe('dispatch');
     expect(found.get('launch_fork')?.evidence).toBe('dispatch');
+    // The transport compares too few of the admitted names to be a table.
+    expect(found.has('error')).toBe(false);
     // A system-message handler on a plain `.subtype` still proves nothing.
     expect(found.has('api_error')).toBe(false);
   });
 
-  it('admits nothing from a table that is mostly other names', () => {
+  it('admits nothing from a function that is not a table', () => {
     const other =
-      'function N(m){switch(m.subtype){case"initialize":return 1;case"api_error":case"init":case"status":return 2}}';
-    const found = bySymbol(extractControlMessages(`${bundle({})}\n${other}`, '2.1.337'));
-    expect(found.has('init')).toBe(false);
-    expect(found.has('status')).toBe(false);
+      'function N(m){switch(m.subtype){case"initialize":case"set_model":case"hook_callback":' +
+      'case"can_use_tool":return 1;case"api_error":case"init":case"status":case"x":case"y":return 2}}';
+    for (const src of [other, transport]) {
+      const found = bySymbol(extractControlMessages(`${bundle({})}\n${src}`, '2.1.270'));
+      expect(found.has('init')).toBe(false);
+      expect(found.has('error')).toBe(false);
+    }
   });
 
-  it('reads only the largest table', () => {
-    const big = table.replace(
-      'case"launch_fork"',
-      'case"remote_control":case"add_directory":case"launch_fork"'
+  it('refuses two tables', () => {
+    const second = table.replace('function St', 'function Su').replace('launch_fork', 'other_fork');
+    expect(() => extractControlMessages(`${bundle({})}\n${table}\n${second}`, '2.1.337')).toThrow(
+      /2 subtype routing tables/
     );
-    const small =
-      'function F(e){if(e.subtype==="initialize"||e.subtype==="set_model"||e.subtype==="error")return 1}';
-    const found = bySymbol(extractControlMessages(`${bundle({})}\n${big}\n${small}`, '2.1.337'));
-    expect(found.has('launch_fork')).toBe(true);
-    expect(found.has('error')).toBe(false);
-    // Against the smaller `table`, `F` is more than half its size: not a sound choice.
-    expect(() => extractControlMessages(`${bundle({})}\n${table}\n${small}`, '2.1.337')).toThrow(
-      /two subtype routing tables/
+  });
+
+  it('refuses a release at or above the routing floor with no table', () => {
+    expect(() => extractControlMessages(bundle({}), CONTROL_ROUTING_FLOOR)).toThrow(
+      /no subtype routing table/
     );
+    expect(() => extractControlMessages(bundle({}), '2.1.270')).not.toThrow();
   });
 
   it('reads no table below the union floor', () => {
@@ -1022,7 +1032,7 @@ describe('extractControlMessages — a joined description', () => {
       `${bundle({})}\nvar M=Ee(()=>Se({subtype:xt("mcp_call"),x:$()}).describe("Invokes a tool. "+'No checks. '+\`Done.\`));` +
       '\nvar Q=Ee(()=>Se({subtype:xt("set_color"),x:$()}).describe("A "+n));' +
       '\nfunction h2(e){if(e.request.subtype==="mcp_call")return 1;if(e.request.subtype==="set_color")return 2}';
-    const found = bySymbol(extractControlMessages(src, '2.1.337'));
+    const found = bySymbol(extractControlMessages(src, '2.1.270'));
     expect(found.get('mcp_call')?.description).toBe('Invokes a tool. No checks. Done.');
     // A join with a name in it is not one fixed text.
     expect(found.get('set_color')?.description).toBe('');
