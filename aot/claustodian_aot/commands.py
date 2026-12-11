@@ -58,7 +58,8 @@ class Commands:
             return []
         if value[:1] == ["a"]:
             items = [_string(v) for v in self.arrays.get(value[1], [])]
-        elif value[:1] == ["c"]:
+        elif value[:1] == ["c"] and isinstance(value[1], list):
+            # A cell that encode could not read (an empty array, for example) is ["c", None].
             items = [v for v in value[1] if isinstance(v, str)]
         else:
             return []

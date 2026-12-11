@@ -73,6 +73,11 @@ def test_aliases_can_be_a_constant_cell():
     assert got["/init"]["evidence"] == "command-alias"
 
 
+def test_an_unreadable_alias_cell_gives_no_alias():
+    got = records({"0x10": {"type": s("local"), "name": s("setup"), "aliases": ["c", None]}})
+    assert list(got) == ["/setup"]
+
+
 def test_skill_markers():
     got = records(
         {
