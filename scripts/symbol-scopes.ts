@@ -153,8 +153,9 @@
  * hidden commands `design-login` (`--status`) and `workspace-trust` (`--trust-only`).
  * Two homes are gated, so neither test reaches them, and the registration is the
  * evidence. `mcp serve` adds `--transport`, `--port`, `--result-format` and
- * `--session-tunnel` only when its gate is on. `mcp xaa` is a gated command, and
- * its `login` takes `--id-token`.
+ * `--session-tunnel` only when its gate is on. `mcp xaa` is a gated command. Its
+ * `setup` takes `--issuer`, `--client-id`, `--client-secret` and `--callback-port`,
+ * and its `login` takes `--force` and `--id-token`, the same from 2.1.84 to 2.1.337.
  *
  * `--port` has two owners. 2.1.64 and 2.1.69 ship a `claude server` command ("Start
  * a Claude Code session server") that takes `--port`, `--host`, `--auth-token`,
@@ -188,15 +189,15 @@ export const SYMBOL_SCOPES: ReadonlyMap<string, readonly string[]> = new Map([
   ['--author-email', ['plugin init']],
   ['--available', ['plugin list']],
   ['--base-dir', ['self-hosted-runner']],
-  ['--callback-port', ['mcp add']],
+  ['--callback-port', ['mcp add', 'mcp xaa setup']],
   ['--capacity', ['remote-control']],
   ['--case', ['plugin eval']],
   // `claude gateway --help` lists it, and bare `claude --check` answers
   // "error: unknown option '--check'" (2.1.334).
   ['--check', ['gateway']],
   ['--claudeai', ['auth login', 'plugin marketplace add']],
-  ['--client-id', ['mcp add']],
-  ['--client-secret', ['mcp add', 'mcp add-json']],
+  ['--client-id', ['mcp add', 'mcp xaa setup']],
+  ['--client-secret', ['mcp add', 'mcp add-json', 'mcp xaa setup']],
   ['--compare', ['code-review eval show']],
   ['--concurrency', ['plugin eval']],
   ['--config', ['gateway', 'plugin install']],
@@ -245,7 +246,7 @@ export const SYMBOL_SCOPES: ReadonlyMap<string, readonly string[]> = new Map([
   ],
   ['--event', ['worktree-hook']],
   ['--extras', ['code-review eval show']],
-  ['--force', ['install', 'plugin init', 'plugin tag']],
+  ['--force', ['install', 'mcp xaa login', 'plugin init', 'plugin tag']],
   ['--from-link', ['plugin marketplace add']],
   ['--gateway-json', ['auth login']],
   ['--header', ['mcp add']],
@@ -255,6 +256,7 @@ export const SYMBOL_SCOPES: ReadonlyMap<string, readonly string[]> = new Map([
   ['--idle-timeout', ['server']],
   ['--interactive', ['plugin eval init', 'project purge', 'purge']],
   ['--interview', ['plugin eval init']],
+  ['--issuer', ['mcp xaa setup']],
   [
     '--json',
     [
