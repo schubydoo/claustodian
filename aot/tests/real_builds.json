@@ -9,7 +9,9 @@
     "commands": 176,
     "commandsSha256": "29a26c4e2ca660d07f894590d1ce9300d3a0a017d0888f034ec3627eb7a271e7",
     "settings": 327,
-    "settingsSha256": "78fd61c5ed232d529fd5a10eec623e62abab7842639c493d53db0fc0c19f0bce"
+    "settingsSha256": "78fd61c5ed232d529fd5a10eec623e62abab7842639c493d53db0fc0c19f0bce",
+    "flags": 241,
+    "flagsSha256": "ba649de9100576f4241733b0f5ff2245d020b996afd2ac6ae40e04a006a833be"
   },
   "cbb5466c580f0d0dbff671571eba215867736d43af8e7b894446fd4393aac5b4": {
     "version": "2.1.340",
@@ -21,7 +23,9 @@
     "commands": 177,
     "commandsSha256": "127d7ba6c0c1ab6ceafcf48eedeb3309f1fbfcd97c30ddd4288879da54161d56",
     "settings": 330,
-    "settingsSha256": "2446bd3d0386f62011c766c1d90e114eec1c0bfbeaa8300d6e9ce38b79c83445"
+    "settingsSha256": "2446bd3d0386f62011c766c1d90e114eec1c0bfbeaa8300d6e9ce38b79c83445",
+    "flags": 243,
+    "flagsSha256": "dc23713e183bc950406a7277b6c8a48d9716b6edcad498e9f44632c0e3afcba7"
   },
   "7ed575937424744e244f16560d71438c1f4e77f3d1487b24d153d2750eb4baaa": {
     "version": "2.1.341",
@@ -33,7 +37,9 @@
     "commands": 178,
     "commandsSha256": "950cd99e8abf073605ac2a7c0d85e26fb3a1ee5295ab4c413812811b09a252fe",
     "settings": 332,
-    "settingsSha256": "e72972288fb0e992fc18c38253a26e6901dd6f8840fc51b980ea568cc3cda542"
+    "settingsSha256": "e72972288fb0e992fc18c38253a26e6901dd6f8840fc51b980ea568cc3cda542",
+    "flags": 246,
+    "flagsSha256": "4b6bdabdd62b17867c42f20950590a428dcd700e62df537bf0397c2b2b61a17d"
   },
   "ae700e8ead0ca546017716bb07d708b13647de63e0cb9218eed14f3ec59139d6": {
     "version": "2.1.345",
@@ -45,6 +51,8 @@
     "commands": 180,
     "commandsSha256": "b12ec2411a1c7d5424aa12bcf93b5cf58def452f2a447683e6d26a68e97a9efc",
     "settings": 336,
-    "settingsSha256": "f23ce3a4b3ca5483ec3eba77a1a61eaa721b2795aaf6088ef12d48e8be147904"
+    "settingsSha256": "f23ce3a4b3ca5483ec3eba77a1a61eaa721b2795aaf6088ef12d48e8be147904",
+    "flags": 248,
+    "flagsSha256": "6584323aaf0610616fc7502b83be7bccefbb9267333e7a77145071dec3ccecae"
   }
 }

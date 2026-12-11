@@ -9,6 +9,8 @@ values as the research decoders, except for the shapes those decoders could not 
 corpus pin was taken when the corpus matched the research scan, except for those shapes, the
 corrected index define, the array-only functions and the rescan that no longer repeats
 records. The settings pin was taken when the keys and descriptions matched the research script.
+The flags pin was taken when the flags, descriptions and hidden flags matched the research script,
+except for the descriptions built at run time.
 A build without a pin gets the smoke checks only.
 """
 
@@ -21,6 +23,7 @@ import pytest
 
 from claustodian_aot.commands import Commands
 from claustodian_aot.corpus import Corpus
+from claustodian_aot.flags import Flags
 from claustodian_aot.image import Image
 from claustodian_aot.settings import Settings
 from claustodian_aot.templates import Templates
@@ -68,6 +71,20 @@ def test_every_template_decodes(build):
     if pin:
         assert len(decoded) == pin["templates"]
         assert _digest(decoded) == pin["templatesSha256"]
+
+
+def test_registered_flags_match_their_pin(build):
+    image, pin = build
+    flags = {r["symbol"]: r for r in Flags(image).records()}
+    assert {"--add-dir", "--print", "--settings"} <= set(flags)
+    assert flags["--advisor"].get("hidden") is True
+    # One --effort registration builds its description at run time.
+    assert "description" not in flags["--effort"]
+    if pin:
+        records = [flags[s] for s in sorted(flags)]
+        assert len(records) == pin["flags"]
+        digest = hashlib.sha256(json.dumps(records, sort_keys=True).encode()).hexdigest()
+        assert digest == pin["flagsSha256"]
 
 
 @pytest.mark.skipif(
