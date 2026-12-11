@@ -57,6 +57,14 @@ describe('extractFlagDescriptions', () => {
     expect(d.has('--verbose')).toBe(false);
   });
 
+  it('ignores a computed description on a spec with only a short flag', () => {
+    const d = extractFlagDescriptions(
+      '.option("-v","Verbose "+label);.option("--verbose","Loud")',
+      known
+    );
+    expect(d.get('--verbose')).toBe('Loud');
+  });
+
   it('withholds a static description when another registration of the flag is computed', () => {
     const src =
       '.option("--verbose","Disable "+pluginLabel);.option("--verbose","Purge state for every project")';

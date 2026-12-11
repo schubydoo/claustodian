@@ -1465,7 +1465,8 @@ const DESC_CONCAT_PART = /\s*\+\s*(["'`])((?:(?!\1)[^\\]|\\.)*)\1/y;
  */
 function concatDescription(src: string, m: RegExpMatchArray): string | undefined {
   let text = cleanDescription(m[4], m[3]);
-  let at = (m.index ?? 0) + m[0].length;
+  // A matchAll match always carries its index.
+  let at = m.index! + m[0].length;
   for (;;) {
     DESC_CONCAT_PART.lastIndex = at;
     const part = DESC_CONCAT_PART.exec(src);
