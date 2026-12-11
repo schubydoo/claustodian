@@ -2329,6 +2329,12 @@
         "description": "Plan a large change; background agents each open a PR"
       }
     ],
+    "command:/big-bets": [
+      {
+        "from": "2.1.337",
+        "description": "Find the big jobs that could make or save you the most money"
+      }
+    ],
     "command:/branch": [
       {
         "from": "2.1.77",
@@ -2407,6 +2413,12 @@
       {
         "from": "2.1.198",
         "description": "Open Claude in Chrome settings"
+      }
+    ],
+    "command:/claim-credit": [
+      {
+        "from": "2.1.275",
+        "description": "Open the page of the offer shown at start-up"
       }
     ],
     "command:/claude-api": [
@@ -2901,6 +2913,12 @@
         "description": "Scan your transcripts for common read-only Bash and MCP tool calls, then add a prioritized allowlist to project .claude/settings.json to reduce permission prompts."
       }
     ],
+    "command:/limit-reset": [
+      {
+        "from": "2.1.248",
+        "description": "Reset your session limit now and keep working; once a week, still counts toward your weekly limit"
+      }
+    ],
     "command:/list-agents": [
       {
         "from": "2.1.224",
@@ -2935,6 +2953,16 @@
       {
         "from": "2.1.163",
         "description": "List, create, and delete loops"
+      }
+    ],
+    "command:/low-priority": [
+      {
+        "from": "2.1.239",
+        "description": "Continue now at lower priority after reaching your session limit; run again to stop"
+      },
+      {
+        "from": "2.1.312",
+        "description": "Continue now at lower priority after reaching your 5-hour limit; run again to stop"
       }
     ],
     "command:/mcp": [
@@ -3333,6 +3361,12 @@
         "description": "Complete a security review of the pending changes on the current branch"
       }
     ],
+    "command:/send-to-project": [
+      {
+        "from": "2.1.326",
+        "description": "Send a message from this session to a Claude Project"
+      }
+    ],
     "command:/session": [
       {
         "from": "2.1.15",
@@ -3377,6 +3411,16 @@
       {
         "from": "2.1.326",
         "description": "Change Google Vertex AI authentication, project, region, or pinned models"
+      }
+    ],
+    "command:/ship-local": [
+      {
+        "from": "2.1.330",
+        "description": "Open a pull request if there is none, review it here, then watch it"
+      },
+      {
+        "from": "2.1.333",
+        "description": "Open a pull request if there is none (on GitHub), review your change, then watch it"
       }
     ],
     "command:/simplify": [
@@ -3441,6 +3485,12 @@
       {
         "from": "2.1.327",
         "description": "Set up the status line"
+      }
+    ],
+    "command:/steward": [
+      {
+        "from": "2.1.330",
+        "description": "Watch your open pull request in this session and fix what comes up"
       }
     ],
     "command:/stickers": [
@@ -4966,7 +5016,7 @@
     "config_key:modelSettings": [
       {
         "from": "2.1.239",
-        "description": "Persisted effort level for this model."
+        "description": "Per-model settings keyed by canonical model name."
       }
     ],
     "config_key:otelHeadersHelper": [
@@ -5124,7 +5174,7 @@
     "config_key:pluginConfigs": [
       {
         "from": "2.0.22",
-        "description": "User configuration values for MCP servers keyed by server name"
+        "description": "Per-plugin configuration including MCP server user configs, keyed by plugin ID (plugin@marketplace format)"
       }
     ],
     "config_key:pluginSuggestionMarketplaces": [
@@ -5452,10 +5502,6 @@
     "config_key:sandbox.credentials.envVars": [
       {
         "from": "2.1.187",
-        "description": "Environment variable name."
-      },
-      {
-        "from": "2.1.191",
         "description": "Environment variables to protect. `deny` unsets the variable for sandboxed commands."
       },
       {
@@ -5466,10 +5512,6 @@
     "config_key:sandbox.credentials.files": [
       {
         "from": "2.1.187",
-        "description": "Path to a credential file or directory. Same resolution as sandbox.filesystem.* paths: absolute, ~ expanded, or relative to the settings file root (project root for project settings, ~/.claude for user settings)."
-      },
-      {
-        "from": "2.1.191",
         "description": "Credential files or directories to protect. `deny` blocks reads inside the sandbox."
       },
       {
@@ -5950,7 +5992,7 @@
     "config_key:sshConfigs": [
       {
         "from": "2.1.47",
-        "description": "Unique identifier for this SSH config. Used to match configs across settings sources."
+        "description": "SSH connection configurations for remote environments. Typically set in managed settings by enterprise administrators to pre-configure SSH connections for team members."
       }
     ],
     "config_key:sshHostCommands": [

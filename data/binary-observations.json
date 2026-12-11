@@ -1775,7 +1775,13 @@
       "type": "cli_flag",
       "first_seen": "2.1.328",
       "last_seen": "2.1.337",
-      "removed_in": null
+      "removed_in": null,
+      "hidden_eras": [
+        {
+          "from": "2.1.328",
+          "hidden": true
+        }
+      ]
     },
     {
       "symbol": "--hook-concurrency",
@@ -2051,6 +2057,13 @@
           "hidden": true
         }
       ]
+    },
+    {
+      "symbol": "--issuer",
+      "type": "cli_flag",
+      "first_seen": "2.1.83",
+      "last_seen": "2.1.337",
+      "removed_in": null
     },
     {
       "symbol": "--jq",
@@ -3077,7 +3090,13 @@
       "type": "cli_flag",
       "first_seen": "2.1.287",
       "last_seen": "2.1.337",
-      "removed_in": null
+      "removed_in": null,
+      "hidden_eras": [
+        {
+          "from": "2.1.287",
+          "hidden": true
+        }
+      ]
     },
     {
       "symbol": "--replay-user-messages",
@@ -3568,10 +3587,6 @@
         {
           "from": "2.1.84",
           "hidden": true
-        },
-        {
-          "from": "2.1.207",
-          "hidden": false
         }
       ]
     },
@@ -4038,6 +4053,13 @@
       "named_first_seen": null
     },
     {
+      "symbol": "/big-bets",
+      "type": "command",
+      "first_seen": "2.1.337",
+      "last_seen": "2.1.337",
+      "removed_in": null
+    },
+    {
       "symbol": "/branch",
       "type": "command",
       "first_seen": "2.1.77",
@@ -4126,6 +4148,13 @@
       "removed_in": null
     },
     {
+      "symbol": "/claim-credit",
+      "type": "command",
+      "first_seen": "2.1.275",
+      "last_seen": "2.1.318",
+      "removed_in": null
+    },
+    {
       "symbol": "/claude-api",
       "type": "command",
       "first_seen": "2.1.69",
@@ -4199,8 +4228,8 @@
       "symbol": "/commit-push-pr",
       "type": "command",
       "first_seen": "2.1.51",
-      "last_seen": "2.1.150",
-      "removed_in": "2.1.152"
+      "last_seen": "2.1.337",
+      "removed_in": null
     },
     {
       "symbol": "/compact",
@@ -4543,6 +4572,13 @@
       "removed_in": "2.1.113"
     },
     {
+      "symbol": "/limit-reset",
+      "type": "command",
+      "first_seen": "2.1.248",
+      "last_seen": "2.1.337",
+      "removed_in": null
+    },
+    {
       "symbol": "/list-agents",
       "type": "command",
       "first_seen": "2.1.224",
@@ -4576,6 +4612,13 @@
       "first_seen": "2.1.101",
       "last_seen": "2.1.328",
       "removed_in": "2.1.329"
+    },
+    {
+      "symbol": "/low-priority",
+      "type": "command",
+      "first_seen": "2.1.239",
+      "last_seen": "2.1.337",
+      "removed_in": null
     },
     {
       "symbol": "/marketplace",
@@ -5076,6 +5119,21 @@
       "named_first_seen": null
     },
     {
+      "symbol": "/ship",
+      "type": "command",
+      "first_seen": "2.1.330",
+      "last_seen": "2.1.337",
+      "removed_in": null,
+      "named_first_seen": null
+    },
+    {
+      "symbol": "/ship-local",
+      "type": "command",
+      "first_seen": "2.1.330",
+      "last_seen": "2.1.337",
+      "removed_in": null
+    },
+    {
       "symbol": "/simplify",
       "type": "command",
       "first_seen": "2.1.63",
@@ -5114,6 +5172,13 @@
       "symbol": "/statusline",
       "type": "command",
       "first_seen": "1.0.72",
+      "last_seen": "2.1.337",
+      "removed_in": null
+    },
+    {
+      "symbol": "/steward",
+      "type": "command",
+      "first_seen": "2.1.330",
       "last_seen": "2.1.337",
       "removed_in": null
     },

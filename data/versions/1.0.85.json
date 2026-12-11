@@ -143,6 +143,7 @@
       },
       "scopes": [
         "install",
+        "mcp xaa login",
         "plugin init",
         "plugin tag"
       ]
@@ -2610,6 +2611,18 @@
       "symbol": "NODE_EXTRA_CA_CERTS",
       "type": "env_var",
       "first_seen": "1.0.36",
+      "removed_in": null,
+      "status": "active",
+      "provenance": "changelog",
+      "confidence": "high",
+      "description": "",
+      "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
+      "category": "runtime"
+    },
+    {
+      "symbol": "NODE_OPTIONS",
+      "type": "env_var",
+      "first_seen": "0.2.51",
       "removed_in": null,
       "status": "active",
       "provenance": "changelog",

@@ -731,14 +731,15 @@
       "first_seen": "2.1.30",
       "removed_in": null,
       "status": "active",
-      "provenance": "binary",
+      "provenance": "changelog",
       "confidence": "high",
       "description": "Fixed port for OAuth callback (for servers requiring pre-registered redirect URIs)",
-      "description_source": "help",
-      "source_url": null,
+      "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "cli",
+      "description_source": "binary",
       "scopes": [
-        "mcp add"
+        "mcp add",
+        "mcp xaa setup"
       ]
     },
     {
@@ -832,7 +833,8 @@
       "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "cli",
       "scopes": [
-        "mcp add"
+        "mcp add",
+        "mcp xaa setup"
       ]
     },
     {
@@ -849,7 +851,8 @@
       "category": "cli",
       "scopes": [
         "mcp add",
-        "mcp add-json"
+        "mcp add-json",
+        "mcp xaa setup"
       ]
     },
     {
@@ -1268,6 +1271,7 @@
       },
       "scopes": [
         "install",
+        "mcp xaa login",
         "plugin init",
         "plugin tag"
       ]
@@ -1476,6 +1480,21 @@
       "category": "cli-internal",
       "scopes": [
         "plugin eval init"
+      ]
+    },
+    {
+      "symbol": "--issuer",
+      "type": "cli_flag",
+      "first_seen": "2.1.83",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "cli",
+      "scopes": [
+        "mcp xaa setup"
       ]
     },
     {
@@ -2289,12 +2308,12 @@
       "first_seen": "1.0.124",
       "removed_in": null,
       "status": "active",
-      "provenance": "binary",
+      "provenance": "changelog",
       "confidence": "high",
       "description": "Use remote WebSocket endpoint for SDK I/O streaming (only with -p and stream-json format)",
-      "description_source": "binary",
-      "source_url": null,
-      "category": "cli-internal"
+      "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
+      "category": "cli-internal",
+      "description_source": "binary"
     },
     {
       "symbol": "--session-id",
@@ -8239,8 +8258,9 @@
       "removed_in": null,
       "status": "active",
       "provenance": "binary",
-      "confidence": "medium",
-      "description": "",
+      "confidence": "high",
+      "description": "Invokes an MCP tool via the subprocess MCP client without a model turn. No permission check (control channel is trusted, same as other subtypes). SDK-type MCP servers (config.type === \"sdk\") are rejected — they are caller-provided, so the caller can invoke them directly without the subprocess round-trip. Result content passes through the same processing as model-turn MCP calls. Session expiry is not retried automatically; callers can mcp_reconnect and retry. UrlElicitationRequired (-32042) tries Elicitation hooks; if no hook resolves, the call errors with the URL in the message — open it out-of-band, then retry mcp_call.",
+      "description_source": "binary",
       "source_url": null,
       "category": "control-protocol",
       "family": "control_request",
@@ -16100,6 +16120,18 @@
       "category": "runtime"
     },
     {
+      "symbol": "NODE_OPTIONS",
+      "type": "env_var",
+      "first_seen": "0.2.51",
+      "removed_in": null,
+      "status": "active",
+      "provenance": "changelog",
+      "confidence": "high",
+      "description": "",
+      "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
+      "category": "runtime"
+    },
+    {
       "symbol": "NO_COLOR",
       "type": "env_var",
       "first_seen": "2.1.98",
@@ -16516,11 +16548,12 @@
       "type": "env_var",
       "first_seen": "1.0.98",
       "removed_in": null,
-      "status": "needs_review",
-      "provenance": "binary",
-      "confidence": "medium",
-      "description": "",
-      "source_url": null,
+      "status": "active",
+      "provenance": "changelog",
+      "confidence": "high",
+      "description": "The Anthropic API address for session-scoped calls. If your wrapper rebuilds the child's environment, carry both variables over.",
+      "description_source": "docs",
+      "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "other"
     },
     {
