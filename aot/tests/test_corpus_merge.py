@@ -147,3 +147,15 @@ def test_main_keeps_the_old_output_when_the_build_is_not_readable(tmp_path):
     with pytest.raises(AotFormatError):
         main([str(binary), str(out)])
     assert out.read_text() == "old corpus"
+
+
+def test_array_builder_copies_stay_after_the_call():
+    # 2.1.345: "name" loads into rax, and the builder entry that starts with mov rsi, rax makes
+    # ["name"]. The next call enters after that copy and reuses rsi for a second ["name"].
+    corpus = Corpus.__new__(Corpus)
+    corpus.arrays = {}
+    reg = {"rax": ("str", 1), "rsi": ("str", 2)}
+    corpus._array_call(reg, ([("rsi", "rax")], ["rsi"]), 0x100)
+    corpus._array_call(reg, ([], ["rsi"]), 0x200)
+    assert corpus.arrays == {0x100: [("str", 1)], 0x200: [("str", 1)]}
+    assert reg["rax"] == ("arr", 0x200)
