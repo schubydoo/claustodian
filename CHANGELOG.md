@@ -31,6 +31,10 @@ change instead. Check this file, not `schema-version.json`, to find out what is 
 - **The `mcp_call` control message has a description.** Its text is joined from
   several string literals, which the binary lane did not read.
 
+- **The `claude mcp xaa` flags have their scopes.** `--issuer`, `--client-id`,
+  `--client-secret` and `--callback-port` list `mcp xaa setup`, and `--force` lists
+  `mcp xaa login`. `--issuer` had no scope, so it read as a flag of bare `claude`.
+
 ### Added
 
 - **`--issuer`**, a required option of `claude mcp xaa setup`. `--json` in 2.1.319 to
