@@ -29,9 +29,13 @@ Python reader for them. The lanes do not call it yet.
 - `claustodian_aot/registries.py` reads the hook events, the models and the beta headers from the
   corpus. It ports `scripts/hook-lane.ts`, `scripts/model-lane.ts` and `scripts/beta-lane.ts`,
   with their floors.
-- `claustodian_aot/mods.py` reads the mods API methods, their mentions and the mods events. It
-  ports the method, mention and event rules of `scripts/mod-lane.ts`. The mentions also read the
-  literals that the code compares inline.
+- `claustodian_aot/mods.py` reads the mods API methods, their mentions, the mods events, the
+  render sites and the elements. It ports the rules of `scripts/mod-lane.ts`, except that the
+  render sites come from the constant registry of sites. In 2.1.337 the keys of that registry
+  equal the sites that the JS rule found. The mentions also read the literals that the code
+  compares inline.
+- `claustodian_aot/aggregates.py` decodes the object and array literals that the build
+  materializes from constants.
 
 The string and template readers throw on any layout they do not recognize. Downstream, a guessed value reads as a
 real symbol or as a removal.

@@ -40,6 +40,9 @@ METHOD_KEY = re.compile(r"[a-z][a-zA-Z0-9]*\.[a-z][a-zA-Z0-9]*")
 HOOK_EVENT_NAME = re.compile(r"[A-Z][A-Za-z]*")
 MIN_TABLE_KEYS = 10
 MIN_EVENT_LITERALS = 8
+RENDER_SITE_NAME = re.compile(r"[A-Z][A-Za-z]*")
+ELEMENT_NAME = re.compile(r"[A-Za-z]+")
+MIN_ELEMENTS = 4
 SPREAD = "..."
 
 
@@ -177,6 +180,59 @@ def events(corpus: dict, lists: Callable[[int], list | None]) -> list[str]:
     if unreadable:
         raise ModError(f"the mods event list holds {unreadable}, which are no events")
     return sorted(set(dotted))
+
+
+def _single(found: list, what: str) -> Any:
+    if len(found) != 1:
+        raise ModError(f"{len(found)} constant objects look like the {what}, want 1")
+    return found[0]
+
+
+def _is_site(value: Any) -> bool:
+    return (
+        isinstance(value, list)
+        and value[:1] == ["o"]
+        and sorted(k for k, _v in value[2]) == ["drawnBy", "isShared"]
+    )
+
+
+def render_sites(aggregates: dict[int, Any]) -> list[str]:
+    """The keys of the one constant object whose every value is a {drawnBy, isShared} object.
+    The JS rule reads the described zod enum and the render-hook calls. In 2.1.337 the keys of
+    this registry equal exactly the sites that the JS rule found, and the native build keeps the
+    registry as a constant object. It is the whole list, as the enum is."""
+    found = [
+        v
+        for v in aggregates.values()
+        if v[0] == "o" and v[2] and all(_is_site(x) for _k, x in v[2])
+    ]
+    names = [k for k, _v in _single(found, "render-site registry")[2]]
+    bad = [n for n in names if not RENDER_SITE_NAME.fullmatch(n)]
+    if bad:
+        raise ModError(f"the render-site registry holds {bad}, which are no site names")
+    return sorted(set(names))
+
+
+def elements(aggregates: dict[int, Any]) -> list[str]:
+    """modElementsFrom: the union of the per-app element lists, the one constant object with a
+    terminal key whose every value is an array of strings, with at least MIN_ELEMENTS names."""
+    found = []
+    for v in aggregates.values():
+        if v[0] != "o" or "terminal" not in [k for k, _x in v[2]]:
+            continue
+        lists = [x for _k, x in v[2]]
+        if not all(isinstance(x, list) and x[:1] == ["a"] for x in lists):
+            continue
+        if not all(isinstance(e, list) and e[:1] == ["s"] for x in lists for e in x[1]):
+            continue
+        names = {e[1] for x in lists for e in x[1]}
+        if len(names) >= MIN_ELEMENTS:
+            found.append(names)
+    names = _single(found, "per-app element lists")
+    bad = sorted(n for n in names if not ELEMENT_NAME.fullmatch(n))
+    if bad:
+        raise ModError(f"the element lists hold {bad}, which are no element names")
+    return sorted(names)
 
 
 def records(image: Image, corpus: dict, compared: Iterable[str] = ()) -> dict[str, list[str]]:

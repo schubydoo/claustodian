@@ -17,7 +17,9 @@
     "registries": [35, 24, 52],
     "registriesSha256": "20c9ef49a0f4d05a04aed2ea1d802af3a12b57d775f1e87bcc5f887a673d4b8b",
     "mods": [122, 123, 67],
-    "modsSha256": "c7c93ecc7536ed40396e9e378bdfb39d41019ad50de691ccdf10d4b0c822fddf"
+    "modsSha256": "c7c93ecc7536ed40396e9e378bdfb39d41019ad50de691ccdf10d4b0c822fddf",
+    "sites": [31, 14],
+    "sitesSha256": "c176da4edfb1f7d730f19c8de7552ee59c79b5eef99ef7d80d1a50ac802d80c5"
   },
   "cbb5466c580f0d0dbff671571eba215867736d43af8e7b894446fd4393aac5b4": {
     "version": "2.1.340",
@@ -37,7 +39,9 @@
     "registries": [35, 24, 53],
     "registriesSha256": "8c51a1d1819c015b1f8f0151a6fd03dc565b8353a84bee971637a74f5a050264",
     "mods": [122, 123, 67],
-    "modsSha256": "aa69d2301fe831d082924525126b090e3f9f7bbb242778f71a7992b8c226bf11"
+    "modsSha256": "aa69d2301fe831d082924525126b090e3f9f7bbb242778f71a7992b8c226bf11",
+    "sites": [31, 14],
+    "sitesSha256": "c176da4edfb1f7d730f19c8de7552ee59c79b5eef99ef7d80d1a50ac802d80c5"
   },
   "7ed575937424744e244f16560d71438c1f4e77f3d1487b24d153d2750eb4baaa": {
     "version": "2.1.341",
@@ -57,7 +61,9 @@
     "registries": [35, 24, 52],
     "registriesSha256": "156323e02802faefdacdaa96add372ea5029568b6cf5fcb509edd1357e67a808",
     "mods": [122, 126, 67],
-    "modsSha256": "87e26d8ba8167c7f8d2a32ce129cb016dbfda491373445abd93b264779b36ede"
+    "modsSha256": "87e26d8ba8167c7f8d2a32ce129cb016dbfda491373445abd93b264779b36ede",
+    "sites": [31, 14],
+    "sitesSha256": "c176da4edfb1f7d730f19c8de7552ee59c79b5eef99ef7d80d1a50ac802d80c5"
   },
   "ae700e8ead0ca546017716bb07d708b13647de63e0cb9218eed14f3ec59139d6": {
     "version": "2.1.345",
@@ -77,6 +83,8 @@
     "registries": [35, 24, 52],
     "registriesSha256": "156323e02802faefdacdaa96add372ea5029568b6cf5fcb509edd1357e67a808",
     "mods": [123, 126, 67],
-    "modsSha256": "e0cbafcebaaf6e329dba42172ed569f5923b1956753cc69e4055bd5519c3c9a5"
+    "modsSha256": "e0cbafcebaaf6e329dba42172ed569f5923b1956753cc69e4055bd5519c3c9a5",
+    "sites": [32, 14],
+    "sitesSha256": "1796e996a15600cf7a36accdf94b53a9d6e55583ebb9c4acf040e26530f1f466"
   }
 }
