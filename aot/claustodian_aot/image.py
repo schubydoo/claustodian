@@ -31,6 +31,12 @@ TABLE_FIELDS = (LONG_TABLE, POOL, DESCRIPTORS, SITES, RECORDS, SUBHEADER)
 RECORD_SIZE = 24
 PT_LOAD = 1
 
+# The high byte of a descriptor past the short ones selects its form. These are the values that
+# the measured Linux builds use. Their other bits have no known meaning here, so any other value
+# throws. In the long forms, bit 24 marks UTF-16 text.
+RECORD_FORMS = frozenset({0x10, 0x11, 0x12, 0x13, 0x16, 0x50, 0x51, 0x53, 0x56, 0x57})
+LONG_FORMS = frozenset({0x38, 0x39, 0x79})
+
 Kind = Literal["short", "record", "long"]
 
 
@@ -69,6 +75,11 @@ class Image:
         self.record_count = self.u32(h + RECORD_COUNT)
         self.short_bound = self.u32(h + SHORT_BOUND)
         self.constant_count = self.u32(self.subheader + 0xC)
+        # The long table ends where the pool starts, and the pool ends where the descriptors
+        # start. The bounds below rely on this order.
+        if not self.long_table <= self.pool <= self.descriptors:
+            raise AotFormatError("the long table, pool and descriptors are not in the known order")
+        self.long_words = (self.pool - self.long_table) // 4
 
     def u32(self, offset: int) -> int:
         return struct.unpack_from("<I", self.data, offset)[0]
@@ -92,21 +103,22 @@ class Image:
         d = self.u32(self.descriptors + 4 * index)
         if index < self.short_bound:
             return Constant("short", self._pool_text(d >> 7, d & 0x7F, wide=False))
-        x = d & 0xFFFFFF
-        wide = bool(d & 0x1000000)
-        if not d & 0x8000000:
+        form, x = d >> 24, d & 0xFFFFFF
+        if form in RECORD_FORMS:
             return Constant("record", self.record(x))
-        if d & 0x80000000:
-            # Other Bun builds use this bit for more forms. No measured Linux build of
-            # Claude Code uses them, so their decoding is unverified.
+        if form not in LONG_FORMS:
             raise AotFormatError(f"constant {index} has an unknown descriptor form: {d:#010x}")
+        if x >= self.long_words:
+            raise AotFormatError(f"constant {index} names long entry {x} of {self.long_words}")
         w = self.u32(self.long_table + 4 * x)
         if w & 0xFF:
             start, length = w >> 8, w & 0xFF
         else:
+            if x + 3 > self.long_words:
+                raise AotFormatError(f"constant {index}: long entry {x} runs past the table")
             start = self.u32(self.long_table + 4 * x + 4)
             length = self.u32(self.long_table + 4 * x + 8)
-        return Constant("long", self._pool_text(start, length, wide))
+        return Constant("long", self._pool_text(start, length, wide=bool(form & 1)))
 
     def record(self, index: int) -> str:
         """Decodes string record `index`. A record holds a pointer to its text."""
@@ -123,6 +135,8 @@ class Image:
         return _decode(self.data, start, length, wide=not flags & 4)
 
     def _pool_text(self, start: int, length: int, wide: bool) -> str:
+        if self.pool + start + (2 * length if wide else length) > self.descriptors:
+            raise AotFormatError(f"pool text at {start:#x} runs past the end of the pool")
         return _decode(self.data, self.pool + start, length, wide)
 
     def _find_header(self) -> int:

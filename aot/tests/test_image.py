@@ -41,9 +41,41 @@ def test_keeps_a_lone_surrogate(make_image):
     assert img.constant(1).text == text
 
 
-def test_throws_on_an_unknown_descriptor_form(make_image):
-    img = make_image(Spec(shorts=["a"], others=[("raw", 0x88000000)]))
+@pytest.mark.parametrize(
+    "descriptor",
+    [
+        0x80000005,  # bit 31 with bit 27 clear, which looks like a record
+        0x88000000,  # bit 31 with bit 27 set, which looks like a long constant
+        0x14000000,  # a record-like form that no measured build uses
+        0x08000000,  # a long-like form that no measured build uses
+    ],
+)
+def test_throws_on_an_unknown_descriptor_form(make_image, descriptor):
+    img = make_image(Spec(shorts=["a"], records=[("r", False)], others=[("raw", descriptor)]))
     with pytest.raises(AotFormatError, match="unknown descriptor form"):
+        img.constant(1)
+
+
+def test_reads_every_measured_record_form(make_image):
+    forms = [0x10, 0x11, 0x12, 0x13, 0x16, 0x50, 0x51, 0x53, 0x56, 0x57]
+    others = [("raw", form << 24) for form in forms]
+    img = make_image(Spec(shorts=["a"], records=[("r", False)], others=others))
+    assert {img.constant(i).text for i in range(1, img.constant_count)} == {"r"}
+
+
+def test_throws_on_a_long_entry_past_the_table(make_image):
+    img = make_image(
+        Spec(shorts=["a"], others=[("long", "text", False, False), ("raw", 0x38000000 | 1)])
+    )
+    assert img.constant(1).text == "text"
+    with pytest.raises(AotFormatError, match="names long entry 1 of 1"):
+        img.constant(2)
+
+
+def test_throws_on_pool_text_past_the_pool(make_image):
+    # A short descriptor: start 0, length 100, in a pool that holds one byte.
+    img = make_image(Spec(shorts=["a"], raw_shorts=[100], records=[("r", False), ("s", False)]))
+    with pytest.raises(AotFormatError, match="past the end of the pool"):
         img.constant(1)
 
 

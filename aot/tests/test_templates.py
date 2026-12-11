@@ -30,6 +30,11 @@ def test_another_kind_has_no_keys(make_image):
     assert templates_of(make_image, [Shape(kind=0x400003E3)], [0])[0] == Template(3, None, ())
 
 
+def test_throws_on_an_unknown_shape_kind(make_image):
+    with pytest.raises(AotFormatError, match="unknown shape kind 2"):
+        templates_of(make_image, [Shape(kind=2)], [0])[0]
+
+
 def test_throws_on_a_shape_out_of_range(make_image):
     templates = templates_of(make_image, [Shape()], [0, 5])
     assert len(templates) == 2

@@ -17,6 +17,9 @@ SHAPE_COUNT = 0x58
 TEMPLATES = 0x6C
 TEMPLATE_COUNT = 0x70
 
+# The shape kinds that the measured builds use, besides 0. Any other kind throws.
+OTHER_KINDS = frozenset({1, 3, 4, 6})
+
 TEMPLATE_SIZE = 6
 KEY_SIZE = 12
 
@@ -30,7 +33,8 @@ class Key:
 
 @dataclass(frozen=True)
 class Template:
-    """`kind` 0 is a plain key list. Other kinds have no key list, and `keys` is empty."""
+    """`kind` 0 is a plain key list. The kinds in OTHER_KINDS have no key list here, and
+    `keys` is empty. Their layout is not decoded."""
 
     kind: int
     size: int | None
@@ -59,8 +63,10 @@ class Templates:
             raise AotFormatError(f"template {index} names shape {shape} of {self.shape_count}")
         d = img.subheader + img.u32(self.shapes + 4 * shape)
         kind = img.u32(d) & 0xF
-        if kind:
+        if kind in OTHER_KINDS:
             return Template(kind, None, ())
+        if kind:
+            raise AotFormatError(f"template {index} has an unknown shape kind {kind}")
         # Only the low 16 bits count keys. Some shapes set the high 16 bits too.
         count = img.u32(d + 0x10) & 0xFFFF
         keys = []

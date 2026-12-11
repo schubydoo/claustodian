@@ -26,6 +26,8 @@ class Shape:
 class Spec:
     shorts: list[str] = field(default_factory=list)
     records: list[tuple[str, bool]] = field(default_factory=list)  # (text, wide)
+    # Raw descriptors appended to the short ones.
+    raw_shorts: list[int] = field(default_factory=list)
     # Constants after the short ones: ("record", index), ("long", text, wide, three_words)
     # or ("raw", descriptor).
     others: list[tuple] = field(default_factory=list)
@@ -52,9 +54,13 @@ def build(spec: Spec) -> bytes:
     for text in spec.shorts:
         at, length = put(text, False)
         descriptors.append(at << 7 | length)
+    descriptors += spec.raw_shorts
+    short_count = len(descriptors)
     long_words: list[int] = []
     for other in spec.others:
-        if other[0] in ("record", "raw"):
+        if other[0] == "record":
+            descriptors.append(0x10000000 | other[1])
+        elif other[0] == "raw":
             descriptors.append(other[1])
         else:
             _, text, wide, three_words = other
@@ -64,9 +70,10 @@ def build(spec: Spec) -> bytes:
                 long_words += [0, at, length]
             else:
                 long_words.append(at << 8 | length)
-            descriptors.append(0x8000000 | (0x1000000 if wide else 0) | index)
+            descriptors.append((0x39000000 if wide else 0x38000000) | index)
 
-    # Layout after the header: subheader, shapes, templates, records, long table, descriptors, pool.
+    # Layout after the header: subheader, shapes, templates, long table, pool, descriptors,
+    # records, record texts. The reader relies on the order of the long table, pool and descriptors.
     copies = [HEADER_AT + I.PAGE * k for k in range(spec.headers)]
     out = bytearray(copies[-1] + I.HEADER_SIZE)
     sub = len(out)
@@ -89,14 +96,14 @@ def build(spec: Spec) -> bytes:
     struct.pack_into("<II", out, sub + T.TEMPLATES, template_table, len(spec.templates))
     struct.pack_into("<I", out, sub + 0xC, len(descriptors))
 
-    records = len(out)
-    out += bytes(I.RECORD_SIZE * len(spec.records))
     long_table = len(out)
     out += b"".join(struct.pack("<I", w) for w in long_words)
-    desc_table = len(out)
-    out += b"".join(struct.pack("<I", d) for d in descriptors)
     pool_at = len(out)
     out += pool
+    desc_table = len(out)
+    out += b"".join(struct.pack("<I", d) for d in descriptors)
+    records = len(out)
+    out += bytes(I.RECORD_SIZE * len(spec.records))
     for r, (text, wide) in enumerate(spec.records):
         raw = _encode(text, wide)
         at = len(out)
@@ -120,7 +127,7 @@ def build(spec: Spec) -> bytes:
         for f, target in fields.items():
             struct.pack_into("<I", out, h + f, target - h)
         struct.pack_into("<I", out, h + I.RECORD_COUNT, max(len(spec.records), 1))
-        struct.pack_into("<I", out, h + I.SHORT_BOUND, len(spec.shorts))
+        struct.pack_into("<I", out, h + I.SHORT_BOUND, short_count)
 
     if spec.elf:
         out[:4] = b"\x7fELF"
