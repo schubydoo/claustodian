@@ -228,7 +228,7 @@ function optionHidden(src: string, at: number, open: number): boolean {
   if (!held) return false;
   const end = scanCode(src, open, ['}']);
   if (end < 0) return false;
-  const name = (held[1] as string).replace(/\$/g, '\\$');
+  const name = (held[1] as string).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   return new RegExp(`(?<![\\w$.])${name}\\.hideHelp\\(\\s*(?:!0|true)?\\s*\\)`).test(
     src.slice(open, end)
   );
