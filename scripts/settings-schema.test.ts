@@ -1087,6 +1087,21 @@ describe('extractSettingsKeys — a parent object never borrows a child descript
     expect(by.get('worktree.baseRef')).toBe('Which ref');
   });
 
+  it('reads the top-level describe() of a value that wraps its object in a call', () => {
+    // 2.1.337 `sshConfigs:()=>P(u({id:n().describe(…),…})).optional().describe(…)`
+    // and the record `pluginConfigs:()=>Te(n(),u({…})).optional().describe(…)`.
+    const src =
+      'Q=v.object({apiKeyHelper:v.string(),' +
+      'sshConfigs:v.array(v.object({id:v.string().describe("Unique id")})).optional().describe("SSH configs"),' +
+      'pluginConfigs:v.record(v.string(),v.object({options:v.string().describe("Options")})).describe("Per plugin"),' +
+      'wrapped:v.preprocess(f,v.string().describe("Inner only"))})';
+    const by = new Map(extractSettingsKeys(src).map((k) => [k.path, k.description]));
+    expect(by.get('sshConfigs')).toBe('SSH configs');
+    expect(by.get('pluginConfigs')).toBe('Per plugin');
+    // No describe() at the top: the first one is kept, as before.
+    expect(by.get('wrapped')).toBe('Inner only');
+  });
+
   it('reads a parent description chained after the object closes', () => {
     const src =
       'Q=v.object({apiKeyHelper:v.string(),' +

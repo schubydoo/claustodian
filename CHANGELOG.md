@@ -16,6 +16,34 @@ change instead. Check this file, not `schema-version.json`, to find out what is 
 
 ---
 
+## 2026-12-10
+
+### Fixed
+
+- **`--task-budget`, `--replace` and `--hold-repository-while-parked` are
+  `cli-internal`.** Each is hidden from `claude --help` with `.hideHelp()`. The binary
+  lane now reads the Option's whole call chain. A long description, an argument parser
+  that throws, or `.hideHelp(!0)` no longer hides the marker.
+- **`sshConfigs`, `modelSettings` and `pluginConfigs` have their own descriptions.**
+  They had the description of their first nested field, for example "Unique
+  identifier for this SSH config" for `sshConfigs`. `sandbox.credentials.envVars` and
+  `sandbox.credentials.files` had the same defect in 2.1.187 to 2.1.190.
+- **The `mcp_call` control message has a description.** Its text is joined from
+  several string literals, which the binary lane did not read.
+
+### Added
+
+- **`--issuer`**, a required option of `claude mcp xaa setup`. `--json` in 2.1.319 to
+  2.1.327 now has `registration` evidence, from the same `.requiredOption` form.
+- **Commands that name themselves with a variable**: `/big-bets`, `/limit-reset`,
+  `/commit` (2.1.152 to 2.1.177), `/commit-push-pr`, `/low-priority`, `/claim-credit`, the `/ship-local` and
+  `/steward` skills, and the `/ship` alias. The binary now also proves `/ship` and
+  `/steward`, which only the docs dated before.
+- **Control messages from the host routing table**: `launch_fork`,
+  `send_task_message`, `set_attached_project`, `set_spend_tags` and `prepare_turn`.
+  `generate_session_title`, `prefetch_attachments` and `mcp_tasks_changed` are back
+  in the releases where their handler comparisons moved into that table.
+
 ## 2026-12-04
 
 ### Fixed

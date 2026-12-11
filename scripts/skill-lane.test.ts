@@ -246,6 +246,77 @@ describe('resolveVariableSkills', () => {
     expect(skills(origin, relay, user)).toEqual([]);
   });
 
+  it('follows a variable that holds another variable, as 2.1.337 writes /ship-local', () => {
+    const owner = 'var h3="ship-local",Vb="steward";export{h3,Vb};';
+    const user =
+      'import{h3,Vb}from"/$bunfs/root/chunk-x.js";var Ln=h3,D=Vb;' +
+      'var Ja={name:Ln,aliases:["ship"],menuDescription:"Open a PR"},' +
+      'ed={name:D,aliases:["ship:steward"],menuDescription:"Watch it"};';
+    expect(skills(owner, user)).toEqual([
+      { symbol: '/ship', alias: true },
+      { symbol: '/ship-local', alias: false, description: 'Open a PR' },
+      { symbol: '/steward', alias: false, description: 'Watch it' },
+    ]);
+    // The step count is bounded, and a cycle resolves to nothing.
+    const marker = 'menuDescription:"m"';
+    expect(skills(`var a="x1",b=a,c=b,d=c;M({name:d,${marker}})`).map((s) => s.symbol)).toEqual([
+      '/x1',
+    ]);
+    expect(skills(`var a="x1",b=a,c=b,d=c,e=d;M({name:e,${marker}})`)).toEqual([]);
+    expect(skills(`var a=b,b=a;M({name:a,${marker}})`)).toEqual([]);
+    expect(skills(`var a="x1",b=a;a="y";M({name:b,${marker}})`)).toEqual([]);
+  });
+
+  it('reads a command object whose name is a variable, as 2.1.337 writes /limit-reset', () => {
+    const src =
+      'var mte="limit-reset";var HTs={type:"local-jsx",name:mte,get description(){return"Use a reset"},aliases:["lr"]};';
+    expect(skills(src)).toEqual([
+      { symbol: '/limit-reset', alias: false, description: 'Use a reset', registry: 'command' },
+      { symbol: '/lr', alias: true },
+    ]);
+    expect(skills(src.replace('local-jsx', 'text'))).toEqual([]);
+    expect(skills(src.replace('="limit-reset"', '=f()'))).toEqual([]);
+  });
+
+  it('prefers the aliases a spread command object writes itself', () => {
+    const src =
+      'var n="demo";var Q={name:n,aliases:["old"]},Z={...Q,type:"local",aliases:["new"]};';
+    expect(skills(src).map((s) => s.symbol)).toEqual(['/demo', '/new']);
+  });
+
+  it('does not inherit a description the object replaces with one it cannot read', () => {
+    const src =
+      'var a="x-y";var Q={name:a,description:"old"},Z={...Q,type:"local",description:f()};';
+    expect(skills(src)).toEqual([{ symbol: '/x-y', alias: false, registry: 'command' }]);
+  });
+
+  it('prefers the description a spread command object writes itself', () => {
+    const src =
+      'var a="x-y";var Q={name:a,description:"old"},Z={...Q,type:"local",description:"new"};';
+    expect(skills(src)).toEqual([
+      { symbol: '/x-y', alias: false, description: 'new', registry: 'command' },
+    ]);
+  });
+
+  it('reads a command object that spreads its name, as 2.1.337 writes /big-bets', () => {
+    const src =
+      'var aCt="big-bets";var QYn={name:aCt,description:"Find the big jobs"},' +
+      'ZYn={...QYn,type:"local-jsx",isEnabled:()=>!0},e4n={...QYn,type:"local"};';
+    expect(skills(src)).toEqual([
+      { symbol: '/big-bets', alias: false, description: 'Find the big jobs', registry: 'command' },
+    ]);
+    for (const [from, to] of [
+      ['...QYn,type:"local-jsx"', '...QYn,...z,type:"local-jsx"'], // two spreads
+      ['...QYn,type:"local-jsx"', '...f(),type:"local-jsx"'], // not a variable
+      ['...QYn,type:"local-jsx"', '...QYn,name:"other",type:"local-jsx"'], // its own name
+      ['{name:aCt,', '{name:g(),'],
+      ['var aCt', 'QYn.name="x";var aCt'], // the spread object is written
+    ] as const) {
+      const got = skills(src.replace(from, to).replace(',e4n={...QYn,type:"local"}', ''));
+      expect(got, to).toEqual([]);
+    }
+  });
+
   it('does not list an alias that is also a registered name', () => {
     const src =
       'var a="code-review",b="review";x({name:a,whenToUse:"w",aliases:["review"]});' +

@@ -249,6 +249,24 @@ describe('extractFlags — positive evidence only', () => {
     expect(flags.get('--mcp-debug')).toBe('registration');
   });
 
+  it('includes a flag registered with .requiredOption', () => {
+    // `claude mcp xaa setup` registers --issuer only this way (2.1.84 onward).
+    const src =
+      'a.command("setup").requiredOption("--issuer <url>","IdP issuer URL (OIDC discovery)")';
+    expect(extractFlags(src).get('--issuer')).toBe('registration');
+  });
+
+  it('does not take a description from .requiredOption', () => {
+    // --client-id is also a required option of `mcp xaa setup`, with its own text.
+    // Reading it made the flag ambiguous, and its description dropped.
+    const src =
+      '.option("--client-id <id>","OAuth client ID for HTTP/SSE servers")' +
+      '.requiredOption("--client-id <id>","Claude Code\'s client_id at the IdP")';
+    expect(extractFlagDescriptions(src, new Set(['--client-id'])).get('--client-id')).toBe(
+      'OAuth client ID for HTTP/SSE servers'
+    );
+  });
+
   it('includes flags read from a process.argv membership check', () => {
     const src =
       'if(process.argv.includes("--print"))x();const i=process.argv.slice(2).indexOf("--verbose");';
@@ -885,6 +903,68 @@ describe('extractHiddenFlags', () => {
     const src =
       'x.addOption(new sd("--workload <tag>","Workload tag").argParser(f).default("x").hideHelp())';
     expect([...extractHiddenFlags(src)]).toEqual(['--workload']);
+  });
+
+  it('reads past a description longer than any fixed window', () => {
+    const src = `x.addOption(new Si("--hold-repository-while-parked","${'x'.repeat(900)}").hideHelp())`;
+    expect([...extractHiddenFlags(src)]).toEqual(['--hold-repository-while-parked']);
+  });
+
+  it('reads past a new X( inside an argParser body', () => {
+    // 2.1.224 onward: the body throws `new MTe(…)`, which the window rule stopped at.
+    const src =
+      'x.addOption(new Si("--task-budget <tokens>","Budget").argParser((w)=>{if(isNaN(w))' +
+      'throw new MTe("--task-budget must be a positive integer");return w}).hideHelp())';
+    expect([...extractHiddenFlags(src)]).toEqual(['--task-budget']);
+  });
+
+  it('reads brackets inside strings and template literals as text', () => {
+    const src =
+      'x.addOption(new Si("--alpha <x>","use (x").argParser((w)=>{throw new E(`bad ${w.map((v)=>")").join()}`)}).hideHelp())';
+    expect([...extractHiddenFlags(src)]).toEqual(['--alpha']);
+    // A bracket in template text, outside `${…}`, is text too.
+    const text =
+      'x.addOption(new Si("--beta","b").argParser((w)=>{throw new E(`bad ( ${w}`)}).hideHelp())';
+    expect([...extractHiddenFlags(text)]).toEqual(['--beta']);
+  });
+
+  it('falls back to the window rule when a regex literal hides the chain', () => {
+    const src =
+      'x.addOption(new Si("--quoted <s>","Quoted").argParser((v)=>v.replace(/"/g,"")).hideHelp())';
+    expect([...extractHiddenFlags(src)]).toEqual(['--quoted']);
+  });
+
+  it('counts .hideHelp(!0) and .hideHelp(true), but not a runtime condition', () => {
+    const src =
+      'g.addOption(new Si("--replace","Switch copies").hideHelp(!0)),' +
+      'g.addOption(new Si("--other","x").hideHelp(true)),' +
+      'g.addOption(new Si("--xaa","Enable XAA").hideHelp(!Wue()))';
+    expect([...extractHiddenFlags(src)].sort()).toEqual(['--other', '--replace']);
+  });
+
+  it('finds a variable-held Option hidden in its block', () => {
+    const src =
+      '{let w=new Si("--messaging-socket-path <path>","Socket path");w.hideHelp(),o.addOption(w)}' +
+      '{let w=new Si("--proactivity <level>",void 0).choices(A);o.addOption(c?w:w.hideHelp())}' +
+      '{let w=new Si("--public","Public");o.addOption(w)}w.hideHelp()' +
+      '{let w=new Si("--outer","o");{let w=new Si("--inner","i");w.hideHelp()}o.addOption(w)}' +
+      '{let w=new Si("--param","p");o.addOption(w);A.forEach((w)=>w.hideHelp())}' +
+      '{let w=new Si("--fnparam","f");o.addOption(w);function g(w){w.hideHelp()}}' +
+      '{let w=new Si("--after","a");{let w=1}w.hideHelp(),o.addOption(w)}' +
+      '{let w=new Si("--late","l");A.forEach((w)=>w.hideHelp());w.hideHelp();o.addOption(w)}';
+    // `--outer`, `--param` and `--fnparam` are public: each `w.hideHelp()` is a nested binding's.
+    expect([...extractHiddenFlags(src)].sort()).toEqual([
+      '--after',
+      '--inner',
+      '--late',
+      '--messaging-socket-path',
+      '--proactivity',
+    ]);
+  });
+
+  it('marks nothing when a call never closes', () => {
+    expect(extractHiddenFlags('x.addOption(new Si("--alpha","x").argParser((w)=>{').size).toBe(0);
+    expect(extractHiddenFlags('{let w=new Si("--alpha","x");w.hideHelp(').size).toBe(0);
   });
 
   it('rejects a first argument that is not an option spec', () => {

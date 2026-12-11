@@ -951,6 +951,12 @@ function objectEnd(src: string, bodyStart: number): number {
  * (`Xt({…}).describe("…")`), so for an object we read only the tail. Parents with
  * no such chain (`sandbox`, `sandbox.network`) correctly get nothing rather than
  * a borrowed sentence.
+ *
+ * A value that wraps its object in another call has the same defect:
+ * `sshConfigs:()=>P(u({id:n().describe(…),…})).optional().describe(…)`, and the
+ * records `modelSettings` and `pluginConfigs` (`Te(n(),u({…}))`). There the key's
+ * own `.describe()` is the one at the value's top bracket depth, so that one wins.
+ * A value with none there keeps the first one, as before.
  */
 function describeKey(
   src: string,
@@ -960,10 +966,29 @@ function describeKey(
   resolve: StringResolver
 ): string | undefined {
   const bodyStart = objectBodyStart(value, valueStart);
-  if (bodyStart === -1) return describeOf(value, resolve);
+  if (bodyStart === -1) {
+    const top = topLevelDescribe(value);
+    return describeOf(top === -1 ? value : value.slice(top), resolve);
+  }
   const end = objectEnd(src, bodyStart);
   /* v8 ignore next -- the `end === -1` arm is an invariant guard: walk refuses a value that is not one expression, so an object it opens always closes */
   return end === -1 || end >= valueEnd ? undefined : describeOf(src.slice(end, valueEnd), resolve);
+}
+
+/** Index of the first `.describe(` outside every bracket of `value`, or -1. */
+function topLevelDescribe(value: string): number {
+  let depth = 0;
+  for (let j = 0; j < value.length; j++) {
+    const ch = value[j];
+    if (ch === '"' || ch === "'" || ch === '`') {
+      j = skipString(value, j) - 1;
+      continue;
+    }
+    if (ch === '{' || ch === '[' || ch === '(') depth++;
+    else if (ch === '}' || ch === ']' || ch === ')') depth--;
+    else if (depth === 0 && value.startsWith(DESCRIBE_CALL, j)) return j;
+  }
+  return -1;
 }
 
 /** Where a union member's keys come from. */
