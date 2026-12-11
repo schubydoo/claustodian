@@ -950,11 +950,13 @@ describe('extractHiddenFlags', () => {
       '{let w=new Si("--outer","o");{let w=new Si("--inner","i");w.hideHelp()}o.addOption(w)}' +
       '{let w=new Si("--param","p");o.addOption(w);A.forEach((w)=>w.hideHelp())}' +
       '{let w=new Si("--fnparam","f");o.addOption(w);function g(w){w.hideHelp()}}' +
-      '{let w=new Si("--after","a");{let w=1}w.hideHelp(),o.addOption(w)}';
+      '{let w=new Si("--after","a");{let w=1}w.hideHelp(),o.addOption(w)}' +
+      '{let w=new Si("--late","l");A.forEach((w)=>w.hideHelp());w.hideHelp();o.addOption(w)}';
     // `--outer`, `--param` and `--fnparam` are public: each `w.hideHelp()` is a nested binding's.
     expect([...extractHiddenFlags(src)].sort()).toEqual([
       '--after',
       '--inner',
+      '--late',
       '--messaging-socket-path',
       '--proactivity',
     ]);

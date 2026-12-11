@@ -243,8 +243,8 @@ function optionHidden(src: string, at: number, open: number): boolean {
  * The spans between `open` and `end` where a nested binding hides the name, so a
  * `NAME.hideHelp()` there belongs to another value. A nested `let`, `const` or
  * `var` hides it to the end of its block. A function or `catch` parameter hides it
- * in the body. An arrow parameter hides it in a block body, or to the end of the
- * enclosing block for an expression body.
+ * in the body. An arrow parameter hides it in its body. An expression body ends at
+ * the bracket that closes around the arrow.
  */
 function shadowedSpans(src: string, open: number, end: number, name: string): [number, number][] {
   const id = `(?<![\\w$.])${name}(?![\\w$])`;
@@ -262,6 +262,11 @@ function shadowedSpans(src: string, open: number, end: number, name: string): [n
       spans.push([m.index, close < 0 ? end : close]);
       continue;
     }
+    if (/^(?:let|const|var)\s/.test(m[0])) {
+      const close = scanCode(src, m.index + m[0].length, ['}']);
+      spans.push([m.index, close < 0 ? end : close]);
+      continue;
+    }
     const arrow = /^[^=]*=>\s*/.exec(src.slice(m.index, m.index + 400));
     const bodyAt = arrow ? m.index + arrow[0].length : -1;
     if (bodyAt >= 0 && src[bodyAt] === '{') {
@@ -269,8 +274,10 @@ function shadowedSpans(src: string, open: number, end: number, name: string): [n
       spans.push([m.index, close < 0 ? end : close]);
       continue;
     }
-    const close = scanCode(src, m.index + m[0].length, ['}']);
-    spans.push([m.index, close < 0 ? end : close]);
+    // An expression body ends at the bracket that closes around the arrow.
+    const closes = bodyAt < 0 ? [] : [')', ']', '}'].map((c) => scanCode(src, bodyAt, [c]));
+    const close = Math.min(...closes.filter((c) => c >= 0));
+    spans.push([m.index, Number.isFinite(close) ? close : end]);
   }
   return spans;
 }
