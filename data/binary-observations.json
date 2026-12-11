@@ -4152,7 +4152,7 @@
       "type": "command",
       "first_seen": "2.1.275",
       "last_seen": "2.1.318",
-      "removed_in": null
+      "removed_in": "2.1.319"
     },
     {
       "symbol": "/claude-api",
@@ -5036,7 +5036,7 @@
       "symbol": "/sandbox",
       "type": "command",
       "first_seen": "2.0.12",
-      "last_seen": "2.1.211",
+      "last_seen": "2.1.337",
       "removed_in": null
     },
     {

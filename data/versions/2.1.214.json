@@ -1753,8 +1753,8 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "Stop before the next run once spend reaches this, exit 2, and report partial results",
-      "description_source": "docs",
+      "description": "Optional hard cost ceiling; abort and report partial results if hit (exit 2). Overrun is bounded to one agent run — when that run breaches, paid graders (llm/baseline) are skipped while free graders still score it. Runs are already bounded by max_turns and timeout_seconds — only set this when you need a strict budget",
+      "description_source": "binary",
       "source_url": "https://code.claude.com/docs/en/plugins/cli-reference.md",
       "category": "cli",
       "scopes": [
