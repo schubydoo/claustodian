@@ -604,13 +604,7 @@ class Corpus:
             return
         builder = self.array_builder(t)
         if builder:
-            state = dict(reg)
-            for d, s in builder[0]:
-                state[d] = state.get(s)
-            self.arrays[at] = [state.get(r) for r in builder[1]]
-            for r in ("rax", "rdi", "r9", "r10", "r11"):
-                reg.pop(r, None)
-            reg["rax"] = ("arr", at)
+            self._array_call(reg, builder, at)
             return
         if t in h.index_define:
             self._index_define(reg)
@@ -680,6 +674,19 @@ class Corpus:
         for r in ("rdi", "r9", "r10", "r11", "r12", "rsi"):
             reg.pop(r, None)
         reg["rax"] = target
+
+    def _array_call(self, reg: dict, builder: tuple, at: int) -> None:
+        """A call to an array literal builder. Its entry copies registers (mov rsi, rax), and the
+        copies stay after it returns: the next call can enter after the copy and reuse rsi."""
+        for d, s in builder[0]:
+            if reg.get(s) is None:
+                reg.pop(d, None)
+            else:
+                reg[d] = reg[s]
+        self.arrays[at] = [reg.get(r) for r in builder[1]]
+        for r in ("rax", "rdi", "r9", "r10", "r11"):
+            reg.pop(r, None)
+        reg["rax"] = ("arr", at)
 
     def _index_define(self, reg: dict) -> None:
         b, iv = reg.get("rax"), reg.get("r10")
