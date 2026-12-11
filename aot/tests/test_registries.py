@@ -46,9 +46,12 @@ def test_hook_lists_that_disagree_or_are_missing_throw():
         hook_events(corpus(cells={"0x1": ["PreToolUse", "lower"]}))
 
 
-def entry(n, provider, display=None):
+ABSENT = object()
+
+
+def entry(n, provider, display=ABSENT):
     keys = [["id", s(f"claude-m-{n}"), 0], ["provider_ids", provider, 0]]
-    if display is not None:
+    if display is not ABSENT:
         keys.append(["display_name", display, 0])
     return {"t": 1, "k": keys}
 
@@ -73,6 +76,11 @@ def test_models_read_the_registry():
                 "0xb2": {"t": 2, "k": [["first_party", ["i", 2], 0]]},
                 "0xc1": entry("d", ["o", "0xc2"]),
                 "0xc2": {"t": 2, "k": [["first_party", s("June 15, 2026"), 0]]},
+                # Provider ids without a first-party id, and no display name.
+                "0xe1": entry("e", ["o", "0xe2"]),
+                "0xe2": {"t": 2, "k": [["bedrock", s("anthropic.claude-e"), 0]]},
+                # A display name alone is no registry entry.
+                "0xd1": {"t": 3, "k": [["display_name", s("Plain"), 0]]},
             }
         )
     )
@@ -84,6 +92,8 @@ def test_models_read_the_registry():
     ("extra", "message"),
     [
         ({"0xa1": entry("x", ["C", "0x1", [], "0x2"], s("Lost"))}, "no readable first-party"),
+        ({"0xa1": entry("x", None, s("Lost"))}, "no readable first-party"),
+        ({"0xa1": entry("x", ["C", "0x1", [], "0x2"], None)}, "no readable first-party"),
         (
             {"0xa1": entry("x", ["o", "0xa2"]), "0xa2": {"t": 2, "k": [["first_party", None, 0]]}},
             "first-party id None",
@@ -91,6 +101,13 @@ def test_models_read_the_registry():
         (
             {
                 "0xa1": entry("x", ["o", "0xa2"], ["C", "0x1", [], "0x2"]),
+                "0xa2": {"t": 2, "k": [["first_party", s("claude-m-1"), 0]]},
+            },
+            "display name",
+        ),
+        (
+            {
+                "0xa1": entry("x", ["o", "0xa2"], None),
                 "0xa2": {"t": 2, "k": [["first_party", s("claude-m-1"), 0]]},
             },
             "display name",
@@ -121,6 +138,15 @@ VA = 0x1000
 ALLOC = "e800000000"
 KOL = ALLOC + "48895818" + "c7400800000100" + "48895820" + "e800000000"  # rbx, rbx
 OTHER = ALLOC + "48895818" + "48894820" + "e800000000"  # rbx, rcx
+# The inlined form: an immediate first, then the register into both slots.
+INLINED = ALLOC + "c7401000000000" + "488b7dc0" + "48897818" + "48c7402000000000" + "48897820"
+CHANGED = {
+    "a register written between the stores": ALLOC + "48895818" + "4889cb" + "48895820",
+    "its 32-bit name written": ALLOC + "48895818" + "89cb" + "48895820",
+    "a branch between the stores": ALLOC + "48895818" + "7500" + "48895820",
+    "the object pointer replaced": ALLOC + "48895818" + "4889c8" + "48895820",
+    "an immediate in both slots": ALLOC + "48c7401800000000" + "48c7402000000000",
+}
 
 
 def betas(extra=None, code=""):
@@ -133,9 +159,11 @@ def betas(extra=None, code=""):
     objects.update(extra or {})
     data = bytes.fromhex(code)
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
+    md.detail = True
     reader = Betas.__new__(Betas)
     reader.corpus = corpus(objects=objects)
-    reader.code = SimpleNamespace(disasm=lambda a, n: md.disasm(data[a - VA : a - VA + n], a))
+    reader.md = md
+    reader.code = SimpleNamespace(bytes=data, va=VA)
     keys = (Key(0x18, "name", 0), Key(0x20, "header", 0))
     reader.templates = {7: SimpleNamespace(keys=keys)}
     return reader
@@ -150,6 +178,7 @@ def test_betas_pair_each_header_with_its_names():
 def test_the_fallback_that_stores_one_register_twice_is_skipped():
     unknown = {"t": 7, "k": [["name", None, 0], ["header", ["i", 0], 0]]}
     assert len(betas({hex(VA): unknown}, KOL).records()) == 12
+    assert len(betas({hex(VA): unknown}, INLINED).records()) == 12
     with pytest.raises(RegistryError, match="unreadable"):
         betas({hex(VA): unknown}, OTHER).records()
     with pytest.raises(RegistryError, match="unreadable"):
@@ -164,3 +193,10 @@ def test_bad_beta_shapes_throw():
         del reader.corpus["objects"][f"0x{n}"]
     with pytest.raises(RegistryError, match="floor"):
         reader.records()
+
+
+@pytest.mark.parametrize("code", CHANGED.values(), ids=CHANGED.keys())
+def test_two_stores_of_different_values_throw(code):
+    unknown = {"t": 7, "k": [["name", None, 0], ["header", None, 0]]}
+    with pytest.raises(RegistryError, match="unreadable"):
+        betas({hex(VA): unknown}, code).records()

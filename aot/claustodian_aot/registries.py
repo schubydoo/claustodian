@@ -14,8 +14,10 @@ from __future__ import annotations
 import re
 from typing import Any
 
+import capstone
+
 from .image import Image
-from .shapes import Code
+from .shapes import Code, norm
 from .templates import Templates
 
 HOOK_EVENT_NAME = re.compile(r"[A-Z][A-Za-z]*")
@@ -35,7 +37,18 @@ MIN_BETA_HEADERS = 12
 JS_NULL = 2
 # A key that an object does not have. An unreadable value is None.
 MISSING = object()
-STORE = re.compile(r"qword ptr \[rax \+ (0x[0-9a-f]+)\], (r\w+)$")
+REG64_SET = frozenset(
+    {"rax", "rbx", "rcx", "rdx", "rsi", "rdi", "rbp", "rsp"} | {f"r{i}" for i in range(8, 16)}
+)
+STORE = re.compile(r"\w+ ptr \[rax \+ (0x[0-9a-f]+)\], (\w+)$")
+# The 8-bit and 16-bit names of the legacy registers. norm() covers the 32-bit names.
+LEGACY = {
+    **{r: "r" + r for r in ("ax", "bx", "cx", "dx", "si", "di", "bp", "sp")},
+    **{r + "l": "r" + r + "x" for r in "abcd"},
+    **{r + "h": "r" + r + "x" for r in "abcd"},
+    **{r + "l": "r" + r for r in ("si", "di", "bp", "sp")},
+}
+STOP_GROUPS = (capstone.CS_GRP_JUMP, capstone.CS_GRP_CALL, capstone.CS_GRP_RET)
 
 
 class RegistryError(ValueError):
@@ -93,14 +106,15 @@ def models(corpus: dict) -> list[dict[str, str]]:
     names: dict[str, str | None] = {}
     for addr, obj in objects.items():
         fields = _fields(obj)
-        providers = fields.get("provider_ids")
-        display = fields.get("display_name")
+        providers = fields.get("provider_ids", MISSING)
+        display = fields.get("display_name", MISSING)
         first_party: Any = MISSING
         if isinstance(providers, list) and providers[:1] == ["o"] and providers[1] in objects:
             first_party = _fields(objects[providers[1]]).get("first_party", MISSING)
         if first_party is MISSING:
-            # The schema object has provider_ids too, but its display name is a call.
-            if providers is not None and _string(display) is not None:
+            # The schema object has provider_ids too, but its display name is a call. An entry
+            # whose display name is a string, or cannot be read, must give its id.
+            if providers is not MISSING and (display is None or _string(display) is not None):
                 raise RegistryError(f"registry entry {addr} has no readable first-party id")
             continue
         model = _string(first_party)
@@ -109,7 +123,7 @@ def models(corpus: dict) -> list[dict[str, str]]:
         if model is None or not MODEL_ID.fullmatch(model):
             raise RegistryError(f"registry entry {addr} has the first-party id {first_party!r}")
         name = _string(display)
-        if display is not None and name is None:
+        if display is not MISSING and name is None:
             raise RegistryError(f"the display name of {model} is {display!r}")
         known = names.get(model)
         if name is not None and known is not None and known != name:
@@ -132,21 +146,39 @@ class Betas:
         self.corpus = corpus
         self.code = code or Code(image)
         self.templates = Templates(image)
+        self.md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
+        self.md.detail = True
 
     def _same_register(self, addr: str, template: int) -> bool:
-        """True when the code after the allocation stores one register into both slots."""
+        """True when the straight-line code after the allocation stores one register value into
+        both slots. A store is tagged with its register and the count of writes to that
+        register so far, so a register that changes between the stores does not match. The
+        walk ends at a branch, a call, a return, or a write to rax, the object pointer."""
         slots = {k.offset: k.name for k in self.templates[template].keys}
-        last: dict[str, str] = {}
-        for insn in self.code.disasm(int(addr, 16), 0x60):
-            if insn.mnemonic in ("call", "ret", "jmp") and insn.address != int(addr, 16):
+        start = int(addr, 16)
+        lo = start - self.code.va
+        writes: dict[str, int] = {}
+        last: dict[str, tuple] = {}
+        for n, insn in enumerate(self.md.disasm(self.code.bytes[lo : lo + 0x60], start)):
+            if n == 0:
+                continue  # the allocation call
+            if any(insn.group(g) for g in STOP_GROUPS):
                 break
             m = STORE.match(insn.op_str) if insn.mnemonic == "mov" else None
             if m and int(m[1], 16) in slots:
-                last[slots[int(m[1], 16)]] = m[2]
-            elif m is None and insn.op_str.startswith("qword ptr [rax + "):
-                offset = int(insn.op_str.split("+ ")[1].split("]")[0], 16)
-                last.pop(slots.get(offset, ""), None)
-        return "name" in last and last.get("name") == last.get("header")
+                reg = LEGACY.get(m[2], norm(m[2]))
+                # A store of an immediate gets a tag that matches nothing.
+                tag = (reg, writes.get(reg, 0)) if reg in REG64_SET else ("imm", n)
+                last[slots[int(m[1], 16)]] = tag
+            elif "[rax + " in insn.op_str and insn.mnemonic != "mov":
+                return False  # a write into the object that this walk does not model
+            written = {LEGACY.get(r, norm(r)) for r in map(insn.reg_name, insn.regs_access()[1])}
+            if "rax" in written:
+                break
+            for reg in written:
+                writes[reg] = writes.get(reg, 0) + 1
+        name, header = last.get("name"), last.get("header")
+        return name is not None and name == header
 
     def records(self) -> list[dict[str, Any]]:
         got: dict[str, set[str]] = {}
