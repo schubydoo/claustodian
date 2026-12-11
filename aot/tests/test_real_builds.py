@@ -4,14 +4,15 @@ Set CLAUSTODIAN_AOT_BINARIES to one or more build paths, separated by the path s
 corpus test takes minutes per build, so it also needs CLAUSTODIAN_AOT_CORPUS=1.
 
 real_builds.json pins, per build file hash, the constant and template counts and a digest of
-every decoded value. The constant and template pins were taken when this reader gave the same
-values as the research decoders, except for the shapes those decoders could not read. The
-corpus pin was taken when the corpus matched the research scan, except for those shapes, the
-corrected index define, the array-only functions and the rescan that no longer repeats
-records. The settings pin was taken when the keys and descriptions matched the research script.
-The flags pin was taken when the flags, descriptions and hidden flags matched the research script,
-except for the descriptions built at run time.
-A build without a pin gets the smoke checks only.
+every decoded value. The digests read ascii() of each value, so they do not depend on the Unicode
+version of the Python that runs the test. The constant and template pins were taken when this
+reader gave the same values as the research decoders, except for the shapes those decoders could
+not read. The corpus pin was taken when the corpus matched the research scan, except for those
+shapes, the corrected index define, the array-only functions and the rescan that no longer
+repeats records. The settings pin was taken when the keys and descriptions matched the research
+script. The flags pin was taken when the flags, descriptions and hidden flags matched the
+research script, except for the descriptions built at run time. A build without a pin gets the
+smoke checks only.
 """
 
 import hashlib
@@ -44,7 +45,9 @@ def _sha256(path: str) -> str:
 def _digest(values) -> str:
     digest = hashlib.sha256()
     for value in values:
-        digest.update(repr(value).encode("utf-8", "surrogatepass"))
+        # ascii() escapes every non-ASCII character the same way in every Python version. repr()
+        # does not: a newer Unicode table makes more characters printable.
+        digest.update(ascii(value).encode())
     return digest.hexdigest()
 
 
