@@ -53,6 +53,15 @@
  * The call is a command when its function is exactly that (isCommandFactory), declared
  * once in the same chunk, and the name in the argument is a literal.
  *
+ * COMMAND OBJECTS. In 2.1.337 a command object can name itself with a variable, or
+ * spread a variable that holds its name, so the literal rule of extractCommands sees
+ * no name:
+ *   var mte="limit-reset";…{type:"local-jsx",name:mte,get description(){…}}
+ *   var aCt="big-bets";var QYn={name:aCt,description:"…"},ZYn={...QYn,type:"local-jsx",…}
+ * The object is a command when its `type` is a command type. A spread form must have
+ * exactly one spread, of a variable, and no `name` key of its own. The name and
+ * description then come from that variable's object, under the rules above.
+ *
  * This lane is additive. A name the literal rule finds keeps its evidence and its
  * description; see withVariableSkills.
  */
@@ -61,6 +70,9 @@ import { importOrExportName, isNode, type Node } from './control-lane.js';
 import { lookup, patternNames, walkScopes, type Binding, type Scope } from './js-scope.js';
 
 const SKILL_NAME = /^[a-z][a-z0-9-]+$/;
+
+/** How many `var A=B` steps a name may take to reach its literal. */
+const MAX_NAME_STEPS = 3;
 
 /** One variable-named skill entry, before its name is resolved. */
 interface Entry {
@@ -72,6 +84,10 @@ interface Entry {
   aliases: Node | undefined;
   /** The call that builds the entry, for a command; see COMMAND FACTORIES. */
   factory?: string;
+  /** Set for a command object; see COMMAND OBJECTS. */
+  command?: true;
+  /** The variable a command object spreads, which holds its name and description. */
+  spread?: Node;
 }
 
 /** What one chunk contributes; see collectSkillEvidence. */
@@ -154,6 +170,16 @@ function finalValue(object: unknown, key: string): Node | undefined {
   return index !== -1 && isFinal(props, index, key) ? (props[index]?.value as Node) : undefined;
 }
 
+/** A synthetic `U.key` node, read by member() like one written in the source. */
+function field(object: Node, key: string): Node {
+  return {
+    type: 'MemberExpression',
+    object,
+    property: { type: 'Identifier', name: key },
+    computed: false,
+  };
+}
+
 /** `U` and `name` of a plain `U.name`. */
 function member(n: unknown): { object: string; key: string } | undefined {
   if (!isNode(n) || n.type !== 'MemberExpression' || n.computed === true) return undefined;
@@ -232,7 +258,33 @@ export function collectSkillEvidence(program: Node): SkillEvidence {
     if (node.type === 'ObjectExpression') {
       const props = node.properties as Node[];
       const value = finalValue(node, 'name');
+      const command = COMMAND_TYPES.has(staticString(finalValue(node, 'type')));
+      if (command && !props.some((p) => keyName(p) === 'name')) {
+        const spreads = props.filter((p) => p.type === 'SpreadElement' || p.computed === true);
+        const spread = spreads[0]?.argument as Node | undefined;
+        if (spreads.length === 1 && spread?.type === 'Identifier') {
+          entries.push({
+            name: field(spread, 'name'),
+            scope,
+            description: undefined,
+            aliases: field(spread, 'aliases'),
+            command: true,
+            spread,
+          });
+        }
+        return;
+      }
       if (!value || (value.type !== 'Identifier' && !member(value))) return;
+      if (command) {
+        entries.push({
+          name: value,
+          scope,
+          description: entryDescription(props),
+          aliases: props.find((p) => keyName(p) === 'aliases')?.value as Node | undefined,
+          command: true,
+        });
+        return;
+      }
       const marked = props.some((p) => {
         const k = keyName(p);
         if (k === 'menuDescription' || k === 'whenToUse') return true;
@@ -377,11 +429,16 @@ export function resolveVariableSkills(chunks: readonly SkillEvidence[]): Variabl
       if (target) mutated.add(target);
     }
   }
-  /** The value a variable, or a property of one, holds: an expression and where it is. */
+  /**
+   * The value a variable, or a property of one, holds: an expression and where it is.
+   * A variable that holds another variable (`var Ln=h3`, 2.1.337 `/ship-local`) is
+   * followed to that variable's value, for at most MAX_NAME_STEPS steps.
+   */
   const value = (
     chunk: SkillEvidence,
     node: Node,
-    scope: Scope
+    scope: Scope,
+    steps = 0
   ): { node: Node; chunk: SkillEvidence; scope: Scope } | undefined => {
     const from = member(node);
     if (!from && node.type !== 'Identifier') return { node, chunk, scope };
@@ -392,7 +449,11 @@ export function resolveVariableSkills(chunks: readonly SkillEvidence[]): Variabl
     const { owner, binding } = found;
     const init = from ? finalValue(binding.init, from.key) : undefined;
     const held = from ? init : binding.init;
-    return isNode(held) ? { node: held, chunk: owner, scope: binding.scope } : undefined;
+    if (!isNode(held)) return undefined;
+    if (held.type === 'Identifier') {
+      return steps < MAX_NAME_STEPS ? value(owner, held, binding.scope, steps + 1) : undefined;
+    }
+    return { node: held, chunk: owner, scope: binding.scope };
   };
   const literal = (chunk: SkillEvidence, node: Node, scope: Scope): string | undefined => {
     const text = staticString(value(chunk, node, scope)?.node);
@@ -418,9 +479,14 @@ export function resolveVariableSkills(chunks: readonly SkillEvidence[]): Variabl
       const name = literal(chunk, entry.name, entry.scope);
       if (name === undefined) continue;
       const key = `/${name}`;
-      if (entry.factory !== undefined) commands.add(key);
-      if (!names.has(key) || (names.get(key) === undefined && entry.description)) {
-        names.set(key, entry.description);
+      if (entry.factory !== undefined || entry.command) commands.add(key);
+      const description =
+        entry.description ??
+        (entry.spread
+          ? staticString(value(chunk, field(entry.spread, 'description'), entry.scope)?.node)
+          : undefined);
+      if (!names.has(key) || (names.get(key) === undefined && description)) {
+        names.set(key, description);
       }
       for (const alias of aliasesOf(chunk, entry)) aliases.add(`/${alias}`);
     }
