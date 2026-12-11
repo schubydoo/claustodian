@@ -266,7 +266,7 @@ export function collectSkillEvidence(program: Node): SkillEvidence {
           entries.push({
             name: field(spread, 'name'),
             scope,
-            description: undefined,
+            description: entryDescription(props),
             aliases: field(spread, 'aliases'),
             command: true,
             spread,

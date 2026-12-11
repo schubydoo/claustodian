@@ -278,6 +278,14 @@ describe('resolveVariableSkills', () => {
     expect(skills(src.replace('="limit-reset"', '=f()'))).toEqual([]);
   });
 
+  it('prefers the description a spread command object writes itself', () => {
+    const src =
+      'var a="x-y";var Q={name:a,description:"old"},Z={...Q,type:"local",description:"new"};';
+    expect(skills(src)).toEqual([
+      { symbol: '/x-y', alias: false, description: 'new', registry: 'command' },
+    ]);
+  });
+
   it('reads a command object that spreads its name, as 2.1.337 writes /big-bets', () => {
     const src =
       'var aCt="big-bets";var QYn={name:aCt,description:"Find the big jobs"},' +
