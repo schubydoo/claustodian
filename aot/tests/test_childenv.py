@@ -62,6 +62,7 @@ CORPUS = {
     },
     "caps": {"0x700": {"16": [ref("0x17")]}},
     "assigns": {"0x800": ["env", ref("0x18")], "0x801": ["name", ref("0x16")]},
+    "returns": {},
 }  # fmt: skip
 
 
@@ -87,7 +88,7 @@ def test_value_depth_is_bounded():
         nested = call(USER0, nested)
     corpus = {"objects": {"0x1": obj(("env", nested)), "0x11": obj(("DEEP_NAME", None)),
                           "0x2": obj(("env", ref("0x12"))), "0x12": obj(("NEAR_NAME", None))},
-              "caps": {}, "assigns": {}}  # fmt: skip
+              "caps": {}, "assigns": {}, "returns": {}}  # fmt: skip
     assert child_env_names(corpus, USER0, set()) == ["NEAR_NAME"]
 
 
@@ -96,6 +97,7 @@ def test_no_env_site_throws():
         "objects": {"0x1": obj(("env", ref("0x2"))), "0x2": obj(("lower", None))},
         "caps": {},
         "assigns": {},
+        "returns": {},
     }
     with pytest.raises(ChildEnvError, match="no object reaches an env site"):
         child_env_names(corpus, USER0, set())
@@ -132,3 +134,37 @@ def test_copy_helpers_by_shape():
     c, _ = code(("spread", SPREAD), ("into", INTO), *[("family", FAMILY)] * 7)
     with pytest.raises(AotFormatError, match="1 spread-copy, 1 copy-into and 7 family"):
         copy_helpers(c)
+
+
+def test_the_objects_that_a_called_user_function_returns():
+    getter = hex(USER0 + 0x40)
+    corpus = {
+        "objects": {
+            "0x1": obj(("env", ["R", hex(USER0 + 0xC0), "0x9"])),
+            "0x2": obj(("env", call(USER0 + 0x40, ref("0x11")))),
+            "0x3": obj(("env", ["R", hex(RUNTIME), "0x9"])),
+            "0x10": obj(("RETURNED_NAME", None)),
+            "0x11": obj(("ARGUMENT_NAME", None)),
+            "0x12": obj(("NESTED_RETURN", None)),
+            "0x13": obj(("RETURNED_ARGUMENT", None)),
+            "0x14": obj(("CAPTURED_IN_RETURN", None)),
+            "0x15": obj(("RUNTIME_RETURN", None)),
+            "0x16": obj(("RESULT_NAME", None)),
+        },
+        "caps": {"0x700": {"16": [ref("0x14")]}},
+        "assigns": {},
+        # A return gives its objects and call arguments, but no variable and no further return.
+        "returns": {
+            getter: [ref("0x10"), call(USER0, ref("0x13")), ["R", hex(USER0 + 0x80), "0x9"],
+                     ["K", "0x700", 16]],
+            hex(USER0 + 0x80): [ref("0x12")],
+            hex(RUNTIME): [ref("0x15")],
+            hex(USER0 + 0xC0): [ref("0x16")],
+        },
+    }  # fmt: skip
+    assert child_env_names(corpus, USER0, set()) == [
+        "ARGUMENT_NAME",
+        "RESULT_NAME",
+        "RETURNED_ARGUMENT",
+        "RETURNED_NAME",
+    ]

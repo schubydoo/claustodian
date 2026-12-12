@@ -83,8 +83,11 @@ def child_env_names(corpus: dict, user0: int, copy: set[int]) -> list[str]:
     helper such as a property get is no call in the source, so the walk does not enter it.
 
     user0 is the first closure function of user code (shapes.user_code_start). copy holds the
-    copy helpers (shapes.copy_helpers)."""
-    objects, caps = corpus["objects"], corpus["caps"]
+    copy helpers (shapes.copy_helpers).
+
+    Not ported: the JS rule that takes every key of an object that spreads a non-process env
+    member ({...e.env, NAME: v}). The corpus does not keep the property name of a get."""
+    objects, caps, returns = corpus["objects"], corpus["caps"], corpus["returns"]
     # The global shape of process.env: the largest template that starts NODE_ENV, TZ. It lists
     # every key that the program writes into process.env, so a key counts only with a value.
     penv_sizes: dict = {}
@@ -93,17 +96,22 @@ def child_env_names(corpus: dict, user0: int, copy: set[int]) -> list[str]:
             penv_sizes[o["t"]] = max(penv_sizes.get(o["t"], 0), len(o["k"]))
     penv_shape = max(penv_sizes, key=lambda t: penv_sizes[t]) if penv_sizes else None
 
-    def reached(v: Any, depth: int, out: set[str]) -> set[str]:
+    def reached(v: Any, depth: int, out: set[str], returned: bool = False) -> set[str]:
+        """returned: v is what a called function returns. As in the JS rule, a returned value
+        gives its objects and call arguments, but no variable and no further return."""
         if not v or depth > VALUE_DEPTH:
             return out
         if v[0] == "o" and v[1] in objects:
             out.add(v[1])
-        elif v[0] == "C" and (
-            int(v[1], 16) == 0 or int(v[1], 16) >= user0 or int(v[1], 16) in copy
-        ):
-            for a in v[2]:
-                reached(a, depth + 1, out)
-        elif v[0] == "K":
+        elif v[0] in ("C", "R"):
+            t = int(v[1], 16)
+            if v[0] == "C" and (t == 0 or t >= user0 or t in copy):
+                for a in v[2]:
+                    reached(a, depth + 1, out, returned)
+            if t >= user0 and not returned:
+                for a in returns.get(v[1], []):
+                    reached(a, depth + 1, out, True)
+        elif v[0] == "K" and not returned:
             for a in caps.get(v[1], {}).get(str(v[2]), []):
                 reached(a, depth + 1, out)
         return out

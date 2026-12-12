@@ -143,6 +143,8 @@ class Corpus:
         self.dynamic: dict[int, list] = {}  # dynamic objects: key -> [(name, value)]
         self.assigns: dict[int, tuple] = {}
         self.captures: dict[int, dict[int, list]] = {}
+        # function start -> the objects it returns, by the value in rax at each ret
+        self.returns: dict[int, list] = {}
         # The appends of the current pass, so that a rescan can undo them (see _scan).
         self._journal: list = []
         self._clobbers: dict[int, set | None] = {}
@@ -326,6 +328,16 @@ class Corpus:
             self._journal.append((self.captures, code, None))
         self._append(self.captures[code], off, value)
 
+    def _returned(self, start: int, v) -> None:
+        """Record an object that the function at start returns. The JS child-env rule follows
+        the object literals that a called function returns, and their call arguments."""
+        if (
+            v
+            and v[0] in ("obj", "dobj", "cargs")
+            and not any(values_equal(v, w) for w in self.returns.get(start, []))
+        ):
+            self._append(self.returns, start, v)
+
     def _undo_journal(self) -> None:
         for table, key, n in reversed(self._journal):
             if n is None:
@@ -411,6 +423,8 @@ class Corpus:
                     and not IMM.fullmatch(ops.split(", ")[1])
                 ):
                     moved_from.pop(norm(d.group(1)), None)
+            if mn == "ret":
+                self._returned(start, reg.get("rax"))
             if at > last and mn == "ret":
                 break
             if mn == "jb" and prev_cmp and ops.startswith("0x"):
@@ -764,7 +778,10 @@ class Corpus:
         if kind == "cap":
             return ["K", hex(x[0]), x[1]]
         if kind == "ret":
-            return ["o", "d" + hex(x[1])] if x[1] in self.dynamic else None
+            if x[1] in self.dynamic:
+                return ["o", "d" + hex(x[1])]
+            # The result of a call to a function that returns an object: its target and site.
+            return ["R", hex(x[0]), hex(x[1])] if x[0] in self.returns else None
         if kind == "mslot":
             mv = self.module_values.get(x)
             return self.encode(mv, depth + 1) if mv and depth < MAX_DEPTH else None
@@ -804,6 +821,7 @@ class Corpus:
             "arrays": {},
             "cells": {},
             "darrays": {hex(a): [enc(v) for v in els] for a, els in self.darrays.items()},
+            "returns": {hex(s): [enc(v) for v in vs] for s, vs in self.returns.items()},
         }
         for a, (tid, stores) in self.objects.items():
             keys = self.templates[tid].keys

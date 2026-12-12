@@ -13,10 +13,11 @@ repeats records. The settings pin was taken when the keys and descriptions match
 script. The flags pin was taken when the flags, descriptions and hidden flags matched the
 research script, except for the descriptions built at run time. The process-env pin was taken
 when the names matched the research family. The accessor-map pin was taken when the names matched
-the research script's maps. The child-env pin was taken when the names matched the research
-script with its helper addresses. The argv pin was taken when the
-compare literals, the switch flags with their scopes and the includes flags matched the research
-scripts. A build without a pin gets the smoke checks only.
+the research script's maps. The child-env pin was first taken when the names matched the research
+script with its helper addresses. The corpus and child-env pins were taken again when the corpus
+gained the returned objects, and the corpus without them still matched its earlier pin. The argv
+pin was taken when the compare literals, the switch flags with their scopes and the includes
+flags matched the research scripts. A build without a pin gets the smoke checks only.
 """
 
 import hashlib
