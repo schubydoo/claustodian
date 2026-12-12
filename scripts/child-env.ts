@@ -94,13 +94,14 @@ function envParts(
         if (p.type === 'SpreadElement') envParts(p.argument, ids, objects, callees);
       }
       return;
+    // These give the value of an operand, so an await on them reaches that operand.
     case 'ConditionalExpression':
-      envParts(x.consequent, ids, objects, callees);
-      envParts(x.alternate, ids, objects, callees);
+      envParts(x.consequent, ids, objects, callees, awaited);
+      envParts(x.alternate, ids, objects, callees, awaited);
       return;
     case 'LogicalExpression':
-      envParts(x.left, ids, objects, callees);
-      envParts(x.right, ids, objects, callees);
+      envParts(x.left, ids, objects, callees, awaited);
+      envParts(x.right, ids, objects, callees, awaited);
       return;
     case 'CallExpression':
       // An awaited call is marked, since only its await gives an async function's object.
@@ -112,10 +113,10 @@ function envParts(
       }
       return;
     case 'SequenceExpression':
-      envParts((x.expressions as Node[]).at(-1), ids, objects, callees);
+      envParts((x.expressions as Node[]).at(-1), ids, objects, callees, awaited);
       return;
     case 'ParenthesizedExpression':
-      envParts(x.expression, ids, objects, callees);
+      envParts(x.expression, ids, objects, callees, awaited);
       return;
     case 'AwaitExpression':
       envParts(x.argument, ids, objects, callees, true);

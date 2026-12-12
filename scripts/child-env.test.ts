@@ -220,6 +220,26 @@ describe('collectChildEnvNames', () => {
     expect(
       names('async function f(){return{CLAUDE_AWAITED:1}}async function g(){x({env:await f()})}')
     ).toEqual(['CLAUDE_AWAITED']);
+    // The await reaches a call through parentheses, `?:`, `&&`/`||`, a sequence or a variable.
+    for (const value of ['await (c?f():{})', 'await (c&&f())', 'await (0,f())', 'await (f())']) {
+      expect(
+        names(
+          `async function f(){return{CLAUDE_AWAITED_THROUGH:1}}async function g(){x({env:${value}})}`
+        ),
+        value
+      ).toEqual(['CLAUDE_AWAITED_THROUGH']);
+    }
+    expect(
+      names(
+        'async function f(){return{CLAUDE_AWAITED_VAR:1}}async function g(){let r=await f();x({env:r})}'
+      )
+    ).toEqual(['CLAUDE_AWAITED_VAR']);
+    // An await does not reach a call's arguments.
+    expect(
+      names(
+        'async function f(){return{CLAUDE_AWAITED_ARG:1}}async function g(){x({env:await h(f())})}'
+      )
+    ).toEqual([]);
     // A call inside a return is not followed, so a function that calls itself ends.
     expect(names('function r(e){return e?r(e-1):{CLAUDE_RECURSIVE:1}}x({env:r(3)})')).toEqual([
       'CLAUDE_RECURSIVE',
