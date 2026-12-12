@@ -38,19 +38,6 @@ jobs:
   update:
     runs-on: ubuntu-latest
     steps:
-      # Mint a claustodian-ci App token so the PR is opened by the App, not
-      # github-actions[bot]. GITHUB_TOKEN-created PRs do NOT trigger other
-      # workflows (a deliberate GitHub loop-guard), so a bot PR opened with it
-      # would never fire validate-pr / security and would sit un-mergeable. The
-      # App token has no such restriction, so the PR gets its required checks.
-      - name: Mint GitHub App token
-        id: app-token
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
-        with:
-          client-id: ${{ secrets.CLAUSTODIAN_CI_CLIENT_ID }}
-          private-key: ${{ secrets.CLAUSTODIAN_CI_APP_PRIVATE_KEY }}
-          permission-contents: write
-          permission-pull-requests: write
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -254,6 +241,21 @@ jobs:
             title="chore(data): re-scrape $# $unit ($span), dataset at Claude Code v$VERSION"
           fi
           echo "title=$title" >> "$GITHUB_OUTPUT"
+      # Minted here, after the long steps: the token expires after one hour, and a
+      # forced correction of several native builds can scrape for longer than that.
+      # Mint a claustodian-ci App token so the PR is opened by the App, not
+      # github-actions[bot]. GITHUB_TOKEN-created PRs do NOT trigger other
+      # workflows (a deliberate GitHub loop-guard), so a bot PR opened with it
+      # would never fire validate-pr / security and would sit un-mergeable. The
+      # App token has no such restriction, so the PR gets its required checks.
+      - name: Mint GitHub App token
+        id: app-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ secrets.CLAUSTODIAN_CI_CLIENT_ID }}
+          private-key: ${{ secrets.CLAUSTODIAN_CI_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
       - name: Open pull request
         id: cpr
         uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
