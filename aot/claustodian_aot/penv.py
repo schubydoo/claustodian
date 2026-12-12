@@ -712,6 +712,15 @@ class ProcessEnv:
     def text_names(self) -> set[str]:
         return {(m.group(1) or m.group(2)).decode() for m in TEXT_READ.finditer(self.image.data)}
 
+    def _to_function_end(self, groups: dict[int, list[int]]) -> None:
+        """Walk each function to its end, the byte before the next function start, as the callee
+        walk does. A read can come long after the last table load: the value stays in a saved
+        register."""
+        for st, at in groups.items():
+            k = bisect.bisect_right(self.anchors, st)
+            if k < len(self.anchors) and self.anchors[k - 1] == st:
+                at.append(self.anchors[k] - 1)
+
     def split(self) -> tuple[list[str], list[str]]:
         """The names that sources 1 and 4 read, and the names that only sources 2 and 3 read, or a
         two-argument reader.
@@ -722,6 +731,7 @@ class ProcessEnv:
             a = self.va + m.start()
             k = bisect.bisect_right(self.anchors, a) - 1
             groups[self.anchors[k] if k >= 0 else a - 0x800].append(a)
+        self._to_function_end(groups)
         state: dict = {"msl": {}, "mbad": set(), "mseen": collections.Counter()}
         self._walk(groups, 1, {}, {}, state)
         # A function can read a slot value from a module variable without loading the table.
@@ -733,6 +743,7 @@ class ProcessEnv:
                 a = self.va + m.start()
                 k = bisect.bisect_right(self.anchors, a) - 1
                 groups[self.anchors[k] if k >= 0 else a - 0x800].append(a)
+        self._to_function_end(groups)
         events = self._reader_events()
         first, _ = self._walk(groups, 2, {}, {}, state)
         slot = self._pick_slot(self._by_slot(first))

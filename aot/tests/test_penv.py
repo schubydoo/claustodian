@@ -26,6 +26,7 @@ RECORDS = {
     0x306: "lower_name",
     0x307: "NOT_A_GET",
     0x308: "BRANCH_NAME",
+    0x309: "LATE_NAME",
 }
 CONSTANTS = {
     1: "BYVAL_NAME",
@@ -47,6 +48,7 @@ STUBS = {  # record -> (stub address, get path)
     0x305: (0x11850, GETPATH2),
     0x306: (0x11860, GETPATH2),
     0x308: (0x11870, GETPATH1),
+    0x309: (0x11890, GETPATH1),
     0x307: (0x11880, NOPATH),
 }
 TEXT = (
@@ -161,6 +163,9 @@ def main_reads(a):
     a.emit(b"\x49\xc7\x85" + struct.pack("<i", -0x210) + imm32(0))
     # A stack store at the same offset is no write to the variable: mov [rbp-0x200],rax
     a.emit(b"\x48\x89\x85" + struct.pack("<i", -0x200) + b"\xc3")
+    # A read further past the table load than WALK_TAIL, before the next function starts.
+    a.emit(PROLOGUE).slot_value(SLOT).emit(b"\x90" * (penv.WALK_TAIL + 0x10))
+    a.emit(b"\x48\x89\xd8").call(STUBS[0x309][0]).emit(b"\xc3" + PROLOGUE + b"\xc3")
 
 
 def reader(monkeypatch, code=None, text=TEXT):
@@ -198,6 +203,7 @@ def test_every_read_form_names_the_variable(monkeypatch):
         "CALL_NAME",
         "EDI_SITE_NAME",
         "ESI_NAME",
+        "LATE_NAME",
         "MIXED_NAME",
         "MODULE_NAME",
         "PARAM_NAME",
