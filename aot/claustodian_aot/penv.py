@@ -659,7 +659,11 @@ class ProcessEnv:
     def text_names(self) -> set[str]:
         return {(m.group(1) or m.group(2)).decode() for m in TEXT_READ.finditer(self.image.data)}
 
-    def names(self) -> list[str]:
+    def split(self) -> tuple[list[str], list[str]]:
+        """The names that sources 1 and 4 read, and the names that only sources 2 and 3 read, or a
+        two-argument reader.
+        The JS lane ranks these apart: a direct read outranks the env registry, and a read
+        through a parameter or a name reader does not."""
         groups: dict[int, list[int]] = collections.defaultdict(list)
         for m in TABLE_LOAD.finditer(self.c):
             a = self.va + m.start()
@@ -697,8 +701,15 @@ class ProcessEnv:
             for st in init
         }
         param, _ = self._walk(callees, 3, init, two, state)
-        found = self._by_slot(reads)[slot]
-        found |= {n for (_kind, v), d in param.items() if v == slot for n in d}
-        found |= self._call_names(on_slot)
-        found |= self.text_names()
-        return sorted(n for n in found if ENV_NAME.fullmatch(n))
+        # The first walk does not follow the two-argument readers, so its reads are direct.
+        direct = self._by_slot(first)[slot] | self.text_names()
+        indirect = self._by_slot(reads)[slot]
+        indirect |= {n for (_kind, v), d in param.items() if v == slot for n in d}
+        indirect |= self._call_names(on_slot)
+        direct = {n for n in direct if ENV_NAME.fullmatch(n)}
+        indirect = {n for n in indirect if ENV_NAME.fullmatch(n)} - direct
+        return sorted(direct), sorted(indirect)
+
+    def names(self) -> list[str]:
+        direct, indirect = self.split()
+        return sorted(direct + indirect)

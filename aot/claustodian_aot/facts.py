@@ -47,7 +47,8 @@ def read(image: Image) -> tuple[dict, dict[str, Any]]:
         for name, sites in found.items():
             compares.setdefault(name, []).extend(sites)
     registry = EnvRegistry(image, corpus, scan.code, scan.h, scan.clobbers).types()
-    process_env = ProcessEnv(image, scan.code, scan.h).names()
+    direct, indirect = ProcessEnv(image, scan.code, scan.h).split()
+    process_env = sorted(direct + indirect)
     facts: dict[str, Any] = {
         "flags": Flags(image, scan.code, scan.h).records(),
         "argv": argv.records(),
@@ -62,6 +63,7 @@ def read(image: Image) -> tuple[dict, dict[str, Any]]:
         "controlMessages": Control(image, corpus, settings, compares, scan.code, scan.h).records(),
         "envRegistry": registry,
         "processEnv": process_env,
+        "processEnvIndirect": indirect,
         "accessorMap": accessor_names(corpus, set(process_env) | set(registry)),
         "childEnv": child_env_names(
             corpus, user_code_start(image, scan.code), copy_helpers(scan.code)

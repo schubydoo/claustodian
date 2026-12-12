@@ -46,7 +46,9 @@ Python reader for them. The lanes do not call it yet.
 - `claustodian_aot/penv.py` reads the env var names that the code reads from `process.env`. It
   ports the process-env rules in `scripts/extract-bundle.ts`. process.env is a lazy global slot
   in the native build. The reader picks the slot whose reads name the most env vars. It throws
-  unless that slot leads every other slot by a wide margin.
+  unless that slot leads every other slot by a wide margin. `split()` also gives the names that
+  only a parameter or a name reader reads, because the JS lane ranks those below the env
+  registry.
 - `accessor_names` in `envs.py` ports the accessor-map rule. It gives the getter keys of each
   export map that holds a process-env or env-registry name. The caller applies
   `isAccessorEvidenceEnv`, because that is policy in TypeScript.

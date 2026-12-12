@@ -65,7 +65,7 @@ def test_read_passes_each_reader_its_inputs(monkeypatch):
     )
     monkeypatch.setattr(facts, "Argv", lambda *a: calls.append(("Argv", a)) or argv)
     reader("EnvRegistry", {"REGISTERED": "str"}, "types")
-    reader("ProcessEnv", ["READ"], "names")
+    reader("ProcessEnv", (["READ"], ["PARAMETER"]), "split")
     reader("Flags", ["flag"], "records")
     reader("Commands", ["command"], "records")
     reader("hook_events", ["hook"])
@@ -98,7 +98,8 @@ def test_read_passes_each_reader_its_inputs(monkeypatch):
         "modElements": ["element"],
         "controlMessages": ["control"],
         "envRegistry": {"REGISTERED": "str"},
-        "processEnv": ["READ"],
+        "processEnv": ["PARAMETER", "READ"],
+        "processEnvIndirect": ["PARAMETER"],
         "accessorMap": ["ACCESSOR"],
         "childEnv": ["CHILD"],
     }
@@ -119,7 +120,7 @@ def test_read_passes_each_reader_its_inputs(monkeypatch):
             ("render_sites", ("aggregates",)),
             ("elements", ("aggregates",)),
             ("Control", (image, corpus, settings, compares, code, h)),
-            ("accessor_names", (corpus, {"READ", "REGISTERED"})),
+            ("accessor_names", (corpus, {"PARAMETER", "READ", "REGISTERED"})),
             ("user_code_start", (image, code)),
             ("copy_helpers", (code,)),
             ("child_env_names", (corpus, 7, "copy")),
