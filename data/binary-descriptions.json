@@ -75,6 +75,12 @@
         "description": "context_management"
       }
     ],
+    "beta_header:cyber-verification-status-2026-10-26": [
+      {
+        "from": "2.1.346",
+        "description": "cyber_verification_status"
+      }
+    ],
     "beta_header:dangerous-tool-use-2026-09-03": [
       {
         "from": "2.1.261",
@@ -165,6 +171,12 @@
         "description": "message_threads"
       }
     ],
+    "beta_header:message-threads-2026-12-01": [
+      {
+        "from": "2.1.339",
+        "description": "message_thread_urls"
+      }
+    ],
     "beta_header:mid-conversation-system-2026-04-07": [
       {
         "from": "2.1.136",
@@ -217,6 +229,12 @@
       {
         "from": "2.1.124",
         "description": "redact_thinking"
+      }
+    ],
+    "beta_header:request-tags-2026-08-21": [
+      {
+        "from": "2.1.340",
+        "description": "request_tags"
       }
     ],
     "beta_header:resumption-2026-10-08": [
@@ -295,6 +313,12 @@
       {
         "from": "2.1.124",
         "description": "token_efficient_tools"
+      }
+    ],
+    "beta_header:tool-call-token-2026-12-09": [
+      {
+        "from": "2.1.346",
+        "description": "tool_call_token"
       }
     ],
     "beta_header:tool-provenance-2026-10-26": [
@@ -425,6 +449,12 @@
       {
         "from": "2.1.26",
         "description": "Disable all enabled plugins"
+      }
+    ],
+    "cli_flag:--allow-account-switch": [
+      {
+        "from": "2.1.341",
+        "description": "When resuming, let your claude.ai account continue a session that was started with another account or an API key (only works with --print)"
       }
     ],
     "cli_flag:--allow-dangerously-skip-permissions": [
@@ -603,6 +633,12 @@
         "description": "Start the session in the background and return immediately. Prints the id that `claude attach`, `logs`, `stop` and `rm` take; `claude agents` lists them. With --resume <session-id>, continues that session in the background under the same ID, or starts a copy and says so when the session is already running"
       }
     ],
+    "cli_flag:--branch": [
+      {
+        "from": "2.1.345",
+        "description": "Look on this branch, such as develop, instead of origin's default branch"
+      }
+    ],
     "cli_flag:--brief": [
       {
         "from": "2.1.72",
@@ -635,6 +671,12 @@
       {
         "from": "2.1.334",
         "description": "Run these checks (comma or space-separated) and exit without starting. Available: config"
+      }
+    ],
+    "cli_flag:--checkout-stand-in": [
+      {
+        "from": "2.1.340",
+        "description": "Pairs of a checkout and a folder: take the checkout's instructions, skills and other configuration from the folder instead (for a session a host starts on a commit nobody reviewed; settings move with --project-config-root)"
       }
     ],
     "cli_flag:--chrome": [
@@ -1085,6 +1127,12 @@
       {
         "from": "2.1.302",
         "description": "The ANTHROPIC_AUTH_TOKEN this host manages is an Anthropic organization sign-in that it obtained itself (desktop hosts only)"
+      }
+    ],
+    "cli_flag:--host-keeps-route": [
+      {
+        "from": "2.1.341",
+        "description": "Keep a repository's settings from choosing the provider, address or key (host programs only)"
       }
     ],
     "cli_flag:--id-token": [
@@ -1539,6 +1587,10 @@
       {
         "from": "2.1.118",
         "description": "Custom workflow body for plan mode. Replaces the default code-implementation phases in the plan-mode system reminder; the read-only enforcement preamble and ExitPlanMode protocol footer are always kept."
+      },
+      {
+        "from": "2.1.345",
+        "description": "Custom workflow body for plan mode. Replaces the default workflow in the plan-mode system reminder; the read-only enforcement preamble and ExitPlanMode protocol footer are always kept."
       }
     ],
     "cli_flag:--plan-mode-required": [
@@ -1643,6 +1695,12 @@
       {
         "from": "2.1.326",
         "description": "Turn on prompt suggestions. In print/SDK mode, sends a prompt_suggestion message after each turn with a predicted next user prompt"
+      }
+    ],
+    "cli_flag:--prs": [
+      {
+        "from": "2.1.345",
+        "description": "Above the totals, list how each PR did: caught or missed, quiet or noisy"
       }
     ],
     "cli_flag:--prune": [
@@ -1863,6 +1921,10 @@
       {
         "from": "2.1.315",
         "description": "Sent by the server. 1 means that the session began as a copy of another, so --resume in print mode does not continue the last turn of the session it was copied from, and does not run a tool call that a hook deferred in it; any other value is ignored. Means the same as CLAUDE_CODE_SESSION_BEGAN_AS_COPY=1; either one is enough."
+      },
+      {
+        "from": "2.1.339",
+        "description": "Sent by the server. 1 means that the session began as a copy of another, so --resume in print mode does not continue the last turn of the session it was copied from, runs no tool call made there, and takes up none of its schedules or its goal; any other value is ignored. Means the same as CLAUDE_CODE_SESSION_BEGAN_AS_COPY=1; either one is enough."
       }
     ],
     "cli_flag:--session-id": [
@@ -1921,6 +1983,12 @@
       {
         "from": "2.1.326",
         "description": "Log in with SSO"
+      }
+    ],
+    "cli_flag:--stand-in-rules-from-checkout": [
+      {
+        "from": "2.1.340",
+        "description": "The --checkout-stand-in folder holds the checkout's own deny rules and nothing else: apply them, and keep their text from auto mode's check"
       }
     ],
     "cli_flag:--status": [
@@ -2019,6 +2087,10 @@
       {
         "from": "1.0.68",
         "description": "Resume a teleport session, optionally specify session ID"
+      },
+      {
+        "from": "2.1.341",
+        "description": "Resume a teleport session, optionally specify session ID or link"
       }
     ],
     "cli_flag:--text": [
@@ -2157,6 +2229,12 @@
       {
         "from": "0.2.9",
         "description": "Override verbose mode setting from config"
+      }
+    ],
+    "cli_flag:--version": [
+      {
+        "from": "2.1.339",
+        "description": "output the version number"
       }
     ],
     "cli_flag:--watch-artifact": [
@@ -2401,6 +2479,10 @@
       {
         "from": "2.1.89",
         "description": "Hatch a coding companion · pet, off"
+      },
+      {
+        "from": "2.1.341",
+        "description": "See your buddies and pick one to sit by the prompt"
       }
     ],
     "command:/bug": [
@@ -2619,6 +2701,10 @@
       {
         "from": "2.1.163",
         "description": "Manage background services and routines"
+      },
+      {
+        "from": "2.1.339",
+        "description": "Manage the background service"
       }
     ],
     "command:/dataviz": [
@@ -2735,6 +2821,14 @@
       {
         "from": "2.1.337",
         "description": "Test code review on this repo's past bugs, and tune REVIEW.md"
+      },
+      {
+        "from": "2.1.341",
+        "description": "Test code review or an Approvals classifier on this repo's past"
+      },
+      {
+        "from": "2.1.346",
+        "description": "Measure how well /code-review and Approvals classifiers work on this repo"
       }
     ],
     "command:/exit": [
@@ -3065,6 +3159,12 @@
       {
         "from": "2.1.323",
         "description": "Make a new Motion artifact from a brief"
+      }
+    ],
+    "command:/notifications": [
+      {
+        "from": "2.1.345",
+        "description": "Show this session's notifications"
       }
     ],
     "command:/onboarding": [
@@ -3565,6 +3665,12 @@
       {
         "from": "2.0.65",
         "description": "Toggle a searchable tag on the current session"
+      }
+    ],
+    "command:/tags": [
+      {
+        "from": "2.1.340",
+        "description": "Choose the tags for this session's usage reports"
       }
     ],
     "command:/tasks": [
@@ -4079,6 +4185,10 @@
       {
         "from": "2.1.327",
         "description": "The claude.ai Project this session names for your organization's usage reports: the Project's ID, starting with \"claude_proj_\" or \"chan_\", or the UUID of a \"claude_proj_\" Project. An empty string names none and stops lower-precedence files from naming one; the organization default still applies. A Project is sent only when Claude Code uses your claude.ai login, connects directly to the Anthropic API, is not in a cloud session, and CLAUDE_CODE_ATTRIBUTION_HEADER is not 0. CLAUDE_CODE_ATTRIBUTION_PROJECT takes precedence over it. Set in managed settings, it overrides people's own settings files. A project's .claude/settings.json and settings.local.json count only once the folder is trusted; for runs in a folder nobody has trusted, such as CI, use CLAUDE_CODE_ATTRIBUTION_PROJECT. Behind a Claude apps gateway that reports usage by group, name one of your groups instead, such as \"payments\"; CLAUDE_CODE_ATTRIBUTION_HEADER does not affect that."
+      },
+      {
+        "from": "2.1.339",
+        "description": "The claude.ai Project this session names for your organization's usage reports: the Project's ID, starting with \"claude_proj_\" or \"chan_\", or the UUID of a \"claude_proj_\" Project. An empty string names none and stops lower-precedence files from naming one; the organization default still applies. A Project is sent only when Claude Code uses your claude.ai login, connects directly to the Anthropic API, is not in a cloud session, and CLAUDE_CODE_ATTRIBUTION_HEADER is not 0. CLAUDE_CODE_ATTRIBUTION_PROJECT takes precedence over it. Set in managed settings, it overrides people's own settings files. A project's .claude/settings.json and settings.local.json count only once the folder is trusted; for runs in a folder nobody has trusted, such as CI, use CLAUDE_CODE_ATTRIBUTION_PROJECT. In a git repository, files in folders above the starting folder, up to the root, can count too, nearest first, unless Claude Code can't confirm that they are safe to read. Behind a Claude apps gateway that reports usage by group, name one of your groups instead, such as \"payments\"; CLAUDE_CODE_ATTRIBUTION_HEADER does not affect that."
       }
     ],
     "config_key:attributionProjectPolicy": [
@@ -4193,6 +4303,12 @@
         "description": "Rules for the auto mode classifier HARD BLOCK section — security boundaries that user intent does NOT clear. Include the literal string \"$defaults\" to inherit the built-in rules at that position."
       }
     ],
+    "config_key:autoMode.holdsAdministratorDenyRules": [
+      {
+        "from": "2.1.345",
+        "description": "@internal Read from flag settings only. `true` means that the program that started Claude Code put an administrator's rules in this block's soft_deny list. In Claude Desktop that list then counts like deny rules in managed settings, so an action that auto mode's check gave no result for is refused, and nobody is asked to approve it."
+      }
+    ],
     "config_key:autoMode.soft_deny": [
       {
         "from": "2.1.78",
@@ -4305,6 +4421,10 @@
       {
         "from": "2.1.324",
         "description": "Enterprise blocklist of marketplace sources. When set in managed settings, these sources are blocked from being added as marketplaces. Entries match exactly, except that a github entry may use the owner-wildcard form {\"source\":\"github\",\"repo\":\"owner/*\"} to block every repository under that owner, and an entry naming a branch or tag in `ref` also blocks every full commit id in that repository. The check happens BEFORE downloading, so blocked sources never touch the filesystem."
+      },
+      {
+        "from": "2.1.341",
+        "description": "Enterprise blocklist of marketplace sources. When set in managed settings, these sources are blocked from being added as marketplaces. Entries match exactly, with these exceptions. A file or directory entry with a full or ~/ path also matches the same path written with ~/, a trailing slash, dot segments or another letter case, and it ignores trailing dots and spaces in a folder name, some invisible characters and a few other spellings. So on Linux it can block a different folder whose name differs only in those ways. It also matches a relative source that resolves to that path from the launch folder or the project config root. It doesn't follow links, and a relative entry isn't resolved against a folder, though it still ignores those name differences. While any file, directory or path pattern entry is set, a marketplace whose recorded path, after ~/ is expanded, has a folder named exactly ~ is blocked too, even if no entry names it. Older versions could store a ~/ path as a folder named ~ inside the project. To use a marketplace under a real folder named ~, move it. A github entry may use the owner-wildcard form {\"source\":\"github\",\"repo\":\"owner/*\"} to block every repository under that owner. An entry naming a branch or tag in `ref` also blocks every full commit id in that repository. The check happens BEFORE downloading, so blocked sources never touch the filesystem."
       }
     ],
     "config_key:breakReminder": [
@@ -4409,6 +4529,16 @@
         "description": "Inbound cross-session peer messages (SendMessage from your other sessions): 'accept' delivers them, 'hold' parks them for your review without letting Claude act, 'refuse' opts this session out. An explicit value always wins. Unset (mode parity): a message auto-delivers only when the sending session's permission-mode class matches yours (bypass↔bypass or prompting↔prompting); a mismatched sender's message is held for your approval; a sender that asserts no class is held only while this session bypasses permission prompts."
       }
     ],
+    "config_key:customHeadersHelper": [
+      {
+        "from": "2.1.341",
+        "description": "Command that outputs a JSON object of HTTP headers to add to model requests. Set in MDM or the managed settings file, it also adds them to sign-in, token refresh and settings requests to a Claude apps gateway. Requests that carry them follow no redirect. It runs again in the background after 5 minutes (or CLAUDE_CODE_CUSTOM_HEADERS_HELPER_TTL_MS). Requests wait for a new run shortly before a JWT it printed expires, and after a 401 or 403 response. Its headers override ANTHROPIC_CUSTOM_HEADERS. A run that outputs an Authorization, Host, x-api-key, If-* or anthropic-* header fails. A failed background run keeps the previous headers. After any other failed run, requests are sent without its headers. Honored from managed settings, a --settings/SDK-supplied settings file, and user settings. Project and local settings are ignored. If managed settings set ANTHROPIC_CUSTOM_HEADERS, only a managed helper runs. Set next to forceLoginGatewayUrl in MDM or the managed settings file, it takes precedence over server-managed settings."
+      },
+      {
+        "from": "2.1.345",
+        "description": "Command that outputs a JSON object of HTTP headers to add to model requests. Set in MDM or the managed settings file, it also adds them to sign-in, token refresh and settings requests to a Claude apps gateway. Requests that carry them follow no redirect. It runs again in the background after 5 minutes (or CLAUDE_CODE_CUSTOM_HEADERS_HELPER_TTL_MS). Requests wait for a new run shortly before a JWT it printed expires, and after a 401 or 403 response. Its headers override ANTHROPIC_CUSTOM_HEADERS. A run that outputs an Authorization, Host, x-api-key, If-* or anthropic-* header fails. A failed background run keeps the previous headers. After any other failed run, requests are sent without its headers. Honored from managed settings and user settings only. An empty string in --settings turns off one from user settings. If managed settings set ANTHROPIC_CUSTOM_HEADERS, only a managed helper runs. Set next to forceLoginGatewayUrl in MDM or the managed settings file, it takes precedence over server-managed settings."
+      }
+    ],
     "config_key:daemonColdStart": [
       {
         "from": "2.1.120",
@@ -4475,6 +4605,10 @@
       {
         "from": "2.1.224",
         "description": "Max time a permission/user dialog forwarded to a remote client stays parked awaiting an answer, and how long a HELD cross-session message awaits approval, before either resolves to its safe no-action default (cancelled / dropped-with-denial). Defaults to 5m to match the long-standing remote-dialog deadline; \"never\" disables the deadline. Local-only permission prompts (no remote client) are unaffected. The CLAUDE_CODE_USER_DIALOG_TIMEOUT_MS env var, when set, overrides this. Read from trusted sources only (never a checked-in repo settings file)."
+      },
+      {
+        "from": "2.1.341",
+        "description": "Max time a permission/user dialog forwarded to a remote client stays parked awaiting an answer, and how long a HELD cross-session message awaits approval, before either resolves to its safe no-action default (cancelled / dropped-with-denial). Most dialogs default to 5m; \"never\" disables the deadline. Local-only permission prompts (no remote client) are unaffected. The CLAUDE_CODE_USER_DIALOG_TIMEOUT_MS env var, when set, overrides this. Read from trusted sources only (never a checked-in repo settings file)."
       }
     ],
     "config_key:disableAgentView": [
@@ -4561,6 +4695,12 @@
       {
         "from": "2.1.335",
         "description": "@internal When true in an administrator's managed settings (not HKCU or --managed-settings), a stdio MCP server, other than a managed-mcp.json entry with no variable in its command or arguments, loads only if the allowedMcpServers of the highest administrator source that sets one admits it."
+      }
+    ],
+    "config_key:disableMcpEvents": [
+      {
+        "from": "2.1.345",
+        "description": "When true in managed settings, Claude Code subscribes to no MCP events, and a running subscription ends. On the Team and Enterprise plans MCP events are off unless an administrator sets it to false. In a user, project or local settings file it has no effect."
       }
     ],
     "config_key:disableRemoteControl": [
@@ -4787,6 +4927,12 @@
         "description": "Custom file suggestion configuration for @ mentions"
       }
     ],
+    "config_key:fiveHourStopPercent": [
+      {
+        "from": "2.1.345",
+        "description": "@internal Read from the flag settings only, in Claude Desktop's Code tab: Claude stops carrying on by itself once the account's 5-hour limit reaches this percent, or never with 0. A message typed past it still runs."
+      }
+    ],
     "config_key:footerLinksRegexes": [
       {
         "from": "2.1.176",
@@ -4907,6 +5053,12 @@
         "description": "Require explicit approval before SendMessage can reach a peer session on another machine via Remote Control"
       }
     ],
+    "config_key:keepAwakeWhileWorking": [
+      {
+        "from": "2.1.340",
+        "description": "@internal Whether to keep a plugged-in Windows computer from going to sleep while Claude works"
+      }
+    ],
     "config_key:keybindingFlavor": [
       {
         "from": "2.1.238",
@@ -4935,6 +5087,12 @@
       {
         "from": "1.0.54",
         "description": "Enable learn mode for educational responses"
+      }
+    ],
+    "config_key:lockedEffortLevel": [
+      {
+        "from": "2.1.340",
+        "description": "Effort level that people cannot change: it applies instead of /effort, --effort, CLAUDE_CODE_EFFORT_LEVEL, effortLevel, and the effort of skills and agents. A lower maxEffortLevel in managed settings or --settings still applies, and a model without the level runs at the nearest one it has. CLAUDE_CODE_EXTRA_BODY is not covered. Use effortLevel for a starting value that people can change. Read from managed settings only."
       }
     ],
     "config_key:managedMcpServers": [
@@ -5011,6 +5169,10 @@
       {
         "from": "2.1.331",
         "description": "@internal URL of the published model-catalog document Claude Code reads for sessions the model-selector service does not serve per user: first-party sessions with no claude.ai login (an API key or Console key, an apiKeyHelper, workload identity — unless the service accepts that credential directly); Bedrock, Vertex, Foundry and Mantle sessions where the release turns the document on for the provider or CLAUDE_CODE_MODEL_CATALOG=1 opts the session in; and ANTHROPIC_BASE_URL gateway sessions and Claude Platform on AWS / Google Cloud sessions once Anthropic enables the document for them (a release that opens them, then GrowthBook tengu_delegated_quail at shadow or primary, or at any value for a file:// URL behind an ANTHROPIC_BASE_URL gateway; until that release they do not read the hosted document). Until then there, and always on the Claude apps gateway provider (its own /v1/models is the model list), a URL of the organization’s own set here is read whatever the flag says, only for what a row states about its own model: it moves no picker row, alias or default. What a row states includes a new model’s settings and, from an in-date copy that Anthropic signed, its prompt text. Sessions with a claude.ai login (the service serves them) never read it. The document is the signed JSON document Anthropic publishes at https://downloads.claude.ai/model-catalog/v1/catalog.json, or a mirror of it. Defaults to that hosted URL; a self-hosted mirror is any other https:// or http:// URL, or a file:// URL naming a local path for devices without egress. The hosted document is verified against the signing keys built into Claude Code; a self-hosted one is verified against those keys or against modelCatalogPublicKey. Only honored from managed settings (server-managed, MDM / OS policy, or managed-settings.json); also settable with the CLAUDE_CODE_MODEL_CATALOG_URL environment variable, which managed settings override and which is verified against the built-in keys only. Reading the document at all is controlled by Anthropic per release; CLAUDE_CODE_MODEL_CATALOG=off disables it locally."
+      },
+      {
+        "from": "2.1.345",
+        "description": "@internal URL of the published model-catalog document Claude Code reads for sessions the model-selector service does not serve per user: first-party sessions with no claude.ai login (an API key or Console key, an apiKeyHelper, workload identity — unless the service accepts that credential directly); Bedrock, Vertex, Foundry and Mantle sessions where the release turns the document on for the provider or CLAUDE_CODE_MODEL_CATALOG=1 opts the session in; and ANTHROPIC_BASE_URL gateway sessions and Claude Platform on AWS / Google Cloud sessions once Anthropic enables the document for them (a release that opens them, then GrowthBook tengu_delegated_quail at shadow or primary, or at any value for a file:// URL behind an ANTHROPIC_BASE_URL gateway; until that release they do not read the hosted document). Until then there, and always on the Claude apps gateway provider, a URL of the organization’s own set here is read whatever the flag says. A document signed with modelCatalogPublicKey moves the aliases and the default, switches models off and adds models the build lacks, as it does for an API key or on a cloud. A copy that Anthropic signed gives only what a row states about its own model. A row also gives a new model’s settings and, from an in-date copy that Anthropic signed, its prompt text. Sessions with a claude.ai login on the Anthropic API (the service serves them) never read it. The document is the signed JSON document Anthropic publishes at https://downloads.claude.ai/model-catalog/v1/catalog.json, a mirror of it, or one the organization writes to the schema published beside it. Defaults to that hosted URL; a self-hosted mirror is any other https:// or http:// URL, or a file:// URL naming a local path for devices without egress. The hosted document is verified against the signing keys built into Claude Code; a self-hosted one is verified against those keys or against modelCatalogPublicKey. Only honored from managed settings (server-managed, MDM / OS policy, or managed-settings.json); also settable with the CLAUDE_CODE_MODEL_CATALOG_URL environment variable, which managed settings override and which is verified against the built-in keys only. Reading the hosted document at all is controlled by Anthropic per release; CLAUDE_CODE_MODEL_CATALOG=off disables it locally."
       }
     ],
     "config_key:modelOverrides": [
@@ -5151,6 +5313,10 @@
       {
         "from": "2.1.323",
         "description": "Refuse file-tool reads (Read, Grep, Glob, LSP) outside the working directories in every permission mode; true in any settings source wins. No allow rule lifts it. Also binds shell commands: one that names a path outside them is asked about in every mode, and the sandbox, where it is on, denies such reads. Also set when the user picks \"block\" on the one-time auto-mode prompt for a read outside the working directories."
+      },
+      {
+        "from": "2.1.339",
+        "description": "Refuse file-tool reads (Read, Grep, Glob, LSP) outside the working directories in every permission mode; true in any settings source wins. No allow rule lifts it. Also binds shell commands: one that names a path outside them is asked about in every mode, and the sandbox, where it is on, denies such reads."
       }
     ],
     "config_key:permissions.blockWritesOutsideWorkingDirectories": [
@@ -5205,6 +5371,12 @@
         "description": "Disable the ability to bypass permission prompts"
       }
     ],
+    "config_key:permissions.webFetchAllowRulesSkipAsk": [
+      {
+        "from": "2.1.345",
+        "description": "Managed settings only. With \"WebFetch\" in the managed permissions.ask rules, a site in the managed permissions.allow rules, such as \"WebFetch(domain:example.com)\", is fetched without asking. Every other site still asks."
+      }
+    ],
     "config_key:permissions.workingDirectoriesAsGiven": [
       {
         "from": "2.1.317",
@@ -5247,6 +5419,10 @@
       {
         "from": "2.1.64",
         "description": "Custom message to append to the plugin trust warning shown before installation. Only read from policy settings (managed-settings.json / MDM). Useful for enterprise administrators to add organization-specific context (e.g., \"All plugins from our internal marketplace are vetted and approved.\")."
+      },
+      {
+        "from": "2.1.339",
+        "description": "Custom message to append to the plugin trust warning. Only read from policy settings (managed-settings.json / MDM). Useful for enterprise administrators to add organization-specific context (e.g., \"All plugins from our internal marketplace are vetted and approved.\")."
       }
     ],
     "config_key:policyHelper": [
@@ -5307,6 +5483,10 @@
       {
         "from": "2.1.219",
         "description": "Precompute the compaction summary in the background before it is needed. Only applies when auto-compact is on."
+      },
+      {
+        "from": "2.1.341",
+        "description": "Precompute the compaction summary in the background before it is needed. Only applies when auto-compact is on. Defaults to true, or to false on an Enterprise plan."
       }
     ],
     "config_key:preferredNotifChannel": [
@@ -5453,6 +5633,20 @@
       {
         "from": "2.1.259",
         "description": "@internal When false in managed or user settings, a cloud session in auto mode may not run commands on this computer without a person approving each one, whatever consent the computer has given; a project, local or --settings value is ignored. Default: true."
+      },
+      {
+        "from": "2.1.345",
+        "description": "@internal When false in managed or user settings, a cloud session in auto mode may not run commands on this computer without a person approving each one, whatever consent the computer has given; a project, local or --settings value is ignored. In managed settings it also has a cloud session in accept edits mode treated as one in default mode. Default: true."
+      }
+    ],
+    "config_key:remoteTools.allowWithoutSandbox": [
+      {
+        "from": "2.1.340",
+        "description": "@internal In managed settings alone: whether `claude remote-control --only-plugins` may take --dangerously-skip-sandbox. Default: true on a person's own plan, false on Team and Enterprise."
+      },
+      {
+        "from": "2.1.341",
+        "description": "@internal In managed settings alone: whether `claude remote-control --only-plugins` may take --dangerously-skip-sandbox, and a person may allow scripts outside the sandbox there. Default: true on a person's own plan, false on Team and Enterprise."
       }
     ],
     "config_key:requiredMaximumVersion": [
@@ -5501,6 +5695,10 @@
       {
         "from": "2.1.336",
         "description": "@internal When true (and set in managed settings), only excludedCommands entries from managed settings count. Entries in user, project, local and --settings sources are ignored, and /sandbox exclude is refused. It neither turns the sandbox on nor closes dangerouslyDisableSandbox: set enabled to true and allowUnsandboxedCommands to false beside it."
+      },
+      {
+        "from": "2.1.345",
+        "description": "When true (and set in managed settings), only excludedCommands entries from managed settings count. Entries in user, project, local and --settings sources are ignored, and /sandbox exclude is refused. It neither turns the sandbox on nor closes dangerouslyDisableSandbox. To require the sandbox, set enabled and failIfUnavailable to true and allowUnsandboxedCommands to false beside this setting."
       }
     ],
     "config_key:sandbox.allowNestedUserNamespaces": [
@@ -5511,6 +5709,12 @@
       {
         "from": "2.1.307",
         "description": "Linux/WSL only: Let sandboxed commands create user namespaces of their own, which the sandbox refuses by default. Needed by tools that sandbox themselves that way, such as Chromium's and Electron's sandbox, a nested bubblewrap, and `unshare`. **Removes code-execution isolation** — in any folder a hostile command may write, it can then bypass filesystem.denyWrite, filesystem.denyRead, credentials.files entries and the paths the sandbox always write-protects (such as .claude/settings.json, git hooks and git config), and so plant code that later runs outside the sandbox; while autoAllowBashIfSandboxed is on, the command that plants it needs no approval. Default: false. Only honored from user, managed/policy, or CLI (--settings) settings — true from project settings (.claude/settings.json and .claude/settings.local.json) is ignored (false there still applies)."
+      }
+    ],
+    "config_key:sandbox.allowNewRepositories": [
+      {
+        "from": "2.1.346",
+        "description": "macOS only: Let sandboxed commands clone or create a git repository in a new folder, in the working directory or one folder down. Folders whose name begins with a dot are not covered. The sandbox otherwise stops them, because it keeps git hooks and git config there read-only. Linux and WSL do not need this. Repositories that are already there, at most two folders down, stay protected, and sandboxed commands cannot move them, or folders in .claude. **Reduces security**: git hooks and config in deeper folders, and files such as .mcp.json and .vscode in folders with no repository, are protected less well. Default: false. Only honored from user, managed/policy, or CLI (--settings) settings. Project settings (.claude/settings.json and .claude/settings.local.json) are ignored."
       }
     ],
     "config_key:sandbox.allowUnsandboxedCommands": [
@@ -5531,6 +5735,10 @@
       {
         "from": "2.1.324",
         "description": "macOS and Linux/WSL only: approve a Bash command that will run inside the sandbox without a permission prompt, unless a deny rule, a command-specific ask rule or a safety check stops it. Default: false, so sandboxed commands go through the same permission flow as any other command. Has no effect on native Windows."
+      },
+      {
+        "from": "2.1.345",
+        "description": "macOS and Linux/WSL only: approve a Bash command that will run inside the sandbox without a permission prompt, unless a deny rule, a command-specific ask rule or a safety check stops it. Default: false, so sandboxed commands go through the same permission flow as any other command. Approves nothing in auto mode, and has no effect on native Windows."
       }
     ],
     "config_key:sandbox.bwrapPath": [
@@ -5569,6 +5777,16 @@
       {
         "from": "2.1.221",
         "description": "Credential files or directories to protect. `deny` blocks reads inside the sandbox; `mask` substitutes a sentinel inside the sandbox (whole-file, or per-`extract` capture) and injects the real value at the proxy. On macOS and Windows `mask` degrades to `deny`."
+      }
+    ],
+    "config_key:sandbox.credentials.preset": [
+      {
+        "from": "2.1.341",
+        "description": "Whether sandboxed commands are kept from reading the known credential stores: SSH, AWS, Google Cloud, Azure, Okta, Vault, Terraform, GnuPG and Claude Code's sign-in tokens, in their default places in the home folder and, on Windows, %APPDATA% (in ~/.ssh, known_hosts, allowed_signers and up to 100 *.pub files stay readable). \"standard\", the default, denies them as filesystem.denyRead would, so filesystem.allowRead can open one store again. \"none\" turns the list off. In the Code tab of a third-party Claude Desktop, the list holds only Claude Code's sign-in tokens where only the limits that Desktop sets turn the sandbox on. On Linux and WSL, a credentials.files mask on a file in a store leaves the rest of that store to your own entries, and a command that is already running can read a store that is created or replaced after it started. Environment variables, the macOS Keychain, Windows Credential Manager, an API key that Claude Code saved in ~/.claude.json and, on WSL, the Windows profile are not covered. On native Windows this applies to the \"mxc\" backend only: the sandbox account of \"sandboxuser\" has a list of its own. On Linux and WSL it does not apply with CLAUDE_CODE_SUBPROCESS_ENV_SCRUB. In managed settings, \"standard\" also keeps users from setting filesystem.disabled. Only honored from user, managed/policy, or CLI (`--settings`) settings — project settings (.claude/settings.json and .claude/settings.local.json) are ignored, and so is a filesystem.allowRead there that names a store on the list."
+      },
+      {
+        "from": "2.1.345",
+        "description": "Whether sandboxed commands are kept from reading the known credential stores: SSH, AWS, Google Cloud, Azure, Okta, Vault, Terraform, GnuPG and Claude Code's sign-in tokens, in their default places in the home folder and, on Windows, %APPDATA% (in ~/.ssh, known_hosts, allowed_signers and up to 100 *.pub files stay readable). \"standard\", the default, denies them as filesystem.denyRead would, so filesystem.allowRead can open one store again. \"none\" turns the list off. In Claude Desktop's Code tab, the list holds only Claude Code's sign-in tokens where only the limits that Desktop sets turn the sandbox on. On Linux and WSL, a credentials.files mask on a file in a store leaves the rest of that store to your own entries, and a command that is already running can read a store that is created or replaced after it started. Environment variables, the macOS Keychain, Windows Credential Manager, an API key that Claude Code saved in ~/.claude.json and, on WSL, the Windows profile are not covered. On native Windows this applies to the \"mxc\" backend only: the sandbox account of \"sandboxuser\" has a list of its own. On Linux and WSL it does not apply with CLAUDE_CODE_SUBPROCESS_ENV_SCRUB. In managed settings, \"standard\" also keeps users from setting filesystem.disabled. Only honored from user, managed/policy, or CLI (`--settings`) settings — project settings (.claude/settings.json and .claude/settings.local.json) are ignored, and so is a filesystem.allowRead there that names a store on the list."
       }
     ],
     "config_key:sandbox.credentials.sigv4": [
@@ -5611,6 +5829,10 @@
       {
         "from": "2.1.285",
         "description": "Run Bash commands inside the sandbox. Default: false. When managed settings or a --settings file set allowUnsandboxedCommands: false, or managed settings set network.allowManagedDomainsOnly: true, and managed, --settings or user settings set true, false from project settings (.claude/settings.json and .claude/settings.local.json) is ignored (true there still applies)."
+      },
+      {
+        "from": "2.1.339",
+        "description": "Run Bash commands inside the sandbox. Default: false. When managed settings or a --settings file set allowUnsandboxedCommands: false, or managed settings set network.allowManagedDomainsOnly: true, and managed, --settings or user settings set true, false from project settings (.claude/settings.json and .claude/settings.local.json) is ignored (true there still applies). In a non-interactive session whose host does not trust the folder, project settings cannot turn it off or loosen any other sandbox setting, and a sandbox that only they turn on lets no command skip a prompt."
       }
     ],
     "config_key:sandbox.excludedCommands": [
@@ -5625,6 +5847,10 @@
       {
         "from": "2.1.314",
         "description": "Command patterns (Bash permission-rule syntax) for commands to run outside the sandbox. An entry takes a call out of the sandbox only when every command in the call matches an entry: in a Bash pipe or a chain such as `a && b`, each part needs its own match. Some calls stay sandboxed whatever the entries, such as one with a `cd`, a command substitution, or a redirect other than a file-descriptor duplication like `2>&1`, a heredoc included. A convenience, not a security boundary: excluded commands still go through the permission flow. Merged across settings sources. When managed settings or a --settings file set allowUnsandboxedCommands: false, or managed settings set network.allowManagedDomainsOnly: true, values from project settings (.claude/settings.json and .claude/settings.local.json) are ignored."
+      },
+      {
+        "from": "2.1.345",
+        "description": "Command patterns (Bash permission-rule syntax) for commands to run outside the sandbox. An entry takes a call out of the sandbox only when every command in the call matches an entry: in a Bash pipe or a chain such as `a && b`, each part needs its own match. Some calls stay sandboxed whatever the entries, such as one with a `cd`, a command substitution, or a redirect other than a file-descriptor duplication like `2>&1`, a heredoc included. A convenience, not a security boundary: excluded commands still go through the permission flow. Merged across settings sources. When managed settings or a --settings file set allowUnsandboxedCommands: false, or managed settings set network.allowManagedDomainsOnly: true, values from project settings (.claude/settings.json and .claude/settings.local.json) are ignored. With allowManagedExcludedCommandsOnly, only managed settings supply it."
       }
     ],
     "config_key:sandbox.failIfUnavailable": [
@@ -5711,6 +5937,10 @@
       {
         "from": "2.1.324",
         "description": "macOS and Linux/WSL only: skip filesystem isolation entirely while keeping network and seccomp isolation. Ignored on native Windows, where the sandboxed process runs as a separate user with no inherent rights, so skipping the filesystem rules would withhold every access grant rather than loosen them — filesystem isolation stays on there. Sandboxed commands get unrestricted read/write access to the host filesystem; network egress is still confined to network.allowedDomains. Intended for deployments whose goal is egress control rather than filesystem containment. Does not change Bash prompting: sandbox.autoAllowBashIfSandboxed is independent and still defaults to false, so sandboxed commands keep going through the permission flow unless it is set to true. Drops the read protection from filesystem.denyRead and credentials.files deny entries for sandboxed commands, since both are enforced by the filesystem layer this turns off; credentials.files mask entries (sentinel binds) and credentials.envVars deny/mask are unaffected. Only honored from user, managed/policy, or CLI (`--settings`) settings — project settings (.claude/settings.json and .claude/settings.local.json) are ignored. If managed settings configure sandbox.filesystem at all, or list any sandbox.credentials.files deny entry, only managed settings can set this: an admin who deployed filesystem restrictions must not have them switched off by a user-writable file. (sandbox.credentials.envVars and credentials.files mask entries do not pin it — env scrubbing and sentinel binds are independent of the filesystem layer and survive this setting.) When unset, filesystem isolation stays on."
+      },
+      {
+        "from": "2.1.341",
+        "description": "macOS and Linux/WSL only: skip filesystem isolation entirely while keeping network and seccomp isolation. Ignored on native Windows, where the sandboxed process runs as a separate user with no inherent rights, so skipping the filesystem rules would withhold every access grant rather than loosen them — filesystem isolation stays on there. Sandboxed commands get unrestricted read/write access to the host filesystem; network egress is still confined to network.allowedDomains. Intended for deployments whose goal is egress control rather than filesystem containment. Does not change Bash prompting: sandbox.autoAllowBashIfSandboxed is independent and still defaults to false, so sandboxed commands keep going through the permission flow unless it is set to true. Drops the read protection from filesystem.denyRead and credentials.files deny entries for sandboxed commands, since both are enforced by the filesystem layer this turns off; credentials.files mask entries (sentinel binds) and credentials.envVars deny/mask are unaffected. Only honored from user, managed/policy, or CLI (`--settings`) settings — project settings (.claude/settings.json and .claude/settings.local.json) are ignored. If managed settings configure sandbox.filesystem at all, list any sandbox.credentials.files deny entry, or set sandbox.credentials.preset to \"standard\", only managed settings can set this: an admin who deployed filesystem restrictions must not have them switched off by a user-writable file. (sandbox.credentials.envVars and credentials.files mask entries do not pin it — env scrubbing and sentinel binds are independent of the filesystem layer and survive this setting.) When unset, filesystem isolation stays on."
       }
     ],
     "config_key:sandbox.filesystem.read": [
@@ -6055,6 +6285,10 @@
       {
         "from": "2.1.319",
         "description": "SSH connections in Claude Desktop whose host comes from a command. A list of entries, each with `id`, `name` and `command`, and optionally `sshIdentityFile` and `startDirectory`. Desktop runs `command` on this computer when you create the connection or another host for it, not each time you connect. `command` is a program name or absolute path (single-quote a path with spaces), then plain arguments. Nothing else can be quoted. For pipes, variables or a leading `~`, use a script. On Windows, the program must be a full path from a drive letter, such as `C:/tools/acme.exe`, ending in `.exe`, `.cmd` or `.bat`. Quoted paths and Windows need Claude Desktop v4.16336.0 or later. The command must print only the host on standard output: `host` or `user@host` on one line, or a JSON object with `sshHost` and, optionally, `sshPort` and `startDirectory`. Desktop reads this key only from user settings and from this computer's managed settings. Claude Code itself does not use it."
+      },
+      {
+        "from": "2.1.339",
+        "description": "SSH connections in Claude Desktop whose host comes from a command. A list of entries, each with `id`, `name` and `command`, and optionally `sshIdentityFile` and `startDirectory`. Desktop runs `command` on this computer when you create the connection or another host for it, not each time you connect. `command` is a program name or absolute path (single-quote a path with spaces), then plain arguments. Nothing else can be quoted. For pipes, variables or a leading `~`, use a script. On Windows, a program that is not a name on PATH must be a full path from a drive letter, such as `C:/tools/acme.exe`, ending in `.exe`, `.cmd` or `.bat`. Quoted paths and Windows need Claude Desktop v4.16336.0 or later. The command must print only the host on standard output: `host` or `user@host` on one line, or a JSON object with `sshHost` and, optionally, `sshPort` and `startDirectory`. Desktop reads this key only from user settings and from this computer's managed settings. Claude Code itself does not use it."
       }
     ],
     "config_key:statusLine": [
@@ -6243,6 +6477,10 @@
       {
         "from": "2.1.304",
         "description": "@internal Emit a <total_tokens>N tokens left</total_tokens> block in the system prompt, after each tool result, and (when totalTokensReminderAfterUserTurn is on) after each regular user prompt. 'infinite' uses the literal value Infinite, 'fixed' uses 5000000, 'countdown' uses the live remaining context-window tokens, 'padded-countdown' counts down from totalTokensReminderBudget (re-anchoring to the full budget on each regular user prompt when totalTokensReminderAfterUserTurn is on — task-budget semantics). Defaults to padded-countdown for a model with the total_tokens_reminder capability, else off. Env var CLAUDE_CODE_TOTAL_TOKENS_REMINDER overrides."
+      },
+      {
+        "from": "2.1.341",
+        "description": "@internal Emit a <total_tokens>N tokens left</total_tokens> block in the system prompt, after each tool result, and (when totalTokensReminderAfterUserTurn is on) after each regular user prompt. 'infinite' uses the literal value Infinite, 'padded-countdown' counts down from totalTokensReminderBudget (re-anchoring to the full budget on each regular user prompt when totalTokensReminderAfterUserTurn is on — task-budget semantics). Defaults to padded-countdown for a model with the total_tokens_reminder capability, else off. 'fixed' and 'countdown' no longer have any effect. Env var CLAUDE_CODE_TOTAL_TOKENS_REMINDER overrides."
       }
     ],
     "config_key:totalTokensReminderAfterUserTurn": [
