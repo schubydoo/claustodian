@@ -20,6 +20,23 @@ change instead. Check this file, not `schema-version.json`, to find out what is 
 
 ### Added
 
+- **Env vars that the binary reads through a variable or a helper.** The binary lane
+  now resolves these reads by scope:
+  - a key in a string constant, also a constant that another chunk exports
+  - `"NAME" in process.env`, and a destructured `process.env`
+  - a parameter whose default is `process.env`
+  - a helper that passes its parameter on to `process.env[…]`
+
+  The new records and their first releases:
+  - `CLAUDE_CODE_TEAMMATE_COMMAND`, from 2.1.16
+  - `CLAUDE_AGENTS_AUTO_RELAUNCHED_AT`, from 2.1.120
+  - `CLAUDE_CODE_AGENT_VIEW_RELAUNCH`, from 2.1.141
+  - `CLAUDE_CODE_PROCESS_WRAPPER`, from 2.1.208
+  - `CLAUDE_BG_GATEWAY_ROUTED` and `CLAUDE_BG_CRASH_UPLOAD_JUDGED`, from 2.1.331
+  - `CLAUDE_CODE_GC_TIMER_FOR_THIS_PROCESS`, from 2.1.333
+  - `ANTHROPIC_IDENTITY_TOKEN`, `ANTHROPIC_IDENTITY_TOKEN_FILE`, `ANTHROPIC_SCOPE` and
+    `ANTHROPIC_SERVICE_ACCOUNT_ID`, in the releases that read them
+
 - **`/motion`**, a skill in 2.1.323 to 2.1.337. Its object carries no marker but
   `rowFromHost:!0`, a field that only the skill factory reads.
 

@@ -37,6 +37,7 @@ import {
   extractBundleSymbols,
   textAbsentFor,
   withChildEnvVars,
+  withEnvReadVars,
   withVariableSkills,
   type WatchedName,
 } from './extract-bundle.js';
@@ -268,6 +269,7 @@ export function extractVersion(
   let modRenderSitesListed: boolean;
   let modElements: string[];
   let childEnvVars: string[];
+  let envReadVars: string[];
   let variableSkills: VariableSkill[];
   let hookEvents: string[];
   let models: ModelObservation[];
@@ -282,6 +284,7 @@ export function extractVersion(
       modRenderSitesListed,
       modElements,
       childEnvVars,
+      envReadVars,
       variableSkills,
       hookEvents,
       models,
@@ -290,7 +293,10 @@ export function extractVersion(
   } catch (error) {
     return { kind: 'failed', reason: (error as Error).message };
   }
-  const symbols = withVariableSkills(withChildEnvVars(readSymbols, childEnvVars), variableSkills);
+  const symbols = withVariableSkills(
+    withChildEnvVars(withEnvReadVars(readSymbols, envReadVars), childEnvVars),
+    variableSkills
+  );
   writeFileSync(
     join(outDir, `${version}.json`),
     JSON.stringify({

@@ -1891,6 +1891,29 @@ export function textAbsent(
 }
 
 /**
+ * `symbols` plus an env_var symbol for each name that env-reads.ts proves read and
+ * no text rule already proved. Additive only: a name already present keeps its own
+ * evidence tag.
+ */
+export function withEnvReadVars(
+  symbols: readonly BundleSymbol[],
+  names: readonly string[]
+): BundleSymbol[] {
+  const known = new Set(symbols.filter((s) => s.type === 'env_var').map((s) => s.symbol));
+  const added: BundleSymbol[] = [];
+  for (const symbol of names) {
+    if (known.has(symbol) || SYMBOL_DENYLIST.has(symbol)) continue;
+    added.push({
+      symbol,
+      type: 'env_var',
+      category: categorize(symbol, 'env_var'),
+      evidence: 'process-env',
+    });
+  }
+  return [...symbols, ...added];
+}
+
+/**
  * `symbols` plus an env_var symbol for each child-env name (see child-env.ts) that
  * no read-based rule already proved. Additive only: a read is the stronger proof,
  * so it keeps its own evidence tag.

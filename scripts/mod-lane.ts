@@ -69,6 +69,7 @@
  * chunk's AST through `extractControlMessages`'s `onProgram` callback.
  */
 import { collectChildEnvNames } from './child-env.js';
+import { collectEnvReadNames, resolveEnvReads, type EnvReadEvidence } from './env-reads.js';
 import {
   collectSkillEvidence,
   resolveVariableSkills,
@@ -1027,6 +1028,8 @@ export function extractControlAndModMethods(
   modElements: string[];
   /** Env var names Claude Code sets for a child process; see child-env.ts. */
   childEnvVars: string[];
+  /** Env var names Claude Code reads through a variable or a helper; see env-reads.ts. */
+  envReadVars: string[];
   /** Skills registered under a variable name; see skill-lane.ts. */
   variableSkills: VariableSkill[];
   /** The hook events the settings schema accepts; see hook-lane.ts. */
@@ -1041,10 +1044,12 @@ export function extractControlAndModMethods(
   const models: ModelEvidence[] = [];
   const betas: BetaEvidence[] = [];
   const childEnv = new Set<string>();
+  const envReads: EnvReadEvidence[] = [];
   const skills: SkillEvidence[] = [];
   const controlMessages = extractControlMessages(source, version, (program) => {
     evidence.push(collectModEvidence(program));
     for (const name of collectChildEnvNames(program)) childEnv.add(name);
+    envReads.push(collectEnvReadNames(program));
     skills.push(collectSkillEvidence(program));
     hooks.push(collectHookEvidence(program));
     models.push(collectModelEvidence(program));
@@ -1061,6 +1066,7 @@ export function extractControlAndModMethods(
     modRenderSitesListed: listed,
     modElements: modElementsFrom(evidence, version),
     childEnvVars: [...childEnv].sort(),
+    envReadVars: [...resolveEnvReads(envReads)].sort(),
     variableSkills: resolveVariableSkills(skills),
     hookEvents: hookEventsFrom(hooks, version),
     models: modelsFrom(models, version),
