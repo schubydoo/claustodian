@@ -13,6 +13,7 @@ holds textAbsent.
 from __future__ import annotations
 
 import json
+import os
 import sys
 from typing import Any
 
@@ -48,8 +49,8 @@ def read(image: Image) -> tuple[dict, dict[str, Any]]:
     registry = EnvRegistry(image, corpus, scan.code, scan.h, scan.clobbers).types()
     process_env = ProcessEnv(image, scan.code, scan.h).names()
     facts: dict[str, Any] = {
-        "flags": Flags(image).records(),
-        "argv": Argv(image).records(),
+        "flags": Flags(image, scan.code, scan.h).records(),
+        "argv": argv.records(),
         "commands": Commands(corpus).records(),
         "settings": settings.records(),
         "hookEvents": hook_events(corpus),
@@ -79,8 +80,10 @@ def main(argv: list[str] | None = None) -> None:
         with open(args[2], encoding="utf-8") as f:
             candidates = [(kind, symbol) for kind, symbol in json.load(f)]
         facts["textAbsent"] = text_absent(image.data, candidates)
-    with open(args[1], "w", encoding="utf-8") as f:
+    # Replace the output only after a complete write, so a failed run keeps the old file.
+    with open(args[1] + ".tmp", "w", encoding="utf-8") as f:
         json.dump(facts, f, sort_keys=True)
+    os.replace(args[1] + ".tmp", args[1])
 
 
 if __name__ == "__main__":
