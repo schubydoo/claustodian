@@ -429,6 +429,9 @@ const COMMAND_DESC = /description:\s*(["'`])((?:(?!\1)[^\\]|\\.)*)\1/;
  * by name sets that flag, and some have no other marker: 2.1.111 registers
  * `{name:"less-permission-prompts",description:"…",userInvocable:!0,…}`. The false
  * form `userInvocable:!1` is a skill the user cannot invoke, so it is not a marker.
+ * A true `rowFromHost` is a marker too. Only the skill factory reads that field
+ * (`isHidden:e.rowFromHost||…`), and 2.1.337 describes `/motion` with it alone:
+ * `m={name:"motion",…,description:"…",rowFromHost:!0}`.
  * The built-in `type:`-tagged registry never carries those
  * markers, so extractCommands misses this whole class (e.g. /loop, /schedule,
  * /claude-in-chrome, /dream). We deliberately do NOT key on `aliases:` — that also
@@ -437,7 +440,8 @@ const COMMAND_DESC = /description:\s*(["'`])((?:(?!\1)[^\\]|\\.)*)\1/;
  * An `aliases:` list is read only from the window an accepted entry already uses.
  */
 const SKILL_NAME = /name:\s*["'`]([a-z][a-z0-9-]+)["'`]/g;
-const SKILL_MARKER = /(?:menuDescription|whenToUse):|userInvocable:\s*(?:!0|true)(?![\w$])/;
+const SKILL_MARKER =
+  /(?:menuDescription|whenToUse):|(?:userInvocable|rowFromHost):\s*(?:!0|true)(?![\w$])/;
 /** How far past a `name:` to look for the marker/description — one object's worth. */
 const SKILL_FWD = 400;
 /** Cap on how far past a skill's `name:` to look for its object's closing brace,

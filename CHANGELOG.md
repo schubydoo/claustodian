@@ -16,6 +16,19 @@ change instead. Check this file, not `schema-version.json`, to find out what is 
 
 ---
 
+## 2026-12-12
+
+### Added
+
+- **`/motion`**, a skill in 2.1.323 to 2.1.337. Its object carries no marker but
+  `rowFromHost:!0`, a field that only the skill factory reads.
+
+### Fixed
+
+- **Skill descriptions written as a variable are read.** `/artifact-design` from
+  2.1.257, `/verify` in 2.1.187 to 2.1.311 and `/send-to-project` in 2.1.314 to 2.1.325
+  had no description, because each names a string constant (`description:ps`).
+
 ## 2026-12-11
 
 ### Fixed

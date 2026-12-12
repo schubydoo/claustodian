@@ -686,6 +686,17 @@ describe('extractSkillCommands — skill/menu registry', () => {
     ).toBe(true);
   });
 
+  it('reads a skill that a true rowFromHost marks, as 2.1.333 writes /motion', () => {
+    const src =
+      'u={name:"motion",typeTitle:"Motion",description:"Make a new Motion artifact from a brief",rowFromHost:!0}';
+    expect(extractSkillCommands(src).get('/motion')).toBe(
+      'Make a new Motion artifact from a brief'
+    );
+    for (const flag of ['rowFromHost:!1', 'rowFromHost:e.rowFromHost', 'rowFromHost:!0x']) {
+      expect(extractSkillCommands(src.replace('rowFromHost:!0', flag)).size, flag).toBe(0);
+    }
+  });
+
   it('does not read userInvocable as a marker when it is false or a variable', () => {
     for (const src of [
       'MA({name:"keybindings-help",description:"x",userInvocable:!1})',
