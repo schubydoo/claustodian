@@ -31,7 +31,8 @@
  * (`z.env=Y`) is a site too: the plugin MCP server code writes its object that way
  * from 2.1.78 to 2.1.318. From the site's value the walk follows only the
  * parts that can carry the environment itself: an object literal's KEYS, its
- * spreads, both arms of `?:`, both sides of `&&`/`||`/`??`, call arguments, and a
+ * spreads, both arms of `?:`, both sides of `&&`/`||`/`??`, call arguments, the
+ * object literals that a called local function returns, and a
  * variable, through up to ENV_FLOW_HOPS declarations in scope. It never reads a
  * property VALUE or the object of a member access, because those carry data, not
  * the environment: `CLAUDE_CODE_VERSION:{README_URL:…}` is one variable whose value
@@ -72,7 +73,12 @@ function keyName(p: Node): string | undefined {
  * The parts of an expression that can carry an environment: the object literals
  * it builds (with their spreads) and the variables that can hold one.
  */
-function envParts(x: unknown, ids: Set<string>, objects: Node[]): void {
+function envParts(
+  x: unknown,
+  ids: Set<string>,
+  objects: Node[],
+  callees: Set<string> = new Set()
+): void {
   /* v8 ignore next -- every caller passes an expression node; the guard only narrows the type */
   if (!isNode(x)) return;
   switch (x.type) {
@@ -82,30 +88,31 @@ function envParts(x: unknown, ids: Set<string>, objects: Node[]): void {
     case 'ObjectExpression':
       objects.push(x);
       for (const p of x.properties as Node[]) {
-        if (p.type === 'SpreadElement') envParts(p.argument, ids, objects);
+        if (p.type === 'SpreadElement') envParts(p.argument, ids, objects, callees);
       }
       return;
     case 'ConditionalExpression':
-      envParts(x.consequent, ids, objects);
-      envParts(x.alternate, ids, objects);
+      envParts(x.consequent, ids, objects, callees);
+      envParts(x.alternate, ids, objects, callees);
       return;
     case 'LogicalExpression':
-      envParts(x.left, ids, objects);
-      envParts(x.right, ids, objects);
+      envParts(x.left, ids, objects, callees);
+      envParts(x.right, ids, objects, callees);
       return;
     case 'CallExpression':
+      if ((x.callee as Node).type === 'Identifier') callees.add((x.callee as Node).name as string);
       for (const a of x.arguments as Node[]) {
-        envParts(a.type === 'SpreadElement' ? a.argument : a, ids, objects);
+        envParts(a.type === 'SpreadElement' ? a.argument : a, ids, objects, callees);
       }
       return;
     case 'SequenceExpression':
-      envParts((x.expressions as Node[]).at(-1), ids, objects);
+      envParts((x.expressions as Node[]).at(-1), ids, objects, callees);
       return;
     case 'ParenthesizedExpression':
-      envParts(x.expression, ids, objects);
+      envParts(x.expression, ids, objects, callees);
       return;
     case 'AwaitExpression':
-      envParts(x.argument, ids, objects);
+      envParts(x.argument, ids, objects, callees);
       return;
   }
 }
@@ -125,9 +132,16 @@ function memberName(m: Node): string | undefined {
  * The plugin MCP server code builds its object and then writes `z.env=Y` from
  * 2.1.78 to 2.1.318, so a property-only rule never saw CLAUDE_PLUGIN_DATA there.
  */
-function collectSites(program: Node): { value: unknown; scope: Scope }[] {
+function collectSites(program: Node): {
+  sites: { value: unknown; scope: Scope }[];
+  declared: { name: string; fn: Node; scope: Scope }[];
+} {
   const sites: { value: unknown; scope: Scope }[] = [];
+  const declared: { name: string; fn: Node; scope: Scope }[] = [];
   walkScopes(program, (n, scope) => {
+    if (n.type === 'FunctionDeclaration' && n.id) {
+      declared.push({ name: (n.id as Node).name as string, fn: n, scope });
+    }
     const name =
       n.type === 'Property'
         ? keyName(n)
@@ -137,7 +151,35 @@ function collectSites(program: Node): { value: unknown; scope: Scope }[] {
     if (name === undefined || !ENV_SITE.test(name)) return;
     sites.push({ value: n.type === 'Property' ? n.value : n.right, scope });
   });
-  return sites;
+  return { sites, declared };
+}
+
+const FUNCTION_TYPES = new Set([
+  'FunctionDeclaration',
+  'FunctionExpression',
+  'ArrowFunctionExpression',
+]);
+
+/** The expressions a function returns: its arrow body, or each `return` outside nested functions. */
+function returnedExpressions(fn: Node): unknown[] {
+  const body = fn.body as Node;
+  if (body.type !== 'BlockStatement') return [body];
+  const out: unknown[] = [];
+  const walk = (n: unknown): void => {
+    if (Array.isArray(n)) {
+      for (const c of n) walk(c);
+      return;
+    }
+    // A class method is a function node too, so this also stops at a class body.
+    if (!isNode(n) || FUNCTION_TYPES.has(n.type)) return;
+    if (n.type === 'ReturnStatement') out.push(n.argument);
+    for (const key in n) {
+      const v = n[key];
+      if (typeof v === 'object' && v !== null) walk(v);
+    }
+  };
+  walk(body.body);
+  return out;
 }
 
 /**
@@ -171,7 +213,21 @@ export function collectChildEnvNames(program: Node): Set<string> {
     });
     if (spreadsEnv) addKeys(n);
   });
-  for (const site of collectSites(program)) {
+  const { sites, declared } = collectSites(program);
+  const declaredFn = new Map<Binding, Node>();
+  for (const d of declared) {
+    const b = lookup(d.name, d.scope);
+    if (b) declaredFn.set(b, d.fn);
+  }
+  /** The local function a callee names, by declaration or by its variable's value. */
+  const calleeFn = (name: string, scope: Scope): Node | undefined => {
+    const b = lookup(name, scope);
+    if (!b) return undefined;
+    const init = b.init;
+    if (isNode(init) && FUNCTION_TYPES.has(init.type)) return init;
+    return declaredFn.get(b);
+  };
+  for (const site of sites) {
     // Each step holds an expression and the scope its names resolve in. A name in a
     // declaration's initialiser resolves where that declaration is, not at the site.
     let frontier = [{ expr: site.value, scope: site.scope }];
@@ -181,7 +237,16 @@ export function collectChildEnvNames(program: Node): Set<string> {
       for (const { expr, scope } of frontier) {
         const ids = new Set<string>();
         const objects: Node[] = [];
-        envParts(expr, ids, objects);
+        const callees = new Set<string>();
+        envParts(expr, ids, objects, callees);
+        // A returned expression's variables belong to the function's own scope, which
+        // this walk does not keep. So a return yields its object literals only, and a
+        // call inside it is not followed.
+        for (const name of callees) {
+          const fn = calleeFn(name, scope);
+          if (!fn) continue;
+          for (const r of returnedExpressions(fn)) envParts(r, new Set(), objects);
+        }
         for (const o of objects) addKeys(o);
         for (const id of ids) {
           const binding = lookup(id, scope);

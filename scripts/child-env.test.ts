@@ -196,4 +196,49 @@ describe('collectChildEnvNames', () => {
   it('survives a cycle between declarations', () => {
     expect(names('function f(){let a=b,b=a;return{env:a}}')).toEqual([]);
   });
+
+  it('reads the object literals that a called local function returns', () => {
+    // The 2.1.337 runner shape: {...P7t(),...D8n(id),…} reaches the hook env.
+    const runner =
+      'function D8n(e){return{CLAUDE_RUNNER_SESSION_UUID:e,CLAUDE_CODE_REMOTE_SESSION_UUID:e}}' +
+      'function P7t(){return{...process.env,SELF_HOSTED_SECRET:void 0}}' +
+      'let n={...P7t(),...D8n(id),CLAUDE_RUNNER_ORDER:1};spawn(p,[],{env:n})';
+    expect(names(runner)).toEqual([
+      'CLAUDE_CODE_REMOTE_SESSION_UUID',
+      'CLAUDE_RUNNER_ORDER',
+      'CLAUDE_RUNNER_SESSION_UUID',
+      'SELF_HOSTED_SECRET',
+    ]);
+    // An arrow's expression body, both arms of a returned `?:`, and a nested call.
+    expect(names('const g=(e)=>({GIT_DIR:e});x({env:g(d)})')).toEqual(['GIT_DIR']);
+    expect(
+      names(
+        'function $o(e){return e?{GIT_WORK_TREE:e}:{GIT_IMPLICIT_WORK_TREE:"0"}}x({env:Ur($o(d))})'
+      )
+    ).toEqual(['GIT_IMPLICIT_WORK_TREE', 'GIT_WORK_TREE']);
+    // A call inside a return is not followed, so a function that calls itself ends.
+    expect(names('function r(e){return e?r(e-1):{CLAUDE_RECURSIVE:1}}x({env:r(3)})')).toEqual([
+      'CLAUDE_RECURSIVE',
+    ]);
+  });
+
+  it("reads no return that is not the called function's own object literal", () => {
+    for (const src of [
+      // A return inside a nested function or class belongs to that function.
+      'function f(){let g=()=>{return{CLAUDE_NESTED_ARROW:1}};return g}x({env:f()})',
+      'function f(){class C{m(){return{CLAUDE_IN_CLASS:1}}}return C}x({env:f()})',
+      // A returned variable resolves in the function's own scope, which is not kept.
+      'let o={CLAUDE_OUTER_SAME_NAME:1};function f(){let o={a:1};return o}x({env:f()})',
+      // A callee that is a parameter, a global or a member names no local function.
+      'function w(f){x({env:f()})}',
+      'x({env:getEnv()})',
+      'x({env:o.f()})',
+      'let f=1;x({env:f()})',
+      // A function that is never called at an env site does not count.
+      'function f(){return{CLAUDE_NOT_CALLED:1}}x({env:{}})',
+      'function f(){return}x({env:f()})',
+    ]) {
+      expect(names(src), src).toEqual([]);
+    }
+  });
 });
