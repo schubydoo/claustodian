@@ -11,7 +11,8 @@ not read. The corpus pin was taken when the corpus matched the research scan, ex
 shapes, the corrected index define, the array-only functions and the rescan that no longer
 repeats records. The settings pin was taken when the keys and descriptions matched the research
 script. The flags pin was taken when the flags, descriptions and hidden flags matched the
-research script, except for the descriptions built at run time. The argv pin was taken when the
+research script, except for the descriptions built at run time. The process-env pin was taken
+when the names matched the research family. The argv pin was taken when the
 compare literals, the switch flags with their scopes and the includes flags matched the research
 scripts. A build without a pin gets the smoke checks only.
 """
@@ -33,6 +34,7 @@ from claustodian_aot.flags import Flags
 from claustodian_aot.image import Image
 from claustodian_aot.mods import elements, render_sites
 from claustodian_aot.mods import records as mod_records
+from claustodian_aot.penv import ProcessEnv
 from claustodian_aot.registries import Betas, hook_events, models
 from claustodian_aot.settings import Settings
 from claustodian_aot.templates import Templates
@@ -191,3 +193,9 @@ def test_corpus_matches_its_pin(build):
         assert len(registry) == pin["envRegistry"]
         digest = hashlib.sha256(json.dumps(registry, sort_keys=True).encode()).hexdigest()
         assert digest == pin["envRegistrySha256"]
+    process_env = ProcessEnv(image, scan.code, scan.h).names()
+    assert {"ANTHROPIC_API_KEY", "CLAUDE_CODE_USE_BEDROCK", "HOME"} <= set(process_env)
+    if pin:
+        assert len(process_env) == pin["processEnv"]
+        digest = hashlib.sha256(json.dumps(process_env).encode()).hexdigest()
+        assert digest == pin["processEnvSha256"]
