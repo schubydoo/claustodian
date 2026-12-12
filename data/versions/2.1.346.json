@@ -1287,7 +1287,10 @@
       "description": "Look on this branch, such as develop, instead of origin's default branch",
       "source_url": null,
       "category": "cli",
-      "description_source": "binary"
+      "description_source": "binary",
+      "scopes": [
+        "code-review eval find"
+      ]
     },
     {
       "symbol": "--brief",
@@ -4129,7 +4132,11 @@
       "description": "Above the totals, list how each PR did: caught or missed, quiet or noisy",
       "source_url": null,
       "category": "cli",
-      "description_source": "binary"
+      "description_source": "binary",
+      "scopes": [
+        "code-review eval run",
+        "code-review eval show"
+      ]
     },
     {
       "symbol": "--prune",
