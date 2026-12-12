@@ -92,6 +92,19 @@ const ASSIGN_LOOKBACK = 48;
  * measured payoff has not yet justified.
  */
 const MAX_BINDING_DISTANCE = 64_000;
+/**
+ * How far a getter may sit from its binding when the same getter map also holds an
+ * entry that resolves within MAX_BINDING_DISTANCE.
+ *
+ * From 2.1.330 the registry module outgrew 64k, so its last getters resolved to
+ * nothing, and those names fell back to the accessor-map label without their type.
+ * A plain raise of the bound is wrong: at 128k it admits NUMBER_FORMAT_RANGES in
+ * 2.1.246 and 2.1.259, a constant in a map of its own. A near entry in the same map
+ * shows that the map is the registry, so its far entries may resolve too. Over every
+ * archived release from 2.1.160 to 2.1.337 this adds names only from 2.1.330 on, and
+ * it loses or retypes none. Bounds of 96k, 128k and 256k give the same names there.
+ */
+const MAX_FAR_BINDING_DISTANCE = 256_000;
 
 /** Escapes regex metacharacters — minified builder names are often `$`-prefixed. */
 function escapeRegExp(s: string): string {
@@ -267,23 +280,27 @@ export function extractRegistryEnvVars(src: string): Map<string, string> {
     byName.get(n)!.push(at);
   }
   const out = new Map<string, string>();
+  // Each entry with its closest typed binding. Entries of one getter map are adjacent:
+  // each match ends where the next one starts.
+  const runs: { name: string; at: number; far: boolean }[][] = [];
+  let runEnd = -1;
   for (const m of src.matchAll(REGISTRY_ENTRY)) {
     const [, name, ref] = m as unknown as [string, string, string];
-    // A global name->type map would be wrong: minified assignment targets are
-    // reused across scopes. At 2.1.224, 17 builder-bound names are also assigned
-    // elsewhere (`tag` 106 times), so an unrelated `tag=$e.str()` in another
-    // module would validate any getter referencing a local `tag`. Take the
-    // CLOSEST typed binding and require nothing to reassign the name in between.
+    if (m.index !== runEnd) runs.push([]);
+    runEnd = m.index + m[0].length;
     const candidates = byName.get(ref);
     if (!candidates || candidates.length === 0) continue;
     const at = candidates.reduce((best, p) =>
       Math.abs(p - m.index) < Math.abs(best - m.index) ? p : best
     );
-    if (Math.abs(at - m.index) > MAX_BINDING_DISTANCE) continue;
+    const distance = Math.abs(at - m.index);
+    if (distance > MAX_FAR_BINDING_DISTANCE) continue;
     if (hasInterveningAssignment(src, ref, m.index, at, at)) continue;
-    // `at` comes from byName, whose positions are all bindings keys, so the
-    // lookup always yields a type.
-    out.set(name, bindings.get(at)!);
+    runs.at(-1)!.push({ name, at, far: distance > MAX_BINDING_DISTANCE });
+  }
+  for (const run of runs) {
+    const near = run.some((e) => !e.far);
+    for (const e of run) if (near || !e.far) out.set(e.name, bindings.get(e.at)!);
   }
   return out;
 }
