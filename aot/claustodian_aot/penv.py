@@ -33,8 +33,9 @@ from .image import AotFormatError, Image
 from .shapes import Code, Helpers, find_helpers, function_code, function_table, norm
 
 ENV_NAME = re.compile(r"[A-Z][A-Z0-9_]+")
+# The ENV_ACCESS patterns of scripts/extract-bundle.ts.
 TEXT_READ = re.compile(
-    rb"process\.env\.([A-Z_][A-Z0-9_]*)|process\.env\[[\"']([A-Z_][A-Z0-9_]*)[\"']\]"
+    rb"process\.env\.([A-Z][A-Z0-9_]+)|process\.env\[\s*[\"'`]([A-Z][A-Z0-9_]+)[\"'`]"
 )
 TABLE_LOAD = re.compile(rb"[\x49\x4d]\x8b[\x85-\xbd]\x98\x34\x00\x00")
 INDEX_AFTER_LOAD = re.compile(
@@ -666,6 +667,15 @@ class ProcessEnv:
             groups[self.anchors[k] if k >= 0 else a - 0x800].append(a)
         state: dict = {"msl": {}, "mbad": set(), "mseen": collections.Counter()}
         self._walk(groups, 1, {}, {}, state)
+        # A function can read a slot value from a module variable without loading the table.
+        for d in state["msl"]:
+            if d in state["mbad"]:
+                continue
+            load = re.compile(rb"[\x49\x4d]\x8b[\x85-\xbd]" + re.escape(struct.pack("<i", d)))
+            for m in load.finditer(self.c):
+                a = self.va + m.start()
+                k = bisect.bisect_right(self.anchors, a) - 1
+                groups[self.anchors[k] if k >= 0 else a - 0x800].append(a)
         events = self._reader_events()
         first, _ = self._walk(groups, 2, {}, {}, state)
         slot = self._pick_slot(self._by_slot(first))
@@ -673,6 +683,9 @@ class ProcessEnv:
         reads, args = self._walk(groups, 2, {}, two, state)
         init: dict[int, dict[str, Any]] = {}
         for (v, r), targets in args.items():
+            # Only the process.env value: a callee can get another slot in the same register.
+            if v != ("lg", slot):
+                continue
             for t in targets:
                 k = bisect.bisect_right(self.anchors, t) - 1
                 if k >= 0 and self.anchors[k] == t and r in ARGS:

@@ -39,7 +39,10 @@ STUBS = {  # record -> (stub address, get path)
     0x308: (0x11870, GETPATH1),
     0x307: (0x11880, NOPATH),
 }
-TEXT = b"x process.env.TEXT_NAME y process.env['TEXT_BRACKET'] z process.env.lower"
+TEXT = (
+    b"x process.env.TEXT_NAME y process.env[ 'TEXT_BRACKET']"
+    b" w process.env[`TEXT_TICK`] z process.env.lower"
+)
 
 TABLE = b"\x4d\x8b\xa5\x98\x34\x00\x00"  # mov r12,[r13+0x3498]
 PROLOGUE = b"\x55\x48\x89\xe5"
@@ -117,8 +120,11 @@ def main_reads(a):
     # A stub that is no get path names nothing.
     a.emit(b"\x48\x89\xd8").call(STUBS[0x307][0])
     a.emit(b"\xc3")
-    a.emit(PROLOGUE + TABLE + b"\x49\x8b\x85\x00\xff\xff\xff").call(STUBS[0x304][0]).emit(b"\xc3")
-    a.emit(PROLOGUE).slot_value(OTHER).emit(b"\x48\x89\xd8").call(STUBS[0x305][0]).emit(b"\xc3")
+    # The module variable alone, with no table load in the function.
+    a.emit(PROLOGUE + b"\x49\x8b\x85\x00\xff\xff\xff").call(STUBS[0x304][0]).emit(b"\xc3")
+    a.emit(PROLOGUE).slot_value(OTHER).emit(b"\x48\x89\xd8").call(STUBS[0x305][0])
+    # The callee that reads PARAM_NAME also gets the other slot.
+    a.emit(b"\x48\x89\xdf").call(F3).emit(b"\xc3")
     # A caller of the reader on the slot, with the key as a string constant.
     a.emit(PROLOGUE + b"\xbe" + imm32(3)).call(LOADER).call(F5).emit(b"\xc3")
     a.at = F3
@@ -173,6 +179,7 @@ def test_every_read_form_names_the_variable(monkeypatch):
         "STUB_NAME",
         "TEXT_BRACKET",
         "TEXT_NAME",
+        "TEXT_TICK",
     ]
 
 
