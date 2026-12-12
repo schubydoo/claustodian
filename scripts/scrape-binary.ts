@@ -37,6 +37,7 @@ import {
   extractBundleSymbols,
   textAbsentFor,
   withChildEnvVars,
+  withEnvReadVars,
   withVariableSkills,
   type WatchedName,
 } from './extract-bundle.js';
@@ -177,12 +178,16 @@ export function buildCacheRecord(
     modRenderSitesListed,
     modElements,
     childEnvVars,
+    envReadVars,
     variableSkills,
     hookEvents,
     models,
     betaHeaders,
   } = extractControlAndModMethods(chunks, version);
-  const symbols = withVariableSkills(withChildEnvVars(readSymbols, childEnvVars), variableSkills);
+  const symbols = withVariableSkills(
+    withChildEnvVars(withEnvReadVars(readSymbols, envReadVars), childEnvVars),
+    variableSkills
+  );
   return {
     version,
     source: 'binary',

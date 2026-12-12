@@ -17,6 +17,7 @@ import {
   textAbsentFor,
   extractSkillCommands,
   withChildEnvVars,
+  withEnvReadVars,
   withVariableSkills,
 } from './extract-bundle.js';
 
@@ -1764,6 +1765,31 @@ describe('withChildEnvVars', () => {
   it('keeps a read-proved name as it is and skips denylisted names', () => {
     const out = withChildEnvVars(read, ['CLAUDE_READ', 'EACCES']);
     expect(out).toEqual(read);
+  });
+});
+
+describe('withEnvReadVars', () => {
+  const read = [
+    { symbol: 'CLAUDE_READ', type: 'env_var', category: 'claude-code', evidence: 'env-registry' },
+    { symbol: '--CLAUDE_FLAG_ONLY', type: 'cli_flag', category: 'cli', evidence: 'argv' },
+  ] as const;
+
+  it('adds each new name as an env_var with process-env evidence, after the read symbols', () => {
+    const out = withEnvReadVars(read, ['CLAUDE_HELD_KEY', 'KUBECONFIG']);
+    expect(out.slice(0, 2)).toEqual(read);
+    expect(out.slice(2)).toEqual([
+      {
+        symbol: 'CLAUDE_HELD_KEY',
+        type: 'env_var',
+        category: 'claude-code',
+        evidence: 'process-env',
+      },
+      { symbol: 'KUBECONFIG', type: 'env_var', category: 'other', evidence: 'process-env' },
+    ]);
+  });
+
+  it('keeps a name another rule proved as it is and skips denylisted names', () => {
+    expect(withEnvReadVars(read, ['CLAUDE_READ', 'EACCES'])).toEqual(read);
   });
 });
 
