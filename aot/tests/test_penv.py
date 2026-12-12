@@ -27,6 +27,7 @@ RECORDS = {
     0x307: "NOT_A_GET",
     0x308: "BRANCH_NAME",
     0x309: "LATE_NAME",
+    0x30A: "SHARED_VAR_NAME",
 }
 CONSTANTS = {
     1: "BYVAL_NAME",
@@ -49,6 +50,7 @@ STUBS = {  # record -> (stub address, get path)
     0x306: (0x11860, GETPATH2),
     0x308: (0x11870, GETPATH1),
     0x309: (0x11890, GETPATH1),
+    0x30A: (0x118A0, GETPATH1),
     0x307: (0x11880, NOPATH),
 }
 TEXT = (
@@ -166,6 +168,11 @@ def main_reads(a):
     # A read further past the table load than WALK_TAIL, before the next function starts.
     a.emit(PROLOGUE).slot_value(SLOT).emit(b"\x90" * (penv.WALK_TAIL + 0x10))
     a.emit(b"\x48\x89\xd8").call(STUBS[0x309][0]).emit(b"\xc3" + PROLOGUE + b"\xc3")
+    # A tail jump ends the walk of no function, so it runs into the next one and sees its store.
+    a.emit(PROLOGUE).slot_value(SLOT).rel(b"\xe9", OPAQUE)
+    a.emit(PROLOGUE).slot_value(SLOT).emit(b"\x49\x89\x9d" + struct.pack("<i", -0x180) + b"\xc3")
+    a.emit(PROLOGUE + b"\x49\x8b\x85" + struct.pack("<i", -0x180))
+    a.call(STUBS[0x30A][0]).emit(b"\xc3")
 
 
 def reader(monkeypatch, code=None, text=TEXT):
@@ -210,6 +217,7 @@ def test_every_read_form_names_the_variable(monkeypatch):
         "R10REC_NAME",
         "R10_SITE_NAME",
         "READER_VAR_NAME",
+        "SHARED_VAR_NAME",
         "SLOW_NAME",
         "STACK_NAME",
         "STUB_NAME",
