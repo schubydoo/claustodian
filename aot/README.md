@@ -43,6 +43,10 @@ Python reader for them. The lanes do not call it yet.
   native build inlines the JS builder methods, so the type comes from the value that the module
   stores into the entry's slot: one of five shared descriptors, or a fresh descriptor that a
   known closure builds.
+- `claustodian_aot/penv.py` reads the env var names that the code reads from `process.env`. It
+  ports the process-env rules in `scripts/extract-bundle.ts`. process.env is a lazy global slot
+  in the native build. The reader picks the slot whose reads name the most env vars. It throws
+  unless that slot leads every other slot by a wide margin.
 
 The string and template readers throw on any layout they do not recognize. Downstream, a guessed value reads as a
 real symbol or as a removal.
