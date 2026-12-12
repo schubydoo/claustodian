@@ -13,6 +13,7 @@ import {
   buildAotCacheRecord,
   buildAotCacheRecordFromBytes,
   isAotBuild,
+  makeAotReader,
   runAotReader,
   type AotFacts,
 } from './aot-lane.js';
@@ -219,6 +220,13 @@ describe('runAotReader', () => {
   it('runs the venv in aot/ when no Python is named', () => {
     vi.stubEnv('CLAUSTODIAN_AOT_PYTHON', undefined);
     expect(() => runAotReader(join(tmpdir(), 'no-such-build'), [])).toThrow(/^aot lane: /);
+  });
+
+  it('stops a read that runs over its time', () => {
+    fakePython('sleep 5');
+    expect(() => makeAotReader(200)('claude', [])).toThrow(
+      'aot lane: the reader ran over 0.2 seconds on claude'
+    );
   });
 
   it('falls back to the error message when the reader prints nothing', () => {

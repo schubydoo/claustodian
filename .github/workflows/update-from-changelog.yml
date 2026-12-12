@@ -87,8 +87,9 @@ jobs:
       # overwrites the first, and a cached version is skipped without `force`.
       - name: Scrape the release binaries into the cache
         id: scrape
-        # The AOT reader takes about ten minutes per build.
-        timeout-minutes: 30
+        # No step limit: a forced correction can name several native builds, and the
+        # AOT reader takes about ten minutes each. aot-lane.ts stops one build after
+        # 30 minutes and refuses it, which fails the step loudly.
         env:
           CLAUSTODIAN_AOT_PYTHON: python
           # Via env, never interpolated into the shell command — the inputs are

@@ -70,36 +70,52 @@ function aotPython(): string {
   return process.env.CLAUSTODIAN_AOT_PYTHON ?? resolve('aot', '.venv', 'bin', 'python');
 }
 
+/** How long one build may take. A read takes about ten minutes. */
+export const AOT_READER_TIMEOUT_MS = 30 * 60 * 1000;
+
 /**
- * Runs `python -m claustodian_aot.facts` from `aot/`. The reader throws on any
- * layout it does not know, and that failure recurs on every retry, so it is
- * reported as an `aot lane:` refusal.
+ * A reader that runs `python -m claustodian_aot.facts` from `aot/`, stopped after
+ * `timeoutMs`. The reader throws on any layout it does not know, and that failure
+ * recurs on every retry, so it is reported as an `aot lane:` refusal. So is a read
+ * that runs over: the same build takes the same work again.
  */
-export const runAotReader: AotReader = (binaryPath, candidates) => {
-  const dir = mkdtempSync(join(tmpdir(), 'claustodian-aot-'));
-  try {
-    const out = join(dir, 'facts.json');
-    const cand = join(dir, 'candidates.json');
-    writeFileSync(cand, JSON.stringify(candidates));
+export function makeAotReader(timeoutMs: number): AotReader {
+  return (binaryPath, candidates) => {
+    const dir = mkdtempSync(join(tmpdir(), 'claustodian-aot-'));
     try {
-      execFileSync(aotPython(), ['-m', 'claustodian_aot.facts', resolve(binaryPath), out, cand], {
-        cwd: resolve('aot'),
-        stdio: ['ignore', 'ignore', 'pipe'],
-        maxBuffer: 64 * 1024 * 1024,
-      });
-    } catch (error) {
-      const stderr = String((error as { stderr?: unknown }).stderr ?? '').trim();
-      const last = stderr.split('\n').at(-1) ?? '';
-      throw new Error(
-        `aot lane: the reader failed on ${binaryPath}: ${last || (error as Error).message}`,
-        { cause: error }
-      );
+      const out = join(dir, 'facts.json');
+      const cand = join(dir, 'candidates.json');
+      writeFileSync(cand, JSON.stringify(candidates));
+      try {
+        execFileSync(aotPython(), ['-m', 'claustodian_aot.facts', resolve(binaryPath), out, cand], {
+          cwd: resolve('aot'),
+          stdio: ['ignore', 'ignore', 'pipe'],
+          maxBuffer: 64 * 1024 * 1024,
+          timeout: timeoutMs,
+        });
+      } catch (error) {
+        if ((error as { code?: unknown }).code === 'ETIMEDOUT') {
+          throw new Error(
+            `aot lane: the reader ran over ${timeoutMs / 1000} seconds on ${binaryPath}`,
+            { cause: error }
+          );
+        }
+        const stderr = String((error as { stderr?: unknown }).stderr ?? '').trim();
+        const last = stderr.split('\n').at(-1) ?? '';
+        throw new Error(
+          `aot lane: the reader failed on ${binaryPath}: ${last || (error as Error).message}`,
+          { cause: error }
+        );
+      }
+      return JSON.parse(readFileSync(out, 'utf-8')) as AotFacts;
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
     }
-    return JSON.parse(readFileSync(out, 'utf-8')) as AotFacts;
-  } finally {
-    rmSync(dir, { recursive: true, force: true });
-  }
-};
+  };
+}
+
+/** The reader that the cache writers use. */
+export const runAotReader: AotReader = makeAotReader(AOT_READER_TIMEOUT_MS);
 
 /**
  * The symbols of an AOT build, in the order and with the precedence of
