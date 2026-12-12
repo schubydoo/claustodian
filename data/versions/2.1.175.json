@@ -3539,11 +3539,11 @@
       "type": "command",
       "first_seen": "1.0.108",
       "removed_in": null,
-      "status": "needs_review",
-      "provenance": "binary",
-      "confidence": "medium",
+      "status": "active",
+      "provenance": "changelog",
+      "confidence": "high",
       "description": "",
-      "source_url": null,
+      "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "command"
     },
     {
@@ -3759,10 +3759,10 @@
       "status": "active",
       "provenance": "changelog",
       "confidence": "high",
-      "description": "View the changelog in an interactive version picker. Select a specific version to see its release notes, or choose to show all versions",
-      "description_source": "docs",
+      "description": "View release notes",
       "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
-      "category": "command"
+      "category": "command",
+      "description_source": "binary"
     },
     {
       "symbol": "/reload-plugins",
@@ -8020,6 +8020,18 @@
       "category": "other"
     },
     {
+      "symbol": "ALL_PROXY",
+      "type": "env_var",
+      "first_seen": "2.0.45",
+      "removed_in": null,
+      "status": "active",
+      "provenance": "changelog",
+      "confidence": "high",
+      "description": "",
+      "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
+      "category": "network"
+    },
+    {
       "symbol": "ANTHROPIC_API_KEY",
       "type": "env_var",
       "first_seen": "0.2.9",
@@ -8895,6 +8907,18 @@
       "category": "claude-code"
     },
     {
+      "symbol": "CLAUDE_AGENTS_AUTO_RELAUNCHED_AT",
+      "type": "env_var",
+      "first_seen": "2.1.120",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
       "symbol": "CLAUDE_AGENTS_SELECT",
       "type": "env_var",
       "first_seen": "2.1.119",
@@ -9389,6 +9413,18 @@
       "type": "env_var",
       "first_seen": "2.1.84",
       "removed_in": "2.1.178",
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
+      "symbol": "CLAUDE_CODE_AGENT_VIEW_RELAUNCH",
+      "type": "env_var",
+      "first_seen": "2.1.141",
+      "removed_in": null,
       "status": "needs_review",
       "provenance": "binary",
       "confidence": "medium",
@@ -10545,11 +10581,11 @@
       "first_seen": "2.1.40",
       "removed_in": null,
       "status": "active",
-      "provenance": "docs",
+      "provenance": "changelog",
       "confidence": "high",
       "description": "Controls whether tool call inputs stream from the API as Claude generates them. With this off, a large tool input such as a long file write arrives only after Claude finishes generating it, which can look like it's hanging. Enabled by default on the Anthropic API. On Amazon Bedrock and Google Cloud's Agent Platform, enabled per model where the deployed container supports it. Set to `0` to opt out. Set to `1` to force on when routing through a proxy via `ANTHROPIC_BASE_URL`, `ANTHROPIC_VERTEX_BASE_URL`, or `ANTHROPIC_BEDROCK_BASE_URL`. Off by default on Microsoft Foundry and gateway connections",
       "description_source": "docs",
-      "source_url": "https://code.claude.com/docs/en/env-vars.md",
+      "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "claude-code"
     },
     {
@@ -12882,6 +12918,18 @@
       "category": "claude-code"
     },
     {
+      "symbol": "CLAUDE_CODE_TEAMMATE_COMMAND",
+      "type": "env_var",
+      "first_seen": "2.1.16",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
       "symbol": "CLAUDE_CODE_TEAM_ONBOARDING",
       "type": "env_var",
       "first_seen": "2.1.94",
@@ -14486,7 +14534,7 @@
     {
       "symbol": "FORCE_COLOR",
       "type": "env_var",
-      "first_seen": "2.1.105",
+      "first_seen": "0.2.9",
       "removed_in": null,
       "status": "active",
       "provenance": "changelog",

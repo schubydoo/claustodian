@@ -2275,6 +2275,10 @@
       {
         "from": "2.1.187",
         "description": "Design guidance for Artifacts"
+      },
+      {
+        "from": "2.1.257",
+        "description": "Design guidance and fundamentals for Artifacts."
       }
     ],
     "command:/artifact-diagramming": [
@@ -3057,6 +3061,12 @@
         "description": "Your morning brief — run it now, or set it up as a recurring weekday task"
       }
     ],
+    "command:/motion": [
+      {
+        "from": "2.1.323",
+        "description": "Make a new Motion artifact from a brief"
+      }
+    ],
     "command:/onboarding": [
       {
         "from": "0.2.9",
@@ -3389,6 +3399,10 @@
     ],
     "command:/send-to-project": [
       {
+        "from": "2.1.314",
+        "description": "Send this session's work to a Claude Project"
+      },
+      {
         "from": "2.1.326",
         "description": "Send a message from this session to a Claude Project"
       }
@@ -3691,6 +3705,18 @@
       {
         "from": "2.1.145",
         "description": "Verify a code change does what it should by running the app."
+      },
+      {
+        "from": "2.1.187",
+        "description": "Verify that a code change actually does what it's supposed to by running the app and observing behavior. Use when asked to verify a PR, confirm a fix works, test a change manually, check that a feature works, or validate local changes before pushing."
+      },
+      {
+        "from": "2.1.198",
+        "description": "Verify that a code change actually does what it's supposed to by exercising it end-to-end and observing behavior — drive the affected flow, not just tests or typecheck. Run before committing nontrivial changes. Don't invoke it on a diff that only touches tests, docs, or other code with no runtime surface to drive (a change to product source always has one) — there's nothing to observe."
+      },
+      {
+        "from": "2.1.200",
+        "description": "Verify that a code change actually does what it's supposed to by exercising it end-to-end and observing behavior — drive the affected flow, not just tests or typecheck. Run before committing nontrivial changes; bootstraps this repo's project verify skill if none exists yet. Don't invoke it on a diff that only touches tests, docs, or other code with no runtime surface to drive (a change to product source always has one) — there's nothing to observe."
       },
       {
         "from": "2.1.312",

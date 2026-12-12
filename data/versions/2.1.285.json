@@ -4436,7 +4436,7 @@
       "status": "needs_review",
       "provenance": "binary",
       "confidence": "medium",
-      "description": "Design guidance for Artifacts",
+      "description": "Design guidance and fundamentals for Artifacts.",
       "source_url": null,
       "category": "command",
       "description_source": "binary"
@@ -5607,11 +5607,11 @@
       "type": "command",
       "first_seen": "1.0.108",
       "removed_in": null,
-      "status": "needs_review",
-      "provenance": "binary",
-      "confidence": "medium",
+      "status": "active",
+      "provenance": "changelog",
+      "confidence": "high",
       "description": "",
-      "source_url": null,
+      "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "command"
     },
     {
@@ -5904,10 +5904,10 @@
       "status": "active",
       "provenance": "changelog",
       "confidence": "high",
-      "description": "View the changelog in an interactive version picker. Select a specific version to see its release notes, or choose to show all versions. The notes appear in your transcript without entering the conversation Claude sees",
-      "description_source": "docs",
+      "description": "View release notes",
       "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
-      "category": "command"
+      "category": "command",
+      "description_source": "binary"
     },
     {
       "symbol": "/reload-plugins",
@@ -8870,13 +8870,13 @@
       "type": "config_key",
       "first_seen": "2.1.179",
       "removed_in": null,
-      "status": "needs_review",
-      "provenance": "binary",
-      "confidence": "medium",
-      "description": "Precompute the compaction summary in the background before it is needed. Only applies when auto-compact is on.",
-      "source_url": null,
-      "category": "settings",
-      "description_source": "binary"
+      "status": "active",
+      "provenance": "docs",
+      "confidence": "high",
+      "description": "With precompute compaction, Claude Code can summarize your conversation in the background before your context fills up, so that you wait less when automatic compaction runs. Precompute compaction can run on Pro, Max, Ultra, and Team plans, in interactive terminal sessions, in background sessions, and in the desktop app's local, SSH, and WSL sessions. It requires feature-flag fetching.",
+      "description_source": "docs",
+      "source_url": "https://code.claude.com/docs/en/settings-reference.md",
+      "category": "settings"
     },
     {
       "symbol": "preferredNotifChannel",
@@ -9198,7 +9198,7 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "Let Claude retry a command outside the sandbox with the `dangerouslyDisableSandbox` parameter after the sandbox blocks it. When it's `false`, Claude Code ignores that parameter. While the sandbox is running, commands Claude runs are then sandboxed unless they match an `excludedCommands` entry. The `/sandbox` **Overrides** tab shows that state as **Strict sandbox mode**. A `false` in managed settings turns on strict sandbox mode for the developers it covers.",
+      "description": "Let Claude retry a command outside the sandbox with the `dangerouslyDisableSandbox` parameter, such as after the sandbox blocks it. To turn off these retries from `/sandbox`, select **Strict sandbox mode** on the **Overrides** tab.",
       "description_source": "docs",
       "source_url": "https://code.claude.com/docs/en/settings-reference.md",
       "category": "settings"
@@ -9406,7 +9406,7 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "Re-open reading for specific paths inside a region that `denyRead` blocks or that's hidden by default, for example to build workspace-only read access. An exact or wildcard `denyRead` entry stays blocked inside a broader `allowRead`, as the overlap table shows.",
+      "description": "Re-open reading for specific paths inside a region that `denyRead` blocks or that's hidden by default. An exact or wildcard `denyRead` entry stays blocked inside a broader `allowRead` directory.",
       "description_source": "docs",
       "source_url": "https://code.claude.com/docs/en/settings-reference.md",
       "category": "settings"
@@ -9497,7 +9497,7 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "Let sandboxed commands connect to every Unix socket. On Linux and WSL2, the sandbox's seccomp filter blocks `socket(AF_UNIX, ...)` calls, so this is the only way to permit Unix sockets there. When the filter is missing, which `/sandbox` reports on its Dependencies tab, the sandbox doesn't block Unix-socket calls. See Set up Linux and WSL2 for where the filter comes from.",
+      "description": "Let sandboxed commands connect to every Unix socket, including the Docker socket, which can give control of the host. On Linux and WSL2, the sandbox's seccomp filter blocks `socket(AF_UNIX, ...)` calls, so use this key to permit Unix sockets there.",
       "description_source": "docs",
       "source_url": "https://code.claude.com/docs/en/settings-reference.md",
       "category": "settings"
@@ -9510,7 +9510,7 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "Let sandboxed commands on macOS listen on network ports, for example to start a dev server, and connect to any port on localhost. A command that listens on a non-loopback address accepts connections from other machines. The key has no effect on Linux and WSL2, where each sandboxed command has its own loopback interface. To reach a server on the host from Linux or WSL2, see A command fails to reach a server on localhost.",
+      "description": "Let sandboxed commands on macOS listen on network ports, for example to start a dev server, and connect to any port on localhost. A command that listens on a non-loopback address accepts connections from other machines. A localhost service with no authentication, such as a debugger, can act for the command outside the sandbox.",
       "description_source": "docs",
       "source_url": "https://code.claude.com/docs/en/settings-reference.md",
       "category": "settings"
@@ -9562,7 +9562,7 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "Pre-allow domains for outbound traffic from sandboxed commands, so the sandbox doesn't prompt for them. Wildcards such as `*.example.com` match subdomains, and an optional `:port` suffix limits an entry to one port; an entry without a port matches every port.",
+      "description": "Pre-allow domains for outbound traffic from sandboxed commands, so the sandbox doesn't prompt for them. Wildcards such as `*.example.com` match subdomains, and an optional `:port` suffix limits an entry to one port. An entry without a port matches every port, so a portless `localhost` or IP entry matches every service there.",
       "description_source": "docs",
       "source_url": "https://code.claude.com/docs/en/settings-reference.md",
       "category": "settings"
@@ -9614,7 +9614,7 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "Deny sandboxed commands access to hosts outside the allowlist instead of prompting for approval. The allowlist is `allowedDomains` plus domains from `WebFetch(domain:...)` allow rules, or only the managed settings entries when `allowManagedDomainsOnly` is set. Locks that apply without an admin-required sandbox covers a repository's entries. Requires Claude Code v2.1.219 or later.",
+      "description": "Deny sandboxed commands access to hosts outside the allowlist instead of prompting for approval. The allowlist is `allowedDomains` plus domains from `WebFetch(domain:...)` allow rules in your settings, or only the managed settings entries when `allowManagedDomainsOnly` is set. With this key on, Claude Code ignores a repository's allowlist entries and auto mode's per-command allowed domains.",
       "description_source": "docs",
       "source_url": "https://code.claude.com/docs/en/settings-reference.md",
       "category": "settings"
@@ -12430,7 +12430,7 @@
     {
       "symbol": "ALL_PROXY",
       "type": "env_var",
-      "first_seen": "2.1.210",
+      "first_seen": "2.0.45",
       "removed_in": null,
       "status": "active",
       "provenance": "changelog",
@@ -13537,6 +13537,18 @@
       "category": "claude-code"
     },
     {
+      "symbol": "CLAUDE_AGENTS_AUTO_RELAUNCHED_AT",
+      "type": "env_var",
+      "first_seen": "2.1.120",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
       "symbol": "CLAUDE_AGENTS_SELECT",
       "type": "env_var",
       "first_seen": "2.1.119",
@@ -14322,6 +14334,18 @@
       "symbol": "CLAUDE_CODE_AGENT_PROXY_GIT_HOSTS",
       "type": "env_var",
       "first_seen": "2.1.283",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
+      "symbol": "CLAUDE_CODE_AGENT_VIEW_RELAUNCH",
+      "type": "env_var",
+      "first_seen": "2.1.141",
       "removed_in": null,
       "status": "needs_review",
       "provenance": "binary",
@@ -16838,11 +16862,11 @@
       "first_seen": "2.1.40",
       "removed_in": null,
       "status": "active",
-      "provenance": "docs",
+      "provenance": "changelog",
       "confidence": "high",
       "description": "Controls whether tool call inputs stream from the API as Claude generates them. With this off, a large tool input such as a long file write arrives only after Claude finishes generating it, which can look like it's hanging. Enabled by default on the Anthropic API. On Amazon Bedrock and Google Cloud's Agent Platform, enabled per model where the deployed container supports it. Set to `0` to opt out. Set to `1` to force on when routing through a proxy via `ANTHROPIC_BASE_URL`, `ANTHROPIC_VERTEX_BASE_URL`, or `ANTHROPIC_BEDROCK_BASE_URL`. Off by default on Microsoft Foundry and gateway connections",
       "description_source": "docs",
-      "source_url": "https://code.claude.com/docs/en/env-vars.md",
+      "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "claude-code"
     },
     {
@@ -20809,6 +20833,18 @@
       "category": "claude-code"
     },
     {
+      "symbol": "CLAUDE_CODE_TEAMMATE_COMMAND",
+      "type": "env_var",
+      "first_seen": "2.1.16",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
       "symbol": "CLAUDE_CODE_TEAM_TEARDOWN_PARK_TIMEOUT_MS",
       "type": "env_var",
       "first_seen": "2.1.206",
@@ -23230,7 +23266,7 @@
     {
       "symbol": "FORCE_COLOR",
       "type": "env_var",
-      "first_seen": "2.1.105",
+      "first_seen": "0.2.9",
       "removed_in": null,
       "status": "active",
       "provenance": "changelog",

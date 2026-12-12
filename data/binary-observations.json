@@ -4707,6 +4707,13 @@
       "removed_in": "2.1.213"
     },
     {
+      "symbol": "/motion",
+      "type": "command",
+      "first_seen": "2.1.323",
+      "last_seen": "2.1.337",
+      "removed_in": null
+    },
+    {
       "symbol": "/name",
       "type": "command",
       "first_seen": "2.1.116",
@@ -8008,7 +8015,7 @@
     {
       "symbol": "ALL_PROXY",
       "type": "env_var",
-      "first_seen": "2.1.210",
+      "first_seen": "2.0.45",
       "last_seen": "2.1.337",
       "removed_in": null
     },
@@ -8573,6 +8580,13 @@
       "removed_in": null
     },
     {
+      "symbol": "AWS_ACCOUNT_ID",
+      "type": "env_var",
+      "first_seen": "0.2.89",
+      "last_seen": "2.1.337",
+      "removed_in": null
+    },
+    {
       "symbol": "AWS_BEARER_TOKEN_BEDROCK",
       "type": "env_var",
       "first_seen": "1.0.49",
@@ -8589,26 +8603,61 @@
     {
       "symbol": "AWS_CONFIG_FILE",
       "type": "env_var",
-      "first_seen": "2.1.172",
+      "first_seen": "0.2.9",
+      "last_seen": "2.1.337",
+      "removed_in": null
+    },
+    {
+      "symbol": "AWS_CONTAINER_AUTHORIZATION_TOKEN",
+      "type": "env_var",
+      "first_seen": "0.2.9",
+      "last_seen": "2.1.337",
+      "removed_in": null
+    },
+    {
+      "symbol": "AWS_CONTAINER_AUTHORIZATION_TOKEN_FILE",
+      "type": "env_var",
+      "first_seen": "0.2.89",
       "last_seen": "2.1.337",
       "removed_in": null
     },
     {
       "symbol": "AWS_CONTAINER_CREDENTIALS_FULL_URI",
       "type": "env_var",
-      "first_seen": "2.1.178",
+      "first_seen": "0.2.9",
       "last_seen": "2.1.337",
       "removed_in": null
     },
     {
       "symbol": "AWS_CONTAINER_CREDENTIALS_RELATIVE_URI",
       "type": "env_var",
-      "first_seen": "2.1.178",
+      "first_seen": "0.2.9",
+      "last_seen": "2.1.337",
+      "removed_in": null
+    },
+    {
+      "symbol": "AWS_CREDENTIAL_EXPIRATION",
+      "type": "env_var",
+      "first_seen": "0.2.89",
+      "last_seen": "2.1.337",
+      "removed_in": null
+    },
+    {
+      "symbol": "AWS_CREDENTIAL_SCOPE",
+      "type": "env_var",
+      "first_seen": "0.2.89",
       "last_seen": "2.1.337",
       "removed_in": null
     },
     {
       "symbol": "AWS_DEFAULT_REGION",
+      "type": "env_var",
+      "first_seen": "0.2.9",
+      "last_seen": "2.1.337",
+      "removed_in": null
+    },
+    {
+      "symbol": "AWS_EC2_METADATA_DISABLED",
       "type": "env_var",
       "first_seen": "0.2.9",
       "last_seen": "2.1.337",
@@ -8659,7 +8708,21 @@
     {
       "symbol": "AWS_LAMBDA_FUNCTION_NAME",
       "type": "env_var",
-      "first_seen": "2.0.15",
+      "first_seen": "0.2.9",
+      "last_seen": "2.1.337",
+      "removed_in": null
+    },
+    {
+      "symbol": "AWS_LAMBDA_MAX_CONCURRENCY",
+      "type": "env_var",
+      "first_seen": "2.0.63",
+      "last_seen": "2.1.337",
+      "removed_in": null
+    },
+    {
+      "symbol": "AWS_LAMBDA_NODEJS_NO_GLOBAL_AWSLAMBDA",
+      "type": "env_var",
+      "first_seen": "2.0.63",
       "last_seen": "2.1.337",
       "removed_in": null
     },
@@ -8673,7 +8736,7 @@
     {
       "symbol": "AWS_PROFILE",
       "type": "env_var",
-      "first_seen": "0.2.89",
+      "first_seen": "0.2.9",
       "last_seen": "2.1.337",
       "removed_in": null
     },
@@ -8687,7 +8750,14 @@
     {
       "symbol": "AWS_ROLE_ARN",
       "type": "env_var",
-      "first_seen": "2.1.178",
+      "first_seen": "0.2.9",
+      "last_seen": "2.1.337",
+      "removed_in": null
+    },
+    {
+      "symbol": "AWS_ROLE_SESSION_NAME",
+      "type": "env_var",
+      "first_seen": "0.2.9",
       "last_seen": "2.1.337",
       "removed_in": null
     },
@@ -8708,7 +8778,7 @@
     {
       "symbol": "AWS_SHARED_CREDENTIALS_FILE",
       "type": "env_var",
-      "first_seen": "2.1.172",
+      "first_seen": "0.2.9",
       "last_seen": "2.1.337",
       "removed_in": null
     },
@@ -8722,7 +8792,7 @@
     {
       "symbol": "AWS_WEB_IDENTITY_TOKEN_FILE",
       "type": "env_var",
-      "first_seen": "2.1.178",
+      "first_seen": "0.2.9",
       "last_seen": "2.1.337",
       "removed_in": null
     },
@@ -8772,6 +8842,13 @@
       "symbol": "AZURE_CLIENT_SEND_CERTIFICATE_CHAIN",
       "type": "env_var",
       "first_seen": "2.0.45",
+      "last_seen": "2.1.337",
+      "removed_in": null
+    },
+    {
+      "symbol": "AZURE_CONFIG_DIR",
+      "type": "env_var",
+      "first_seen": "2.1.251",
       "last_seen": "2.1.337",
       "removed_in": null
     },
@@ -8849,8 +8926,8 @@
       "symbol": "BASH_DEFAULT_TIMEOUT_MS",
       "type": "env_var",
       "first_seen": "0.2.108",
-      "last_seen": "2.1.12",
-      "removed_in": "2.1.14"
+      "last_seen": "2.1.337",
+      "removed_in": null
     },
     {
       "symbol": "BASH_ENV",
@@ -8870,8 +8947,8 @@
       "symbol": "BASH_MAX_TIMEOUT_MS",
       "type": "env_var",
       "first_seen": "0.2.108",
-      "last_seen": "2.1.12",
-      "removed_in": "2.1.14"
+      "last_seen": "2.1.337",
+      "removed_in": null
     },
     {
       "symbol": "BAT_THEME",
@@ -8900,6 +8977,13 @@
       "first_seen": "2.1.6",
       "last_seen": "2.1.18",
       "removed_in": "2.1.19"
+    },
+    {
+      "symbol": "BOTO_PATH",
+      "type": "env_var",
+      "first_seen": "2.1.251",
+      "last_seen": "2.1.337",
+      "removed_in": null
     },
     {
       "symbol": "BROWSER",
@@ -8937,6 +9021,13 @@
       "removed_in": null
     },
     {
+      "symbol": "BUNDLE_APP_CONFIG",
+      "type": "env_var",
+      "first_seen": "2.1.251",
+      "last_seen": "2.1.337",
+      "removed_in": null
+    },
+    {
       "symbol": "BUNDLE_CACHE_PATH",
       "type": "env_var",
       "first_seen": "0.2.115",
@@ -8944,11 +9035,32 @@
       "removed_in": "1.0.87"
     },
     {
+      "symbol": "BUNDLE_CONFIG",
+      "type": "env_var",
+      "first_seen": "2.1.251",
+      "last_seen": "2.1.337",
+      "removed_in": null
+    },
+    {
       "symbol": "BUNDLE_DISABLE_VERSION_CHECK",
       "type": "env_var",
       "first_seen": "0.2.115",
       "last_seen": "1.0.86",
       "removed_in": "1.0.87"
+    },
+    {
+      "symbol": "BUNDLE_USER_CONFIG",
+      "type": "env_var",
+      "first_seen": "2.1.251",
+      "last_seen": "2.1.337",
+      "removed_in": null
+    },
+    {
+      "symbol": "BUNDLE_USER_HOME",
+      "type": "env_var",
+      "first_seen": "2.1.251",
+      "last_seen": "2.1.337",
+      "removed_in": null
     },
     {
       "symbol": "BUN_CHROME_PATH",
@@ -8998,6 +9110,13 @@
       "first_seen": "2.1.113",
       "last_seen": "2.1.245",
       "removed_in": "2.1.246"
+    },
+    {
+      "symbol": "BUN_GC_TIMER_DISABLE",
+      "type": "env_var",
+      "first_seen": "2.1.317",
+      "last_seen": "2.1.337",
+      "removed_in": null
     },
     {
       "symbol": "BUN_INSPECT_NOTIFY",
@@ -9066,7 +9185,7 @@
       "symbol": "CARGO_HOME",
       "type": "env_var",
       "first_seen": "2.1.242",
-      "last_seen": "2.1.263",
+      "last_seen": "2.1.337",
       "removed_in": null
     },
     {
@@ -9374,14 +9493,14 @@
       "symbol": "CHOKIDAR_INTERVAL",
       "type": "env_var",
       "first_seen": "1.0.49",
-      "last_seen": "2.1.328",
+      "last_seen": "2.1.337",
       "removed_in": null
     },
     {
       "symbol": "CHOKIDAR_USEPOLLING",
       "type": "env_var",
       "first_seen": "1.0.49",
-      "last_seen": "2.1.328",
+      "last_seen": "2.1.337",
       "removed_in": null
     },
     {
@@ -9397,6 +9516,13 @@
       "first_seen": "2.0.28",
       "last_seen": "2.1.337",
       "removed_in": null
+    },
+    {
+      "symbol": "CI_NAME",
+      "type": "env_var",
+      "first_seen": "0.2.9",
+      "last_seen": "1.0.51",
+      "removed_in": "1.0.52"
     },
     {
       "symbol": "CLAUBBIT",
@@ -9430,6 +9556,13 @@
       "symbol": "CLAUDE_AFTER_LAST_COMPACT",
       "type": "env_var",
       "first_seen": "2.1.40",
+      "last_seen": "2.1.337",
+      "removed_in": null
+    },
+    {
+      "symbol": "CLAUDE_AGENTS_AUTO_RELAUNCHED_AT",
+      "type": "env_var",
+      "first_seen": "2.1.120",
       "last_seen": "2.1.337",
       "removed_in": null
     },
@@ -9595,6 +9728,13 @@
       "removed_in": null
     },
     {
+      "symbol": "CLAUDE_BG_CRASH_UPLOAD_JUDGED",
+      "type": "env_var",
+      "first_seen": "2.1.331",
+      "last_seen": "2.1.337",
+      "removed_in": null
+    },
+    {
       "symbol": "CLAUDE_BG_DISPATCHER_RATE_LIMIT_TIER",
       "type": "env_var",
       "first_seen": "2.1.251",
@@ -9612,6 +9752,13 @@
       "symbol": "CLAUDE_BG_DISPATCH_ENTRYPOINT",
       "type": "env_var",
       "first_seen": "2.1.321",
+      "last_seen": "2.1.337",
+      "removed_in": null
+    },
+    {
+      "symbol": "CLAUDE_BG_GATEWAY_ROUTED",
+      "type": "env_var",
+      "first_seen": "2.1.331",
       "last_seen": "2.1.337",
       "removed_in": null
     },
@@ -10034,6 +10181,13 @@
       "first_seen": "2.0.60",
       "last_seen": "2.1.2",
       "removed_in": "2.1.3"
+    },
+    {
+      "symbol": "CLAUDE_CODE_AGENT_VIEW_RELAUNCH",
+      "type": "env_var",
+      "first_seen": "2.1.141",
+      "last_seen": "2.1.337",
+      "removed_in": null
     },
     {
       "symbol": "CLAUDE_CODE_ALDER_WICKET",
@@ -13158,6 +13312,13 @@
       "removed_in": "2.1.323"
     },
     {
+      "symbol": "CLAUDE_CODE_GC_TIMER_FOR_THIS_PROCESS",
+      "type": "env_var",
+      "first_seen": "2.1.333",
+      "last_seen": "2.1.337",
+      "removed_in": null
+    },
+    {
       "symbol": "CLAUDE_CODE_GENTLE_PARASOL",
       "type": "env_var",
       "first_seen": "2.1.251",
@@ -14901,6 +15062,13 @@
       "removed_in": null
     },
     {
+      "symbol": "CLAUDE_CODE_PROCESS_WRAPPER",
+      "type": "env_var",
+      "first_seen": "2.1.208",
+      "last_seen": "2.1.337",
+      "removed_in": null
+    },
+    {
       "symbol": "CLAUDE_CODE_PROFILE_QUERY",
       "type": "env_var",
       "first_seen": "2.0.41",
@@ -15219,7 +15387,7 @@
       "symbol": "CLAUDE_CODE_REMOTE_SESSION_UUID",
       "type": "env_var",
       "first_seen": "2.1.224",
-      "last_seen": "2.1.327",
+      "last_seen": "2.1.337",
       "removed_in": null
     },
     {
@@ -16476,6 +16644,13 @@
       "removed_in": null
     },
     {
+      "symbol": "CLAUDE_CODE_TEAMMATE_COMMAND",
+      "type": "env_var",
+      "first_seen": "2.1.16",
+      "last_seen": "2.1.337",
+      "removed_in": null
+    },
+    {
       "symbol": "CLAUDE_CODE_TEAMMATE_ID",
       "type": "env_var",
       "first_seen": "2.0.59",
@@ -17484,6 +17659,13 @@
       "removed_in": null
     },
     {
+      "symbol": "CLAUDE_PLUGIN_FEATURE_FLAGS",
+      "type": "env_var",
+      "first_seen": "2.1.331",
+      "last_seen": "2.1.337",
+      "removed_in": null
+    },
+    {
       "symbol": "CLAUDE_PLUGIN_ROOT",
       "type": "env_var",
       "first_seen": "1.0.85",
@@ -18023,6 +18205,13 @@
       "removed_in": null
     },
     {
+      "symbol": "CLOUDSDK_AUTH_CREDENTIAL_FILE_OVERRIDE",
+      "type": "env_var",
+      "first_seen": "2.1.251",
+      "last_seen": "2.1.337",
+      "removed_in": null
+    },
+    {
       "symbol": "CLOUDSDK_CONFIG",
       "type": "env_var",
       "first_seen": "2.1.98",
@@ -18031,6 +18220,13 @@
     },
     {
       "symbol": "CLOUDSDK_CORE_CUSTOM_CA_CERTS_FILE",
+      "type": "env_var",
+      "first_seen": "2.1.251",
+      "last_seen": "2.1.337",
+      "removed_in": null
+    },
+    {
+      "symbol": "CLOUDSDK_ROOT_DIR",
       "type": "env_var",
       "first_seen": "2.1.251",
       "last_seen": "2.1.337",
@@ -18095,7 +18291,7 @@
     {
       "symbol": "COLORTERM",
       "type": "env_var",
-      "first_seen": "2.0.66",
+      "first_seen": "0.2.9",
       "last_seen": "2.1.337",
       "removed_in": null
     },
@@ -18105,6 +18301,13 @@
       "first_seen": "0.2.9",
       "last_seen": "2.1.26",
       "removed_in": "2.1.27"
+    },
+    {
+      "symbol": "COMPOSER_HOME",
+      "type": "env_var",
+      "first_seen": "2.1.251",
+      "last_seen": "2.1.337",
+      "removed_in": null
     },
     {
       "symbol": "COMPUTERNAME",
@@ -18135,6 +18338,13 @@
       "removed_in": null
     },
     {
+      "symbol": "CONDARC",
+      "type": "env_var",
+      "first_seen": "2.1.251",
+      "last_seen": "2.1.337",
+      "removed_in": null
+    },
+    {
       "symbol": "CONTAINER_SANDBOX_MOUNT_POINT",
       "type": "env_var",
       "first_seen": "2.1.246",
@@ -18145,6 +18355,20 @@
       "symbol": "COREPACK_ENABLE_AUTO_PIN",
       "type": "env_var",
       "first_seen": "0.2.74",
+      "last_seen": "2.1.337",
+      "removed_in": null
+    },
+    {
+      "symbol": "COURSIER_CONFIG_DIR",
+      "type": "env_var",
+      "first_seen": "2.1.251",
+      "last_seen": "2.1.337",
+      "removed_in": null
+    },
+    {
+      "symbol": "COURSIER_CREDENTIALS",
+      "type": "env_var",
+      "first_seen": "2.1.251",
       "last_seen": "2.1.337",
       "removed_in": null
     },
@@ -18164,6 +18388,13 @@
     },
     {
       "symbol": "CURL_CA_BUNDLE",
+      "type": "env_var",
+      "first_seen": "2.1.251",
+      "last_seen": "2.1.337",
+      "removed_in": null
+    },
+    {
+      "symbol": "CURL_HOME",
       "type": "env_var",
       "first_seen": "2.1.251",
       "last_seen": "2.1.337",
@@ -18494,7 +18725,14 @@
     {
       "symbol": "DISPLAY",
       "type": "env_var",
-      "first_seen": "2.1.145",
+      "first_seen": "1.0.5",
+      "last_seen": "2.1.337",
+      "removed_in": null
+    },
+    {
+      "symbol": "DOCKER_CERT_PATH",
+      "type": "env_var",
+      "first_seen": "2.1.251",
       "last_seen": "2.1.337",
       "removed_in": null
     },
@@ -18502,7 +18740,7 @@
       "symbol": "DOCKER_CONFIG",
       "type": "env_var",
       "first_seen": "2.1.242",
-      "last_seen": "2.1.263",
+      "last_seen": "2.1.337",
       "removed_in": null
     },
     {
@@ -18886,8 +19124,15 @@
     {
       "symbol": "FORCE_COLOR",
       "type": "env_var",
-      "first_seen": "2.1.105",
+      "first_seen": "0.2.9",
       "last_seen": "2.1.337",
+      "removed_in": null
+    },
+    {
+      "symbol": "FORCE_HYPERLINK",
+      "type": "env_var",
+      "first_seen": "2.1.202",
+      "last_seen": "2.1.326",
       "removed_in": null
     },
     {
@@ -18984,7 +19229,7 @@
     {
       "symbol": "GH_CONFIG_DIR",
       "type": "env_var",
-      "first_seen": "2.1.261",
+      "first_seen": "2.1.251",
       "last_seen": "2.1.337",
       "removed_in": null
     },
@@ -19215,7 +19460,7 @@
     {
       "symbol": "GIT_ALTERNATE_OBJECT_DIRECTORIES",
       "type": "env_var",
-      "first_seen": "2.1.242",
+      "first_seen": "2.1.222",
       "last_seen": "2.1.337",
       "removed_in": null
     },
@@ -19230,7 +19475,14 @@
       "symbol": "GIT_ATTR_NOSYSTEM",
       "type": "env_var",
       "first_seen": "2.1.260",
-      "last_seen": "2.1.284",
+      "last_seen": "2.1.337",
+      "removed_in": null
+    },
+    {
+      "symbol": "GIT_ATTR_SOURCE",
+      "type": "env_var",
+      "first_seen": "2.1.242",
+      "last_seen": "2.1.337",
       "removed_in": null
     },
     {
@@ -19257,7 +19509,7 @@
     {
       "symbol": "GIT_CEILING_DIRECTORIES",
       "type": "env_var",
-      "first_seen": "2.1.239",
+      "first_seen": "2.1.222",
       "last_seen": "2.1.337",
       "removed_in": null
     },
@@ -19285,21 +19537,21 @@
     {
       "symbol": "GIT_COMMON_DIR",
       "type": "env_var",
-      "first_seen": "2.1.232",
+      "first_seen": "2.1.211",
       "last_seen": "2.1.337",
       "removed_in": null
     },
     {
       "symbol": "GIT_CONFIG",
       "type": "env_var",
-      "first_seen": "2.1.296",
+      "first_seen": "2.1.239",
       "last_seen": "2.1.337",
       "removed_in": null
     },
     {
       "symbol": "GIT_CONFIG_COUNT",
       "type": "env_var",
-      "first_seen": "2.1.186",
+      "first_seen": "2.1.169",
       "last_seen": "2.1.337",
       "removed_in": null
     },
@@ -19318,9 +19570,16 @@
       "removed_in": null
     },
     {
+      "symbol": "GIT_CONFIG_PARAMETERS",
+      "type": "env_var",
+      "first_seen": "2.1.222",
+      "last_seen": "2.1.337",
+      "removed_in": null
+    },
+    {
       "symbol": "GIT_CONFIG_SYSTEM",
       "type": "env_var",
-      "first_seen": "2.1.224",
+      "first_seen": "2.1.222",
       "last_seen": "2.1.337",
       "removed_in": null
     },
@@ -19341,14 +19600,14 @@
     {
       "symbol": "GIT_DIR",
       "type": "env_var",
-      "first_seen": "2.1.280",
+      "first_seen": "2.1.211",
       "last_seen": "2.1.337",
       "removed_in": null
     },
     {
       "symbol": "GIT_DISCOVERY_ACROSS_FILESYSTEM",
       "type": "env_var",
-      "first_seen": "2.1.334",
+      "first_seen": "2.1.222",
       "last_seen": "2.1.337",
       "removed_in": null
     },
@@ -19397,7 +19656,7 @@
     {
       "symbol": "GIT_INDEX_FILE",
       "type": "env_var",
-      "first_seen": "2.1.232",
+      "first_seen": "2.1.211",
       "last_seen": "2.1.337",
       "removed_in": null
     },
@@ -19439,7 +19698,7 @@
     {
       "symbol": "GIT_OBJECT_DIRECTORY",
       "type": "env_var",
-      "first_seen": "2.1.281",
+      "first_seen": "2.1.222",
       "last_seen": "2.1.337",
       "removed_in": null
     },
@@ -19475,7 +19734,7 @@
       "symbol": "GIT_REFERENCE_BACKEND",
       "type": "env_var",
       "first_seen": "2.1.290",
-      "last_seen": "2.1.317",
+      "last_seen": "2.1.337",
       "removed_in": null
     },
     {
@@ -19488,14 +19747,14 @@
     {
       "symbol": "GIT_SHALLOW_FILE",
       "type": "env_var",
-      "first_seen": "2.1.242",
-      "last_seen": "2.1.284",
+      "first_seen": "2.1.222",
+      "last_seen": "2.1.337",
       "removed_in": null
     },
     {
       "symbol": "GIT_SSH",
       "type": "env_var",
-      "first_seen": "2.1.331",
+      "first_seen": "2.1.251",
       "last_seen": "2.1.337",
       "removed_in": null
     },
@@ -19556,6 +19815,13 @@
       "removed_in": null
     },
     {
+      "symbol": "GIT_TEST_PACK_PATH_WALK",
+      "type": "env_var",
+      "first_seen": "2.1.290",
+      "last_seen": "2.1.337",
+      "removed_in": null
+    },
+    {
       "symbol": "GIT_TRACE2",
       "type": "env_var",
       "first_seen": "2.1.200",
@@ -19563,9 +19829,30 @@
       "removed_in": null
     },
     {
+      "symbol": "GIT_TRACE2_CONFIG_PARAMS",
+      "type": "env_var",
+      "first_seen": "2.1.281",
+      "last_seen": "2.1.337",
+      "removed_in": null
+    },
+    {
+      "symbol": "GIT_TRACE2_ENV_VARS",
+      "type": "env_var",
+      "first_seen": "2.1.281",
+      "last_seen": "2.1.337",
+      "removed_in": null
+    },
+    {
       "symbol": "GIT_TRACE2_EVENT",
       "type": "env_var",
       "first_seen": "2.1.200",
+      "last_seen": "2.1.337",
+      "removed_in": null
+    },
+    {
+      "symbol": "GIT_TRACE2_MAX_FILES",
+      "type": "env_var",
+      "first_seen": "2.1.281",
       "last_seen": "2.1.337",
       "removed_in": null
     },
@@ -19579,8 +19866,8 @@
     {
       "symbol": "GIT_WORK_TREE",
       "type": "env_var",
-      "first_seen": "2.1.232",
-      "last_seen": "2.1.330",
+      "first_seen": "2.1.211",
+      "last_seen": "2.1.337",
       "removed_in": null
     },
     {
@@ -19601,6 +19888,13 @@
       "symbol": "GNUPGHOME",
       "type": "env_var",
       "first_seen": "2.1.242",
+      "last_seen": "2.1.337",
+      "removed_in": null
+    },
+    {
+      "symbol": "GOAUTH",
+      "type": "env_var",
+      "first_seen": "2.1.251",
       "last_seen": "2.1.337",
       "removed_in": null
     },
@@ -19654,6 +19948,13 @@
       "removed_in": null
     },
     {
+      "symbol": "GOOGLE_EXTERNAL_ACCOUNT_ALLOW_EXECUTABLES",
+      "type": "env_var",
+      "first_seen": "0.2.9",
+      "last_seen": "2.1.337",
+      "removed_in": null
+    },
+    {
       "symbol": "GOPROXY",
       "type": "env_var",
       "first_seen": "0.2.115",
@@ -19685,7 +19986,7 @@
       "symbol": "GRADLE_USER_HOME",
       "type": "env_var",
       "first_seen": "2.1.242",
-      "last_seen": "2.1.263",
+      "last_seen": "2.1.337",
       "removed_in": null
     },
     {
@@ -19745,7 +20046,21 @@
       "removed_in": "2.1.333"
     },
     {
+      "symbol": "HELM_CONFIG_HOME",
+      "type": "env_var",
+      "first_seen": "2.1.251",
+      "last_seen": "2.1.337",
+      "removed_in": null
+    },
+    {
       "symbol": "HEX_CACERTS_PATH",
+      "type": "env_var",
+      "first_seen": "2.1.251",
+      "last_seen": "2.1.337",
+      "removed_in": null
+    },
+    {
+      "symbol": "HF_HOME",
       "type": "env_var",
       "first_seen": "2.1.251",
       "last_seen": "2.1.337",
@@ -19782,14 +20097,14 @@
     {
       "symbol": "HOMEDRIVE",
       "type": "env_var",
-      "first_seen": "2.1.281",
+      "first_seen": "0.2.9",
       "last_seen": "2.1.337",
       "removed_in": null
     },
     {
       "symbol": "HOMEPATH",
       "type": "env_var",
-      "first_seen": "2.1.281",
+      "first_seen": "0.2.9",
       "last_seen": "2.1.337",
       "removed_in": null
     },
@@ -19797,6 +20112,13 @@
       "symbol": "HOMESHARE",
       "type": "env_var",
       "first_seen": "2.1.281",
+      "last_seen": "2.1.337",
+      "removed_in": null
+    },
+    {
+      "symbol": "HOSTNAME",
+      "type": "env_var",
+      "first_seen": "2.1.228",
       "last_seen": "2.1.337",
       "removed_in": null
     },
@@ -19934,10 +20256,17 @@
       "removed_in": null
     },
     {
+      "symbol": "KRB5_CONFIG",
+      "type": "env_var",
+      "first_seen": "2.1.251",
+      "last_seen": "2.1.337",
+      "removed_in": null
+    },
+    {
       "symbol": "KUBECONFIG",
       "type": "env_var",
       "first_seen": "2.1.242",
-      "last_seen": "2.1.263",
+      "last_seen": "2.1.337",
       "removed_in": null
     },
     {
@@ -19997,6 +20326,13 @@
       "removed_in": null
     },
     {
+      "symbol": "LEIN_HOME",
+      "type": "env_var",
+      "first_seen": "2.1.251",
+      "last_seen": "2.1.337",
+      "removed_in": null
+    },
+    {
       "symbol": "LOCALAPPDATA",
       "type": "env_var",
       "first_seen": "0.2.90",
@@ -20011,10 +20347,31 @@
       "removed_in": null
     },
     {
+      "symbol": "M2_HOME",
+      "type": "env_var",
+      "first_seen": "2.1.251",
+      "last_seen": "2.1.337",
+      "removed_in": null
+    },
+    {
       "symbol": "MAKEFLAGS",
       "type": "env_var",
       "first_seen": "0.2.115",
       "last_seen": "1.0.86",
+      "removed_in": null
+    },
+    {
+      "symbol": "MANPAGER",
+      "type": "env_var",
+      "first_seen": "0.2.54",
+      "last_seen": "0.2.70",
+      "removed_in": "0.2.72"
+    },
+    {
+      "symbol": "MAVEN_HOME",
+      "type": "env_var",
+      "first_seen": "2.1.251",
+      "last_seen": "2.1.337",
       "removed_in": null
     },
     {
@@ -20182,7 +20539,7 @@
       "symbol": "MIMALLOC_PURGE_DELAY",
       "type": "env_var",
       "first_seen": "2.1.311",
-      "last_seen": "2.1.316",
+      "last_seen": "2.1.337",
       "removed_in": null
     },
     {
@@ -20198,6 +20555,13 @@
       "first_seen": "2.1.160",
       "last_seen": "2.1.193",
       "removed_in": "2.1.195"
+    },
+    {
+      "symbol": "MSAL_FORCE_REGION",
+      "type": "env_var",
+      "first_seen": "2.0.45",
+      "last_seen": "2.1.337",
+      "removed_in": null
     },
     {
       "symbol": "MSYSTEM",
@@ -20217,6 +20581,13 @@
       "symbol": "NETLIFY",
       "type": "env_var",
       "first_seen": "0.2.9",
+      "last_seen": "2.1.337",
+      "removed_in": null
+    },
+    {
+      "symbol": "NETRC",
+      "type": "env_var",
+      "first_seen": "2.1.251",
       "last_seen": "2.1.337",
       "removed_in": null
     },
@@ -20448,13 +20819,27 @@
       "symbol": "NPM_CONFIG_USERCONFIG",
       "type": "env_var",
       "first_seen": "2.1.242",
-      "last_seen": "2.1.263",
+      "last_seen": "2.1.337",
       "removed_in": null
     },
     {
       "symbol": "OAUTH_TOKEN",
       "type": "env_var",
       "first_seen": "2.1.234",
+      "last_seen": "2.1.337",
+      "removed_in": null
+    },
+    {
+      "symbol": "OLDPWD",
+      "type": "env_var",
+      "first_seen": "2.1.329",
+      "last_seen": "2.1.337",
+      "removed_in": null
+    },
+    {
+      "symbol": "OPENSSL_CONF_INCLUDE",
+      "type": "env_var",
+      "first_seen": "2.1.281",
       "last_seen": "2.1.337",
       "removed_in": null
     },
@@ -20470,6 +20855,27 @@
       "type": "env_var",
       "first_seen": "2.1.213",
       "last_seen": "2.1.337",
+      "removed_in": null
+    },
+    {
+      "symbol": "OTEL_EXPORTER_OTLP_CERTIFICATE",
+      "type": "env_var",
+      "first_seen": "0.2.76",
+      "last_seen": "2.1.330",
+      "removed_in": null
+    },
+    {
+      "symbol": "OTEL_EXPORTER_OTLP_CLIENT_CERTIFICATE",
+      "type": "env_var",
+      "first_seen": "0.2.76",
+      "last_seen": "2.1.330",
+      "removed_in": null
+    },
+    {
+      "symbol": "OTEL_EXPORTER_OTLP_CLIENT_KEY",
+      "type": "env_var",
+      "first_seen": "0.2.76",
+      "last_seen": "2.1.330",
       "removed_in": null
     },
     {
@@ -20809,6 +21215,13 @@
       "removed_in": null
     },
     {
+      "symbol": "PAGER",
+      "type": "env_var",
+      "first_seen": "0.2.54",
+      "last_seen": "0.2.70",
+      "removed_in": "0.2.72"
+    },
+    {
       "symbol": "PATH",
       "type": "env_var",
       "first_seen": "0.2.9",
@@ -20835,6 +21248,20 @@
       "first_seen": "0.2.76",
       "last_seen": "0.2.79",
       "removed_in": "0.2.80"
+    },
+    {
+      "symbol": "PGSERVICEFILE",
+      "type": "env_var",
+      "first_seen": "2.1.251",
+      "last_seen": "2.1.337",
+      "removed_in": null
+    },
+    {
+      "symbol": "PGSYSCONFDIR",
+      "type": "env_var",
+      "first_seen": "2.1.251",
+      "last_seen": "2.1.337",
+      "removed_in": null
     },
     {
       "symbol": "PIPENV_CACHE_DIR",
@@ -20935,6 +21362,13 @@
       "removed_in": "1.0.87"
     },
     {
+      "symbol": "POETRY_CONFIG_DIR",
+      "type": "env_var",
+      "first_seen": "2.1.251",
+      "last_seen": "2.1.337",
+      "removed_in": null
+    },
+    {
       "symbol": "POETRY_INSTALLER_PARALLEL",
       "type": "env_var",
       "first_seen": "0.2.115",
@@ -20986,7 +21420,7 @@
     {
       "symbol": "PROGRAMDATA",
       "type": "env_var",
-      "first_seen": "2.1.282",
+      "first_seen": "2.1.242",
       "last_seen": "2.1.337",
       "removed_in": null
     },
@@ -21092,8 +21526,8 @@
       "symbol": "REGION_NAME",
       "type": "env_var",
       "first_seen": "0.2.9",
-      "last_seen": "2.1.26",
-      "removed_in": "2.1.27"
+      "last_seen": "2.1.337",
+      "removed_in": null
     },
     {
       "symbol": "RENDER",
@@ -21201,6 +21635,13 @@
       "removed_in": null
     },
     {
+      "symbol": "SBT_CREDENTIALS",
+      "type": "env_var",
+      "first_seen": "2.1.251",
+      "last_seen": "2.1.337",
+      "removed_in": null
+    },
+    {
       "symbol": "SCREENSHOT_DIR",
       "type": "env_var",
       "first_seen": "2.1.145",
@@ -21232,7 +21673,7 @@
       "symbol": "SELF_HOSTED_RUNNER_BG_RESULT_GRACE_MS",
       "type": "env_var",
       "first_seen": "2.1.228",
-      "last_seen": "2.1.317",
+      "last_seen": "2.1.337",
       "removed_in": null
     },
     {
@@ -21309,7 +21750,7 @@
       "symbol": "SELF_HOSTED_RUNNER_DRAIN_WAIT_BG_TASKS_MS",
       "type": "env_var",
       "first_seen": "2.1.224",
-      "last_seen": "2.1.317",
+      "last_seen": "2.1.337",
       "removed_in": null
     },
     {
@@ -21400,7 +21841,7 @@
       "symbol": "SELF_HOSTED_RUNNER_MAX_LIFETIME_GRACE_MS",
       "type": "env_var",
       "first_seen": "2.1.224",
-      "last_seen": "2.1.317",
+      "last_seen": "2.1.337",
       "removed_in": null
     },
     {
@@ -21456,7 +21897,21 @@
       "symbol": "SELF_HOSTED_RUNNER_POST_TURN_SETTLE_MS",
       "type": "env_var",
       "first_seen": "2.1.275",
-      "last_seen": "2.1.317",
+      "last_seen": "2.1.337",
+      "removed_in": null
+    },
+    {
+      "symbol": "SELF_HOSTED_RUNNER_PROXY_AUTHORIZATION_COMMAND",
+      "type": "env_var",
+      "first_seen": "2.1.238",
+      "last_seen": "2.1.337",
+      "removed_in": null
+    },
+    {
+      "symbol": "SELF_HOSTED_RUNNER_PROXY_AUTHORIZATION_FILE",
+      "type": "env_var",
+      "first_seen": "2.1.238",
+      "last_seen": "2.1.337",
       "removed_in": null
     },
     {
@@ -21512,7 +21967,7 @@
       "symbol": "SELF_HOSTED_RUNNER_SIGKILL_GRACE_MS",
       "type": "env_var",
       "first_seen": "2.1.224",
-      "last_seen": "2.1.317",
+      "last_seen": "2.1.337",
       "removed_in": null
     },
     {
@@ -21686,7 +22141,7 @@
     {
       "symbol": "SSH_ASKPASS",
       "type": "env_var",
-      "first_seen": "2.1.274",
+      "first_seen": "2.1.242",
       "last_seen": "2.1.337",
       "removed_in": null
     },
@@ -21831,10 +22286,24 @@
       "removed_in": null
     },
     {
+      "symbol": "SYSTEM_WGETRC",
+      "type": "env_var",
+      "first_seen": "2.1.251",
+      "last_seen": "2.1.337",
+      "removed_in": null
+    },
+    {
       "symbol": "TASK_MAX_OUTPUT_LENGTH",
       "type": "env_var",
       "first_seen": "2.0.77",
       "last_seen": "2.1.276",
+      "removed_in": null
+    },
+    {
+      "symbol": "TEAMCITY_VERSION",
+      "type": "env_var",
+      "first_seen": "0.2.9",
+      "last_seen": "2.1.326",
       "removed_in": null
     },
     {
@@ -21889,7 +22358,7 @@
     {
       "symbol": "TERM",
       "type": "env_var",
-      "first_seen": "0.2.14",
+      "first_seen": "0.2.9",
       "last_seen": "2.1.337",
       "removed_in": null
     },
@@ -21931,7 +22400,7 @@
     {
       "symbol": "TERM_PROGRAM_VERSION",
       "type": "env_var",
-      "first_seen": "1.0.114",
+      "first_seen": "0.2.9",
       "last_seen": "2.1.337",
       "removed_in": null
     },
@@ -22071,7 +22540,7 @@
     {
       "symbol": "USERPROFILE",
       "type": "env_var",
-      "first_seen": "0.2.36",
+      "first_seen": "0.2.9",
       "last_seen": "2.1.337",
       "removed_in": null
     },
@@ -22144,6 +22613,13 @@
       "first_seen": "0.2.80",
       "last_seen": "1.0.25",
       "removed_in": "1.0.26"
+    },
+    {
+      "symbol": "UV_CONFIG_FILE",
+      "type": "env_var",
+      "first_seen": "2.1.251",
+      "last_seen": "2.1.337",
+      "removed_in": null
     },
     {
       "symbol": "UV_THREADPOOL_SIZE",
