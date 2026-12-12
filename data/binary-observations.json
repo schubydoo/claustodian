@@ -9332,6 +9332,13 @@
       "removed_in": null
     },
     {
+      "symbol": "BUN_GC_TIMER_INTERVAL",
+      "type": "env_var",
+      "first_seen": "2.1.339",
+      "last_seen": "2.1.346",
+      "removed_in": null
+    },
+    {
       "symbol": "BUN_INSPECT_NOTIFY",
       "type": "env_var",
       "first_seen": "2.1.113",
@@ -9790,7 +9797,7 @@
       "symbol": "CLAUDE_AGENTS_AUTO_RELAUNCHED_AT",
       "type": "env_var",
       "first_seen": "2.1.120",
-      "last_seen": "2.1.337",
+      "last_seen": "2.1.346",
       "removed_in": null
     },
     {
@@ -9972,7 +9979,7 @@
       "symbol": "CLAUDE_BG_CRASH_UPLOAD_JUDGED",
       "type": "env_var",
       "first_seen": "2.1.331",
-      "last_seen": "2.1.337",
+      "last_seen": "2.1.346",
       "removed_in": null
     },
     {
@@ -10000,7 +10007,7 @@
       "symbol": "CLAUDE_BG_GATEWAY_ROUTED",
       "type": "env_var",
       "first_seen": "2.1.331",
-      "last_seen": "2.1.337",
+      "last_seen": "2.1.346",
       "removed_in": null
     },
     {
@@ -10455,7 +10462,7 @@
       "symbol": "CLAUDE_CODE_AGENT_VIEW_RELAUNCH",
       "type": "env_var",
       "first_seen": "2.1.141",
-      "last_seen": "2.1.337",
+      "last_seen": "2.1.346",
       "removed_in": null
     },
     {
@@ -13675,7 +13682,7 @@
       "symbol": "CLAUDE_CODE_GC_TIMER_FOR_THIS_PROCESS",
       "type": "env_var",
       "first_seen": "2.1.333",
-      "last_seen": "2.1.337",
+      "last_seen": "2.1.346",
       "removed_in": null
     },
     {
@@ -15149,6 +15156,13 @@
       "removed_in": null
     },
     {
+      "symbol": "CLAUDE_CODE_OWN_RESTART",
+      "type": "env_var",
+      "first_seen": "2.1.346",
+      "last_seen": "2.1.346",
+      "removed_in": null
+    },
+    {
       "symbol": "CLAUDE_CODE_PACKAGE_MANAGER_AUTO_UPDATE",
       "type": "env_var",
       "first_seen": "2.1.129",
@@ -15537,7 +15551,7 @@
       "symbol": "CLAUDE_CODE_PROCESS_WRAPPER",
       "type": "env_var",
       "first_seen": "2.1.208",
-      "last_seen": "2.1.337",
+      "last_seen": "2.1.346",
       "removed_in": null
     },
     {
@@ -15971,6 +15985,13 @@
       "symbol": "CLAUDE_CODE_REPORT_REPO_PROVENANCE",
       "type": "env_var",
       "first_seen": "2.1.329",
+      "last_seen": "2.1.346",
+      "removed_in": null
+    },
+    {
+      "symbol": "CLAUDE_CODE_REPOSITORY_CHOSE_ROUTE",
+      "type": "env_var",
+      "first_seen": "2.1.345",
       "last_seen": "2.1.346",
       "removed_in": null
     },
@@ -17203,7 +17224,7 @@
       "symbol": "CLAUDE_CODE_TEAMMATE_COMMAND",
       "type": "env_var",
       "first_seen": "2.1.16",
-      "last_seen": "2.1.337",
+      "last_seen": "2.1.346",
       "removed_in": null
     },
     {
