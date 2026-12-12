@@ -58,6 +58,44 @@ describe('extractRegistryEnvVars', () => {
     expect(extractRegistryEnvVars(src).has('DISTANT')).toBe(false);
   });
 
+  it('accepts a far binding when the same getter map has a near one', () => {
+    // From 2.1.330 the registry module outgrew MAX_BINDING_DISTANCE.
+    const src =
+      `${BUILDER}near=$e.int();Y={NEAR:()=>near,FAR:()=>zz};` +
+      'q;'.repeat(40_000) +
+      'zz=$e.bool();';
+    const env = extractRegistryEnvVars(src);
+    expect(env.get('NEAR')).toBe('int');
+    expect(env.get('FAR')).toBe('bool');
+  });
+
+  it('rejects a far binding in a map with no near one, even next to a registry map', () => {
+    // NUMBER_FORMAT_RANGES in 2.1.246 is a constant in a getter map of its own.
+    const src =
+      `${BUILDER}near=$e.int();Y={NEAR:()=>near};Z={FAR:()=>zz};` +
+      'q;'.repeat(40_000) +
+      'zz=$e.bool();';
+    const env = extractRegistryEnvVars(src);
+    expect(env.get('NEAR')).toBe('int');
+    expect(env.has('FAR')).toBe(false);
+  });
+
+  it('rejects a binding past the far bound, even in a map with a near one', () => {
+    const src =
+      `${BUILDER}near=$e.int();Y={NEAR:()=>near,FAR:()=>zz};` +
+      'q;'.repeat(140_000) +
+      'zz=$e.bool();';
+    expect(extractRegistryEnvVars(src).has('FAR')).toBe(false);
+  });
+
+  it('rejects a far getter whose name is reassigned before its binding', () => {
+    const src =
+      `${BUILDER}near=$e.int();Y={NEAR:()=>near,FAR:()=>zz};zz=other();` +
+      'q;'.repeat(40_000) +
+      'zz=$e.bool();';
+    expect(extractRegistryEnvVars(src).has('FAR')).toBe(false);
+  });
+
   it('rejects a getter whose name is reassigned between it and the binding', () => {
     // An intervening assignment means the getter closes over a DIFFERENT `tag`.
     const src =
