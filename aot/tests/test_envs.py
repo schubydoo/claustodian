@@ -5,7 +5,7 @@ import capstone
 import pytest
 
 from claustodian_aot import envs
-from claustodian_aot.envs import EnvRegistry, EnvRegistryError
+from claustodian_aot.envs import AccessorMapError, EnvRegistry, EnvRegistryError, accessor_names
 
 VA = 0x1000
 CREATOR, ALLOC, LOADER, KEEP = 0x1F00, 0x1F40, 0x1F80, 0x1FC0
@@ -197,3 +197,20 @@ def test_unreadable_descriptors_throw(monkeypatch):
     monkeypatch.setattr(envs, "MIN_SHARED_USES", 3)
     with pytest.raises(EnvRegistryError, match="want 5 shared descriptor slots"):
         r.types()
+
+
+def test_accessor_names_come_from_maps_that_hold_a_proven_name():
+    getter = ["F", "0x1000", None]
+    corpus = {
+        "objects": {
+            "env": {"k": [["PROVEN_NAME", getter, False], ["OTHER_NAME", getter, False],
+                          ["lowerName", getter, False], ["NO", getter, False],
+                          ["STRING_VALUE", ["s", "x"], False]]},
+            "unproven": {"k": [["NEVER", getter, False], ["CLAUDE_UNPROVEN", getter, False]]},
+            "not_a_getter": {"k": [["PROVEN_NAME", ["s", "x"], False],
+                                   ["CLAUDE_CONSTANT", None, False]]},
+        }
+    }  # fmt: skip
+    assert accessor_names(corpus, {"PROVEN_NAME"}) == ["OTHER_NAME", "PROVEN_NAME"]
+    with pytest.raises(AccessorMapError, match="no export map holds a proven env name"):
+        accessor_names(corpus, {"STRING_VALUE", "CLAUDE_CONSTANT"})
