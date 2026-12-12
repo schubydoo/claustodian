@@ -68,6 +68,10 @@ TABLE_REG = re.compile(r"(\w+), qword ptr \[r13 \+ 0x3498\]")
 SLOT_VALUE = re.compile(r"(\w+), (?:qword ptr )?\[(\w+) \+ (\w+)\*8\]")
 DEREF = re.compile(r"(\w+), qword ptr \[(\w+)\]")
 MODULE_STORE = re.compile(r"qword ptr \[r13 ([-+]) (0x[0-9a-f]+)\], (\w+)")
+# A register or immediate store to [r13+d]: REX.B set, mod 10 and r/m 101 (r13, disp32).
+MODULE_WRITE = re.compile(
+    rb"(?s)[\x41\x45\x49\x4d][\x89\xc7][\x85\x8d\x95\x9d\xa5\xad\xb5\xbd](....)"
+)
 MODULE_LOAD = re.compile(r"(\w+), qword ptr \[r13 ([-+]) (0x[0-9a-f]+)\]")
 IMMEDIATE = re.compile(r"(\w+), (0x[0-9a-f]+|\d+)")
 STACK_STORE = re.compile(r"qword ptr (\[r[bs]p[^\]]*\]), (\w+)")
@@ -140,6 +144,8 @@ class ProcessEnv:
             for m in CALL.finditer(c)
         ]
         self._pure: dict[int, bool] = {}
+        self.strings = self._string_vars()
+        self._var_sites: set[int] = set()
 
     # --- decoding ---
 
@@ -340,6 +346,13 @@ class ProcessEnv:
                     if i.mnemonic == "mov" and m:
                         r[norm(m.group(1))] = ("imm", int(m.group(2), 0))
                         continue
+                    m = MODULE_LOAD.fullmatch(o)
+                    if i.mnemonic == "mov" and m:
+                        d = int(m.group(3), 16) * (-1 if m.group(2) == "-" else 1)
+                        r[norm(m.group(1))] = (
+                            ("str", self.strings[d]) if d in self.strings else None
+                        )
+                        continue
                     if i.mnemonic == "call" and o.startswith("0x") and int(o, 16) in loadreg:
                         lr = loadreg[int(o, 16)]
                         e = r.get(lr)
@@ -417,6 +430,38 @@ class ProcessEnv:
             v = int(j.op_str[5:], 16)
             if v >> 24 == LAZY:
                 return (v & 0xFFFFFF) - self.k
+        return None
+
+    def _string_vars(self) -> dict[int, str]:
+        """Module variables that hold one string constant: "mov REG,i; call LOADREG; mov
+        [r13+d],REG", and no other write to [r13+d]. A JS `var X="NAME"` compiles to this."""
+        writes: collections.Counter = collections.Counter(
+            struct.unpack("<i", m.group(1))[0] for m in MODULE_WRITE.finditer(self.c)
+        )
+        found: dict[int, str | None] = {}  # one write, so one constant per variable
+        for a, t in self.call_sites:
+            r = self.h.loadreg.get(t)
+            if r is None or not MODULE_WRITE.match(self.c, a + 5 - self.va):
+                continue
+            nxt = next(iter(self.code.disasm(a + 5, 8)), None)
+            m = MODULE_STORE.fullmatch(nxt.op_str) if nxt and nxt.mnemonic == "mov" else None
+            if not m or norm(m.group(3)) != r:
+                continue
+            i = self._loaded_index(a, r)
+            if i is None:
+                continue
+            d = int(m.group(2), 16) * (-1 if m.group(1) == "-" else 1)
+            found[d] = self.constant(i)
+        return {d: n for d, n in found.items() if n and writes[d] == 1}
+
+    def _loaded_index(self, a: int, r: str) -> int | None:
+        """The constant index that "mov REG,i" right before the call at a puts in r."""
+        for back in (5, 6):
+            ins = list(self.code.disasm(a - back, back))
+            if len(ins) == 1 and ins[0].mnemonic == "mov":
+                m = IMMEDIATE.fullmatch(ins[0].op_str)
+                if m and norm(m.group(1)) == r:
+                    return int(m.group(2), 0)
         return None
 
     def _module_stores(self, d: int) -> int:
@@ -528,7 +573,12 @@ class ProcessEnv:
                     m = MODULE_LOAD.fullmatch(ops)
                     if m:
                         d = int(m.group(3), 16) * (-1 if m.group(2) == "-" else 1)
-                        reg[norm(m.group(1))] = msl.get(d) if step == 2 and d not in mbad else None
+                        if d in self.strings:
+                            reg[norm(m.group(1))] = ("str", self.strings[d], "var")
+                        else:
+                            reg[norm(m.group(1))] = (
+                                msl.get(d) if step == 2 and d not in mbad else None
+                            )
                         continue
                     m = IMMEDIATE.fullmatch(ops)
                     if m:
@@ -584,6 +634,7 @@ class ProcessEnv:
                     reg.pop(r)
             return
         name = recv = None
+        key: tuple = ()
         lazy = ("lg", "lgid")
         if t in self.stubs:
             name = self.record(self.stubs[t])
@@ -612,13 +663,15 @@ class ProcessEnv:
         ):
             name, recv = self.record(g("rsi")[1]), ea
         elif g("rsi")[0] == "str" and ea[0] in lazy and self._head(t, 6) == BY_VALUE:
-            name, recv = g("rsi")[1], ea
+            name, recv, key = g("rsi")[1], ea, g("rsi")
         if not name and t in two:
             rr, kr = two[t]
             if g(rr)[0] == "lg" and g(kr)[0] == "str" and g(kr)[1]:
-                name, recv = g(kr)[1], g(rr)
+                name, recv, key = g(kr)[1], g(rr), g(kr)
         if name and recv:
             reads[recv][name].append(at)
+            if len(key) == 3:
+                self._var_sites.add(at)
         else:
             for r in ARGS:
                 if g(r)[0] in lazy:
@@ -701,11 +754,18 @@ class ProcessEnv:
             for st in init
         }
         param, _ = self._walk(callees, 3, init, two, state)
-        # The first walk does not follow the two-argument readers, so its reads are direct.
-        direct = self._by_slot(first)[slot] | self.text_names()
+        # The first walk does not follow the two-argument readers, so its reads are direct. A
+        # read keyed by a string variable is not: the JS lane finds it after the env registry.
+        sites: dict[str, list[int]] = collections.defaultdict(list)
+        for (kind, v), d in first.items():
+            if (v if kind == "lg" else v - self.k) == slot:
+                for n, at in d.items():
+                    sites[n] += at
+        by_var = {n for n, at in sites.items() if all(a in self._var_sites for a in at)}
+        direct = (self._by_slot(first)[slot] - by_var) | self.text_names()
         indirect = self._by_slot(reads)[slot]
         indirect |= {n for (_kind, v), d in param.items() if v == slot for n in d}
-        indirect |= self._call_names(on_slot)
+        indirect |= self._call_names(on_slot) | by_var
         direct = {n for n in direct if ENV_NAME.fullmatch(n)}
         indirect = {n for n in indirect if ENV_NAME.fullmatch(n)} - direct
         return sorted(direct), sorted(indirect)

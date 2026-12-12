@@ -27,7 +27,17 @@ RECORDS = {
     0x307: "NOT_A_GET",
     0x308: "BRANCH_NAME",
 }
-CONSTANTS = {1: "BYVAL_NAME", 2: "ARG_READER_NAME", 3: "CALL_NAME"}
+CONSTANTS = {
+    1: "BYVAL_NAME",
+    2: "ARG_READER_NAME",
+    3: "CALL_NAME",
+    4: "VAR_NAME",
+    5: "TWICE_NAME",
+    6: "MIXED_NAME",
+    7: "READER_VAR_NAME",
+}
+# Module variables that hold a string constant: offset -> constant.
+STRING_VARS = {-0x200: 4, -0x210: 5, -0x220: 6}
 STUBS = {  # record -> (stub address, get path)
     0x300: (0x11800, GETPATH1),
     0x301: (0x11810, GETPATH1),
@@ -51,6 +61,11 @@ WRITES_RCX = b"\x48\xc7\xc1\x01\x00\x00\x00\xc3"  # mov rcx,1; ret
 
 def imm32(v):
     return struct.pack("<I", v)
+
+
+def load_var(d):
+    """mov rsi,[r13+d]; mov rax,rbx"""
+    return b"\x49\x8b\xb5" + struct.pack("<i", d) + b"\x48\x89\xd8"
 
 
 class Asm:
@@ -119,6 +134,10 @@ def main_reads(a):
     a.emit(b"\xbe" + imm32(2)).call(LOADER).emit(b"\x48\x89\xdf").call(F4)
     # A stub that is no get path names nothing.
     a.emit(b"\x48\x89\xd8").call(STUBS[0x307][0])
+    # Keyed by a string variable, by one with a second write, and MIXED_NAME by both forms.
+    for d in STRING_VARS:
+        a.emit(load_var(d)).call(BYVAL)
+    a.emit(b"\xbe" + imm32(6)).call(LOADER).emit(b"\x48\x89\xd8").call(BYVAL)
     a.emit(b"\xc3")
     # The module variable alone, with no table load in the function.
     a.emit(PROLOGUE + b"\x49\x8b\x85\x00\xff\xff\xff").call(STUBS[0x304][0]).emit(b"\xc3")
@@ -127,12 +146,21 @@ def main_reads(a):
     a.emit(b"\x48\x89\xdf").call(F3).emit(b"\xc3")
     # A caller of the reader on the slot, with the key as a string constant.
     a.emit(PROLOGUE + b"\xbe" + imm32(3)).call(LOADER).call(F5).emit(b"\xc3")
+    # And with the key in a string variable.
+    a.emit(PROLOGUE + b"\x49\x8b\xb5" + struct.pack("<i", -0x230)).call(F5).emit(b"\xc3")
     a.at = F3
     a.emit(PROLOGUE + b"\x48\x89\xf8").call(STUBS[0x301][0]).emit(b"\xc3")
     a.at = F4
     a.emit(PROLOGUE + b"\x48\x89\xf8").call(BYVAL).emit(b"\xc3")
     a.at = F5
     a.emit(PROLOGUE).slot_value(SLOT, b"\x49\x8b\x04\xc4").call(BYVAL).emit(b"\xc3")
+    # Module init, which no walk visits: each string into its variable, then a second write.
+    a.emit(PROLOGUE)
+    for d, i in (*STRING_VARS.items(), (-0x230, 7)):
+        a.emit(b"\xbe" + imm32(i)).call(LOADER).emit(b"\x49\x89\xb5" + struct.pack("<i", d))
+    a.emit(b"\x49\xc7\x85" + struct.pack("<i", -0x210) + imm32(0))
+    # A stack store at the same offset is no write to the variable: mov [rbp-0x200],rax
+    a.emit(b"\x48\x89\x85" + struct.pack("<i", -0x200) + b"\xc3")
 
 
 def reader(monkeypatch, code=None, text=TEXT):
@@ -170,24 +198,36 @@ def test_every_read_form_names_the_variable(monkeypatch):
         "CALL_NAME",
         "EDI_SITE_NAME",
         "ESI_NAME",
+        "MIXED_NAME",
         "MODULE_NAME",
         "PARAM_NAME",
         "R10REC_NAME",
         "R10_SITE_NAME",
+        "READER_VAR_NAME",
         "SLOW_NAME",
         "STACK_NAME",
         "STUB_NAME",
         "TEXT_BRACKET",
         "TEXT_NAME",
         "TEXT_TICK",
+        "VAR_NAME",
     ]
 
 
 def test_a_read_through_a_parameter_or_a_reader_is_indirect(monkeypatch):
     p = reader(monkeypatch)
     direct, indirect = p.split()
-    assert indirect == ["ARG_READER_NAME", "CALL_NAME", "PARAM_NAME"]
+    assert indirect == ["ARG_READER_NAME", "CALL_NAME", "PARAM_NAME", "READER_VAR_NAME", "VAR_NAME"]
     assert sorted(direct + indirect) == p.names()
+
+
+def test_a_string_variable_must_have_one_write(monkeypatch):
+    # The JS lane finds a read keyed by a variable after the env registry, so it is indirect.
+    # A literal read of the same name elsewhere keeps it direct.
+    p = reader(monkeypatch)
+    assert p.strings == {-0x200: "VAR_NAME", -0x220: "MIXED_NAME", -0x230: "READER_VAR_NAME"}
+    direct, _ = p.split()
+    assert "MIXED_NAME" in direct
 
 
 def test_a_direct_read_outranks_an_indirect_one(monkeypatch):
@@ -196,7 +236,7 @@ def test_a_direct_read_outranks_an_indirect_one(monkeypatch):
     monkeypatch.setattr(p, "text_names", lambda: text | {"PARAM_NAME", "ARG_READER_NAME"})
     direct, indirect = p.split()
     assert {"PARAM_NAME", "ARG_READER_NAME"} <= set(direct)
-    assert indirect == ["CALL_NAME"]
+    assert indirect == ["CALL_NAME", "READER_VAR_NAME", "VAR_NAME"]
 
 
 def test_a_get_on_the_slot_wins_over_an_argument_receiver():
