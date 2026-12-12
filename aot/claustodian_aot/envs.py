@@ -18,6 +18,9 @@ comes from the value that module init code stores into the entry's slot:
    + 2 triBoolOr, + 3 names and + 4 enum.
 
 A key whose value is neither a shared nor a fresh descriptor belongs to another export map.
+
+accessor_names ports the accessor-map rule: the getter keys of an export map that holds a proven
+env name.
 """
 
 from __future__ import annotations
@@ -55,6 +58,31 @@ MIN_SHARED_USES = 10
 
 class EnvRegistryError(ValueError):
     pass
+
+
+class AccessorMapError(ValueError):
+    pass
+
+
+def accessor_names(corpus: dict, proven: set[str]) -> list[str]:
+    """The ALL-CAPS keys with a closure value (the JS NAME:()=>ref) of each object that holds at
+    least one such key in proven. proven is the process-env and env-registry names. The getter
+    shape is the export map of any module, so a proven name is what makes a map the env map.
+
+    The JS rule also requires isAccessorEvidenceEnv of each name. That is policy in TypeScript, so
+    the caller applies it to these names."""
+    found: set[str] = set()
+    for o in corpus["objects"].values():
+        keys = {
+            k
+            for k, v, _f in o["k"]
+            if ENV_NAME.fullmatch(k) and isinstance(v, list) and v[:1] == ["F"]
+        }
+        if keys & proven:
+            found |= keys
+    if not found:
+        raise AccessorMapError("no export map holds a proven env name")
+    return sorted(found)
 
 
 class EnvRegistry:
