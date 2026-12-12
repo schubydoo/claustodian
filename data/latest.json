@@ -68,19 +68,6 @@
       "description_source": "binary"
     },
     {
-      "symbol": "cache-keepalive-2026-09-03",
-      "type": "beta_header",
-      "first_seen": "2.1.286",
-      "removed_in": null,
-      "status": "active",
-      "provenance": "binary",
-      "confidence": "medium",
-      "description": "cache_keepalive",
-      "source_url": null,
-      "category": "betas",
-      "description_source": "binary"
-    },
-    {
       "symbol": "ccr-byoc-2025-07-29",
       "type": "beta_header",
       "first_seen": "2.1.133",
@@ -154,6 +141,19 @@
       "provenance": "binary",
       "confidence": "medium",
       "description": "context_management",
+      "source_url": null,
+      "category": "betas",
+      "description_source": "binary"
+    },
+    {
+      "symbol": "cyber-verification-status-2026-10-26",
+      "type": "beta_header",
+      "first_seen": "2.1.346",
+      "removed_in": null,
+      "status": "active",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "cyber_verification_status",
       "source_url": null,
       "category": "betas",
       "description_source": "binary"
@@ -341,6 +341,19 @@
       "description_source": "binary"
     },
     {
+      "symbol": "message-threads-2026-12-01",
+      "type": "beta_header",
+      "first_seen": "2.1.339",
+      "removed_in": null,
+      "status": "active",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "message_thread_urls",
+      "source_url": null,
+      "category": "betas",
+      "description_source": "binary"
+    },
+    {
       "symbol": "mid-conversation-system-clear-at-2026-08-21",
       "type": "beta_header",
       "first_seen": "2.1.271",
@@ -406,19 +419,6 @@
       "description_source": "binary"
     },
     {
-      "symbol": "prompt-caching-evict-2026-05-12",
-      "type": "beta_header",
-      "first_seen": "2.1.198",
-      "removed_in": null,
-      "status": "active",
-      "provenance": "binary",
-      "confidence": "medium",
-      "description": "prompt_caching_evict",
-      "source_url": null,
-      "category": "betas",
-      "description_source": "binary"
-    },
-    {
       "symbol": "prompt-caching-scope-2026-01-05",
       "type": "beta_header",
       "first_seen": "2.1.124",
@@ -440,6 +440,19 @@
       "provenance": "binary",
       "confidence": "medium",
       "description": "redact_thinking",
+      "source_url": null,
+      "category": "betas",
+      "description_source": "binary"
+    },
+    {
+      "symbol": "request-tags-2026-08-21",
+      "type": "beta_header",
+      "first_seen": "2.1.340",
+      "removed_in": null,
+      "status": "active",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "request_tags",
       "source_url": null,
       "category": "betas",
       "description_source": "binary"
@@ -583,6 +596,19 @@
       "provenance": "binary",
       "confidence": "medium",
       "description": "per_turn_timing",
+      "source_url": null,
+      "category": "betas",
+      "description_source": "binary"
+    },
+    {
+      "symbol": "tool-call-token-2026-12-09",
+      "type": "beta_header",
+      "first_seen": "2.1.346",
+      "removed_in": null,
+      "status": "active",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "tool_call_token",
       "source_url": null,
       "category": "betas",
       "description_source": "binary"
@@ -1251,6 +1277,19 @@
       "category": "cli"
     },
     {
+      "symbol": "--branch",
+      "type": "cli_flag",
+      "first_seen": "2.1.345",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "Look on this branch, such as develop, instead of origin's default branch",
+      "source_url": null,
+      "category": "cli",
+      "description_source": "binary"
+    },
+    {
       "symbol": "--brief",
       "type": "cli_flag",
       "first_seen": "2.1.72",
@@ -1360,6 +1399,19 @@
       "scopes": [
         "self-hosted-runner"
       ]
+    },
+    {
+      "symbol": "--checkout-stand-in",
+      "type": "cli_flag",
+      "first_seen": "2.1.340",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "Pairs of a checkout and a folder: take the checkout's instructions, skills and other configuration from the folder instead (for a session a host starts on a commit nobody reviewed; settings move with --project-config-root)",
+      "source_url": null,
+      "category": "cli-internal",
+      "description_source": "binary"
     },
     {
       "symbol": "--chrome",
@@ -2487,6 +2539,7 @@
       "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "cli",
       "scopes": [
+        "self-hosted-runner",
         "self-hosted-runner orchestrator"
       ]
     },
@@ -2657,6 +2710,19 @@
       "scopes": [
         "self-hosted-runner"
       ]
+    },
+    {
+      "symbol": "--host-keeps-route",
+      "type": "cli_flag",
+      "first_seen": "2.1.341",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "Keep a repository's settings from choosing the provider, address or key (host programs only)",
+      "source_url": null,
+      "category": "cli-internal",
+      "description_source": "binary"
     },
     {
       "symbol": "--id-token",
@@ -4053,6 +4119,19 @@
       ]
     },
     {
+      "symbol": "--prs",
+      "type": "cli_flag",
+      "first_seen": "2.1.345",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "Above the totals, list how each PR did: caught or missed, quiet or noisy",
+      "source_url": null,
+      "category": "cli",
+      "description_source": "binary"
+    },
+    {
       "symbol": "--prune",
       "type": "cli_flag",
       "first_seen": "2.1.121",
@@ -4667,6 +4746,18 @@
       "description_source": "binary"
     },
     {
+      "symbol": "--self-hosted-runner-wizard",
+      "type": "cli_flag",
+      "first_seen": "2.1.341",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "cli-internal"
+    },
+    {
       "symbol": "--server-auto-mode-lists",
       "type": "cli_flag",
       "first_seen": "2.1.295",
@@ -4690,7 +4781,7 @@
       "status": "needs_review",
       "provenance": "binary",
       "confidence": "medium",
-      "description": "Sent by the server. 1 means that the session began as a copy of another, so --resume in print mode does not continue the last turn of the session it was copied from, and does not run a tool call that a hook deferred in it; any other value is ignored. Means the same as CLAUDE_CODE_SESSION_BEGAN_AS_COPY=1; either one is enough.",
+      "description": "Sent by the server. 1 means that the session began as a copy of another, so --resume in print mode does not continue the last turn of the session it was copied from, runs no tool call made there, and takes up none of its schedules or its goal; any other value is ignored. Means the same as CLAUDE_CODE_SESSION_BEGAN_AS_COPY=1; either one is enough.",
       "source_url": null,
       "category": "cli-internal",
       "description_source": "binary"
@@ -4707,6 +4798,21 @@
       "description_source": "docs",
       "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "cli"
+    },
+    {
+      "symbol": "--session-identity-token",
+      "type": "cli_flag",
+      "first_seen": "2.1.340",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "cli",
+      "scopes": [
+        "self-hosted-runner"
+      ]
     },
     {
       "symbol": "--session-mirror",
@@ -4857,6 +4963,19 @@
       "scopes": [
         "auth login"
       ]
+    },
+    {
+      "symbol": "--stand-in-rules-from-checkout",
+      "type": "cli_flag",
+      "first_seen": "2.1.340",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "The --checkout-stand-in folder holds the checkout's own deny rules and nothing else: apply them, and keep their text from auto mode's check",
+      "source_url": null,
+      "category": "cli-internal",
+      "description_source": "binary"
     },
     {
       "symbol": "--start-dir",
@@ -5787,7 +5906,7 @@
       "status": "active",
       "provenance": "changelog",
       "confidence": "high",
-      "description": "Hatch a coding companion · pet, off",
+      "description": "See your buddies and pick one to sit by the prompt",
       "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "command",
       "description_source": "binary"
@@ -6084,7 +6203,7 @@
       "status": "needs_review",
       "provenance": "binary",
       "confidence": "medium",
-      "description": "Manage background services and routines",
+      "description": "Manage the background service",
       "source_url": null,
       "category": "command",
       "description_source": "binary"
@@ -6623,14 +6742,14 @@
       "category": "command"
     },
     {
-      "symbol": "/low-priority",
+      "symbol": "/loops",
       "type": "command",
-      "first_seen": "2.1.239",
+      "first_seen": "2.1.101",
       "removed_in": null,
       "status": "needs_review",
       "provenance": "binary",
       "confidence": "medium",
-      "description": "Continue now at lower priority after reaching your 5-hour limit; run again to stop",
+      "description": "List, create, and delete loops",
       "source_url": null,
       "category": "command",
       "description_source": "binary"
@@ -6750,6 +6869,19 @@
       "category": "command"
     },
     {
+      "symbol": "/morning",
+      "type": "command",
+      "first_seen": "2.1.207",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "Your morning brief — run it now, or set it up as a recurring weekday task",
+      "source_url": null,
+      "category": "command",
+      "description_source": "binary"
+    },
+    {
       "symbol": "/motion",
       "type": "command",
       "first_seen": "2.1.323",
@@ -6785,6 +6917,19 @@
       "description": "",
       "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "command"
+    },
+    {
+      "symbol": "/notifications",
+      "type": "command",
+      "first_seen": "2.1.345",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "Show this session's notifications",
+      "source_url": null,
+      "category": "command",
+      "description_source": "binary"
     },
     {
       "symbol": "/output-style",
@@ -7598,6 +7743,19 @@
       "category": "command"
     },
     {
+      "symbol": "/tags",
+      "type": "command",
+      "first_seen": "2.1.340",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "Choose the tags for this session's usage reports",
+      "source_url": null,
+      "category": "command",
+      "description_source": "binary"
+    },
+    {
       "symbol": "/tasks",
       "type": "command",
       "first_seen": "0.2.117",
@@ -7945,6 +8103,19 @@
       "description_source": "docs",
       "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "command"
+    },
+    {
+      "symbol": "/workshop",
+      "type": "command",
+      "first_seen": "2.1.216",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "Build a design together, one decision at a time",
+      "source_url": null,
+      "category": "command",
+      "description_source": "binary"
     },
     {
       "symbol": "$schema",
@@ -8566,6 +8737,19 @@
       "description": "Rules for the auto mode classifier HARD BLOCK section — security boundaries that user intent does NOT clear. Include the literal string \"$defaults\" to inherit the built-in rules at that position.",
       "source_url": null,
       "category": "settings",
+      "description_source": "binary"
+    },
+    {
+      "symbol": "autoMode.holdsAdministratorDenyRules",
+      "type": "config_key",
+      "first_seen": "2.1.345",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "@internal Read from flag settings only. `true` means that the program that started Claude Code put an administrator's rules in this block's soft_deny list. In Claude Desktop that list then counts like deny rules in managed settings, so an action that auto mode's check gave no result for is refused, and nobody is asked to approve it.",
+      "source_url": null,
+      "category": "settings-internal",
       "description_source": "binary"
     },
     {
@@ -9253,6 +9437,19 @@
       "description_source": "binary"
     },
     {
+      "symbol": "disableMcpEvents",
+      "type": "config_key",
+      "first_seen": "2.1.345",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "When true in managed settings, Claude Code subscribes to no MCP events, and a running subscription ends. On the Team and Enterprise plans MCP events are off unless an administrator sets it to false. In a user, project or local settings file it has no effect.",
+      "source_url": null,
+      "category": "settings",
+      "description_source": "binary"
+    },
+    {
       "symbol": "disableMobileSimulatorTools",
       "type": "config_key",
       "first_seen": "2.1.226",
@@ -9683,6 +9880,19 @@
       "category": "settings"
     },
     {
+      "symbol": "fiveHourStopPercent",
+      "type": "config_key",
+      "first_seen": "2.1.345",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "@internal Read from the flag settings only, in Claude Desktop's Code tab: Claude stops carrying on by itself once the account's 5-hour limit reaches this percent, or never with 0. A message typed past it still runs.",
+      "source_url": null,
+      "category": "settings-internal",
+      "description_source": "binary"
+    },
+    {
       "symbol": "footerLinksRegexes",
       "type": "config_key",
       "first_seen": "2.1.176",
@@ -9865,6 +10075,19 @@
       "category": "settings"
     },
     {
+      "symbol": "keepAwakeWhileWorking",
+      "type": "config_key",
+      "first_seen": "2.1.340",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "@internal Whether to keep a plugged-in Windows computer from going to sleep while Claude works",
+      "source_url": null,
+      "category": "settings-internal",
+      "description_source": "binary"
+    },
+    {
       "symbol": "keybindingFlavor",
       "type": "config_key",
       "first_seen": "2.1.238",
@@ -9903,6 +10126,19 @@
       "description_source": "docs",
       "source_url": "https://code.claude.com/docs/en/settings-reference.md",
       "category": "global-config"
+    },
+    {
+      "symbol": "lockedEffortLevel",
+      "type": "config_key",
+      "first_seen": "2.1.340",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "Effort level that people cannot change: it applies instead of /effort, --effort, CLAUDE_CODE_EFFORT_LEVEL, effortLevel, and the effort of skills and agents. A lower maxEffortLevel in managed settings or --settings still applies, and a model without the level runs at the nearest one it has. CLAUDE_CODE_EXTRA_BODY is not covered. Use effortLevel for a starting value that people can change. Read from managed settings only.",
+      "source_url": null,
+      "category": "settings",
+      "description_source": "binary"
     },
     {
       "symbol": "managedMcpServers",
@@ -10003,7 +10239,7 @@
       "status": "needs_review",
       "provenance": "binary",
       "confidence": "medium",
-      "description": "@internal URL of the published model-catalog document Claude Code reads for sessions the model-selector service does not serve per user: first-party sessions with no claude.ai login (an API key or Console key, an apiKeyHelper, workload identity — unless the service accepts that credential directly); Bedrock, Vertex, Foundry and Mantle sessions where the release turns the document on for the provider or CLAUDE_CODE_MODEL_CATALOG=1 opts the session in; and ANTHROPIC_BASE_URL gateway sessions and Claude Platform on AWS / Google Cloud sessions once Anthropic enables the document for them (a release that opens them, then GrowthBook tengu_delegated_quail at shadow or primary, or at any value for a file:// URL behind an ANTHROPIC_BASE_URL gateway; until that release they do not read the hosted document). Until then there, and always on the Claude apps gateway provider (its own /v1/models is the model list), a URL of the organization’s own set here is read whatever the flag says, only for what a row states about its own model: it moves no picker row, alias or default. What a row states includes a new model’s settings and, from an in-date copy that Anthropic signed, its prompt text. Sessions with a claude.ai login (the service serves them) never read it. The document is the signed JSON document Anthropic publishes at https://downloads.claude.ai/model-catalog/v1/catalog.json, or a mirror of it. Defaults to that hosted URL; a self-hosted mirror is any other https:// or http:// URL, or a file:// URL naming a local path for devices without egress. The hosted document is verified against the signing keys built into Claude Code; a self-hosted one is verified against those keys or against modelCatalogPublicKey. Only honored from managed settings (server-managed, MDM / OS policy, or managed-settings.json); also settable with the CLAUDE_CODE_MODEL_CATALOG_URL environment variable, which managed settings override and which is verified against the built-in keys only. Reading the document at all is controlled by Anthropic per release; CLAUDE_CODE_MODEL_CATALOG=off disables it locally.",
+      "description": "@internal URL of the published model-catalog document Claude Code reads for sessions the model-selector service does not serve per user: first-party sessions with no claude.ai login (an API key or Console key, an apiKeyHelper, workload identity — unless the service accepts that credential directly); Bedrock, Vertex, Foundry and Mantle sessions where the release turns the document on for the provider or CLAUDE_CODE_MODEL_CATALOG=1 opts the session in; and ANTHROPIC_BASE_URL gateway sessions and Claude Platform on AWS / Google Cloud sessions once Anthropic enables the document for them (a release that opens them, then GrowthBook tengu_delegated_quail at shadow or primary, or at any value for a file:// URL behind an ANTHROPIC_BASE_URL gateway; until that release they do not read the hosted document). Until then there, and always on the Claude apps gateway provider, a URL of the organization’s own set here is read whatever the flag says. A document signed with modelCatalogPublicKey moves the aliases and the default, switches models off and adds models the build lacks, as it does for an API key or on a cloud. A copy that Anthropic signed gives only what a row states about its own model. A row also gives a new model’s settings and, from an in-date copy that Anthropic signed, its prompt text. Sessions with a claude.ai login on the Anthropic API (the service serves them) never read it. The document is the signed JSON document Anthropic publishes at https://downloads.claude.ai/model-catalog/v1/catalog.json, a mirror of it, or one the organization writes to the schema published beside it. Defaults to that hosted URL; a self-hosted mirror is any other https:// or http:// URL, or a file:// URL naming a local path for devices without egress. The hosted document is verified against the signing keys built into Claude Code; a self-hosted one is verified against those keys or against modelCatalogPublicKey. Only honored from managed settings (server-managed, MDM / OS policy, or managed-settings.json); also settable with the CLAUDE_CODE_MODEL_CATALOG_URL environment variable, which managed settings override and which is verified against the built-in keys only. Reading the hosted document at all is controlled by Anthropic per release; CLAUDE_CODE_MODEL_CATALOG=off disables it locally.",
       "source_url": null,
       "category": "settings-internal",
       "description_source": "binary"
@@ -10344,6 +10580,19 @@
       "description_source": "docs",
       "source_url": "https://code.claude.com/docs/en/settings-reference.md",
       "category": "settings"
+    },
+    {
+      "symbol": "permissions.webFetchAllowRulesSkipAsk",
+      "type": "config_key",
+      "first_seen": "2.1.345",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "Managed settings only. With \"WebFetch\" in the managed permissions.ask rules, a site in the managed permissions.allow rules, such as \"WebFetch(domain:example.com)\", is fetched without asking. Every other site still asks.",
+      "source_url": null,
+      "category": "settings",
+      "description_source": "binary"
     },
     {
       "symbol": "permissions.workingDirectoriesAsGiven",
@@ -10783,7 +11032,20 @@
       "status": "needs_review",
       "provenance": "binary",
       "confidence": "medium",
-      "description": "@internal When false in managed or user settings, a cloud session in auto mode may not run commands on this computer without a person approving each one, whatever consent the computer has given; a project, local or --settings value is ignored. Default: true.",
+      "description": "@internal When false in managed or user settings, a cloud session in auto mode may not run commands on this computer without a person approving each one, whatever consent the computer has given; a project, local or --settings value is ignored. In managed settings it also has a cloud session in accept edits mode treated as one in default mode. Default: true.",
+      "source_url": null,
+      "category": "settings-internal",
+      "description_source": "binary"
+    },
+    {
+      "symbol": "remoteTools.allowWithoutSandbox",
+      "type": "config_key",
+      "first_seen": "2.1.340",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "@internal In managed settings alone: whether `claude remote-control --only-plugins` may take --dangerously-skip-sandbox, and a person may allow scripts outside the sandbox there. Default: true on a person's own plan, false on Team and Enterprise.",
       "source_url": null,
       "category": "settings-internal",
       "description_source": "binary"
@@ -10887,9 +11149,9 @@
       "status": "needs_review",
       "provenance": "binary",
       "confidence": "medium",
-      "description": "@internal When true (and set in managed settings), only excludedCommands entries from managed settings count. Entries in user, project, local and --settings sources are ignored, and /sandbox exclude is refused. It neither turns the sandbox on nor closes dangerouslyDisableSandbox: set enabled to true and allowUnsandboxedCommands to false beside it.",
+      "description": "When true (and set in managed settings), only excludedCommands entries from managed settings count. Entries in user, project, local and --settings sources are ignored, and /sandbox exclude is refused. It neither turns the sandbox on nor closes dangerouslyDisableSandbox. To require the sandbox, set enabled and failIfUnavailable to true and allowUnsandboxedCommands to false beside this setting.",
       "source_url": null,
-      "category": "settings-internal",
+      "category": "settings",
       "description_source": "binary"
     },
     {
@@ -12231,7 +12493,7 @@
       "status": "needs_review",
       "provenance": "binary",
       "confidence": "medium",
-      "description": "@internal Emit a <total_tokens>N tokens left</total_tokens> block in the system prompt, after each tool result, and (when totalTokensReminderAfterUserTurn is on) after each regular user prompt. 'infinite' uses the literal value Infinite, 'fixed' uses 5000000, 'countdown' uses the live remaining context-window tokens, 'padded-countdown' counts down from totalTokensReminderBudget (re-anchoring to the full budget on each regular user prompt when totalTokensReminderAfterUserTurn is on — task-budget semantics). Defaults to padded-countdown for a model with the total_tokens_reminder capability, else off. Env var CLAUDE_CODE_TOTAL_TOKENS_REMINDER overrides.",
+      "description": "@internal Emit a <total_tokens>N tokens left</total_tokens> block in the system prompt, after each tool result, and (when totalTokensReminderAfterUserTurn is on) after each regular user prompt. 'infinite' uses the literal value Infinite, 'padded-countdown' counts down from totalTokensReminderBudget (re-anchoring to the full budget on each regular user prompt when totalTokensReminderAfterUserTurn is on — task-budget semantics). Defaults to padded-countdown for a model with the total_tokens_reminder capability, else off. 'fixed' and 'countdown' no longer have any effect. Env var CLAUDE_CODE_TOTAL_TOKENS_REMINDER overrides.",
       "source_url": null,
       "category": "settings-internal",
       "description_source": "binary"
@@ -12653,7 +12915,7 @@
       "status": "active",
       "provenance": "binary",
       "confidence": "high",
-      "description": "Drops a pending async user message from the command queue by uuid. No-op if already dequeued for execution. Also a no-op, on a worker that recognises held messages, for the queued re-run of an interrupted turn while that re-run also answers for other client messages, which cancelling it would close though nobody withdrew them; see the response.",
+      "description": "Drops a pending async user message by uuid: one in the command queue, or one received and held ahead of the queue. No-op if already dequeued for execution. Also drops the unread queued notification of a retried scheduled run, unless a turn that nobody has interrupted is about to read it. Also a no-op, on a worker that recognises held messages, for the queued re-run of an interrupted turn while that re-run also answers for other client messages, which cancelling it would close though nobody withdrew them; see the response.",
       "description_source": "binary",
       "source_url": null,
       "category": "control-protocol",
@@ -13062,6 +13324,21 @@
       "direction": "host_to_cli"
     },
     {
+      "symbol": "get_spend_tags",
+      "type": "control_message",
+      "first_seen": "2.1.341",
+      "removed_in": null,
+      "status": "active",
+      "provenance": "binary",
+      "confidence": "high",
+      "description": "@internal The VS Code panel sends this to draw its Tags dialog. Answered with an error where the session doesn't offer tags.",
+      "description_source": "binary",
+      "source_url": null,
+      "category": "control-protocol",
+      "family": "control_request",
+      "direction": "host_to_cli"
+    },
+    {
       "symbol": "get_status",
       "type": "control_message",
       "first_seen": "2.1.280",
@@ -13085,7 +13362,7 @@
       "status": "active",
       "provenance": "binary",
       "confidence": "medium",
-      "description": "Reads the end of one background shell or Monitor task's output: at most the last 8 KiB the command wrote, the same tail the terminal's /tasks detail view reads. Read-only and no model turn; a host polls it while the task runs, and can read it once more after the task ends. The output is whatever the command printed, escape sequences included: render it as plain text. Refused for a task_id that is neither a shell or Monitor task of this session nor shaped like one (an ended task's id whose file is gone reads as empty), and on a lane that redacts what it persists (a Remote Control bridge worker; a tenant worker, unless it has been switched on for a Claude Code session on a tool container).",
+      "description": "Reads the end of one background shell or Monitor task's output: at most the last 8 KiB the command wrote, the same tail the terminal's /tasks detail view reads. Read-only and no model turn; a host polls it while the task runs, and can read it once more after the task ends. The output is whatever the command printed, escape sequences included: render it as plain text. Refused for a task_id that is neither a shell or Monitor task of this session nor shaped like one (an ended task's id whose file is gone reads as empty), and on a lane that redacts what it persists (a Remote Control bridge worker; a tenant worker, unless it has been switched on for a Claude Code session).",
       "description_source": "binary",
       "source_url": null,
       "category": "control-protocol",
@@ -13220,7 +13497,7 @@
       "status": "active",
       "provenance": "binary",
       "confidence": "high",
-      "description": "@internal List the direct children (names and kinds) of one directory below the workspace root of a remote session on Linux (every cloud session; a self-hosted runner on Linux). One level per request, no file contents. No symlink is followed: a path through or to a symlink is refused. A directory that a Read deny rule or a Read ask rule covers is refused, and such children are left out: the request cannot ask anyone. A directory whose every child is left out answers an empty listing, as an empty directory does. A refusal is the control error `list denied: <code>`, with code one of invalid_path, unsupported_name, symlink_in_path (a symlink at the workspace root or below it), path_not_canonical (a symlink above it, or a directory of the path was moved or removed while it was read; after either of these two codes the same request can succeed when it is sent again, if the tree changed), read_rule, not_found, not_a_directory, os_permission_denied, workspace_moved (the session works in a worktree or another directory now; this can last until the worker is restarted), unexpected_error. A rule for the whole Read tool refuses every listing as read_rule. Any other error text means the request was not served at all: the unsupported-subtype error below, `not_claimed` from a worker that is started but not yet claimed for a session, or the refusal of a client in between that does not know the request. Any other session, and a remote session on macOS, on Windows or under WSL, refuses the request as an unsupported subtype, as an older CLI does (the wording differs between a headless session and the Remote Control bridge). A remote session on Linux answers the same way while the request is switched off remotely; the switch is read for each request, so that answer can change within a session. To open a listed entry, send read_file the listed path, \"/\" and the entry name (the name alone when the listed path is \"\"), with `anchor` workspace_root. A response without `anchor` comes from a CLI that predates it, which read that relative path against the live cwd (a `cd` in the shell moves it), so it may be another file; for such a CLI, send an absolute path: the `cwd` of the first system/init message of the session, then the listed path, then the entry name. When the `absPath` of the listing starts with \"/\", that `absPath`, then \"/\", then the entry name is such a path too. Every later system/init carries the live cwd, not the root. A session whose system/init carries an empty `cwd` names no root to build that path from.",
+      "description": "@internal List the direct children (names and kinds) of one directory below the workspace root, or in a folder of `otherRoots`, of a remote session on Linux (every cloud session; a self-hosted runner on Linux). One level per request, no file contents. No symlink is followed: a path through or to a symlink is refused. A directory that a Read deny rule or a Read ask rule covers is refused, and such children are left out: the request cannot ask anyone. A directory whose every child is left out answers an empty listing, as an empty directory does. A refusal is the control error `list denied: <code>`, with code one of invalid_path, unsupported_name, symlink_in_path (a symlink at the workspace root, or at the folder of `otherRoots`, or below it), path_not_canonical (a symlink above it, or a directory of the path was moved or removed while it was read; after either of these two codes the same request can succeed when it is sent again, if the tree changed), read_rule, not_found, not_a_directory, os_permission_denied, workspace_moved (the session works in a worktree or another directory now; this can last until the worker is restarted), unexpected_error. A rule for the whole Read tool refuses every listing as read_rule. Any other error text means the request was not served at all: the unsupported-subtype error below, `not_claimed` from a worker that is started but not yet claimed for a session, or the refusal of a client in between that does not know the request. Any other session, and a remote session on macOS, on Windows or under WSL, refuses the request as an unsupported subtype, as an older CLI does (the wording differs between a headless session and the Remote Control bridge). A remote session on Linux answers the same way while the request is switched off remotely; the switch is read for each request, so that answer can change within a session. To open a listed entry, send read_file the listed path, \"/\" and the entry name (the name alone when the listed path is \"\"), with `anchor` workspace_root, or with none when the listed path is absolute. A response without `anchor` comes from a CLI that predates it, which read that relative path against the live cwd (a `cd` in the shell moves it), so it may be another file; for such a CLI, send an absolute path: the `cwd` of the first system/init message of the session, then the listed path, then the entry name. When the `absPath` of the listing starts with \"/\", that `absPath`, then \"/\", then the entry name is such a path too. Every later system/init carries the live cwd, not the root. A session whose system/init carries an empty `cwd` names no root to build that path from.",
       "description_source": "binary",
       "source_url": null,
       "category": "control-protocol",
@@ -13908,7 +14185,7 @@
       "status": "active",
       "provenance": "binary",
       "confidence": "high",
-      "description": "@internal Moves the session to a new working directory — the headless twin of /cd, for SDK hosts like Claude Desktop. Runs the same validation, Cd(...) permission rules, and relocation path as the interactive command, with the trust prompt delegated to the host via the needs_trust response arm. Before the first turn the move re-anchors start-of-session state (the first request is built as for a start in the new directory, no move notice); after a turn the prefix is preserved and the move arrives as an appended notice. SessionStart hooks are never re-run by set_cwd (those of the launch directory already ran and their output stays in the session); a host that starts the process before its directory is known should use --await-claim and claim_session, which run them in the bound directory instead. Rejected while a turn is in flight, and, on a Remote Control session, when it comes from a remote client rather than from the process that owns the CLI's stdin.",
+      "description": "@internal Moves the session to a new working directory — the headless twin of /cd, for SDK hosts like Claude Desktop. Runs the same validation, Cd(...) permission rules, and relocation path as the interactive command, with the trust prompt delegated to the host via the needs_trust response arm. Before the first turn the move re-anchors start-of-session state (the first request is built as for a start in the new directory, no move notice); after a turn, or where a host-kept project configuration stays behind, the prefix is preserved and the move arrives as an appended notice. SessionStart hooks are never re-run by set_cwd (those of the launch directory already ran and their output stays in the session); a host that starts the process before its directory is known should use --await-claim and claim_session, which run them in the bound directory instead. Rejected while a turn is in flight, and, on a Remote Control session, when it comes from a remote client rather than from the process that owns the CLI's stdin.",
       "description_source": "binary",
       "source_url": null,
       "category": "control-protocol",
@@ -13938,7 +14215,7 @@
       "status": "active",
       "provenance": "binary",
       "confidence": "high",
-      "description": "@internal Says that the host's hook callbacks on `event` whose matcher is `matcher` have nothing to say (true), or may have again (false). While true they are not called. It reaches only callbacks that the host registered over the stdin it owns, and none whose onFailure is block. The turn's end, the next user message and a repeated initialize that carries hooks end it. Acknowledged with an empty success, whether or not a callback matched; an older CLI answers an unknown-subtype error.",
+      "description": "@internal Says that the host's hook callbacks on `event` whose matcher is `matcher` have nothing to say (true), or may have again (false). While true they are not called. It reaches only callbacks that the host registered over the stdin it owns, and none whose onFailure is block. The turn's end, the next user message and a repeated initialize that carries hooks end it. Acknowledged with an empty success, whether or not a callback matched; an older CLI answers an error.",
       "description_source": "binary",
       "source_url": null,
       "category": "control-protocol",
@@ -13968,7 +14245,7 @@
       "status": "active",
       "provenance": "binary",
       "confidence": "high",
-      "description": "Sets the maximum number of thinking tokens for extended thinking. When max_thinking_tokens is null, thinking resets to the session default: any mid-session budget override is cleared (back to the spawn-time budget, if one was set), and thinking stays off for sessions that have it disabled. When max_thinking_tokens is omitted, the budget is left as it is, so a request that only changes thinking_display can leave the field out. thinking_display optionally sets the thinking display mode for the rest of the session: a value replaces the session display mode, null clears that override so Claude Code's default display handling applies again, and when omitted the display mode from session start (--thinking-display) is kept. 'highlights' returns one short title per stretch of thinking instead of a prose summary. The API accepts it only from Claude Code sessions that Anthropic hosts; if the API rejects it, the session sends 'omitted' (no thinking text) in its place from then on. A request for 'highlights' gets an error reply after such a rejection, when experimental betas are off (CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS or organization policy), on a Claude 3 model (except on Microsoft Foundry), or on Amazon Bedrock (Mantle included), Google Vertex AI or a Claude apps gateway (API provider \"gateway\") with a model released before Claude Opus 4.7. The error names which of these it was; the display stays as it was, and max_thinking_tokens still applies when the request has it.",
+      "description": "Sets the maximum number of thinking tokens for extended thinking. When max_thinking_tokens is null, thinking resets to the session default: any mid-session budget override is cleared (back to the spawn-time budget, if one was set), and thinking stays off for sessions that have it disabled. When max_thinking_tokens is omitted, the budget is left as it is, so a request that only changes thinking_display can leave the field out. thinking_display optionally sets the thinking display mode for the rest of the session: a value replaces the session display mode, null clears that override so Claude Code's default display handling applies again, and when omitted the display mode from session start (--thinking-display) is kept. 'highlights' returns one short title per stretch of thinking instead of a prose summary. The API accepts it only from Claude Code sessions that Anthropic hosts; if the API rejects it, the session sends 'omitted' (no thinking text) in its place from then on. A request for 'highlights' gets an error reply after such a rejection, when experimental betas are off (CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS or organization policy), on a Claude 3 model (except on Anthropic's API or Microsoft Foundry), or on Amazon Bedrock (Mantle included), Google Vertex AI or a Claude apps gateway (API provider \"gateway\") with a model released before Claude Opus 4.7. The error names which of these it was; the display stays as it was, and max_thinking_tokens still applies when the request has it. On Anthropic's API a Claude 3 model runs without thinking, and the display is kept for the next model.",
       "description_source": "binary",
       "source_url": null,
       "category": "control-protocol",
@@ -14072,7 +14349,7 @@
       "status": "active",
       "provenance": "binary",
       "confidence": "high",
-      "description": "@internal Pauses (true) or un-pauses (false) the session's prompt suggestions at runtime, for a host whose composer is not on screen: while paused, no turn end starts a suggestion, and the first turn end after paused is set back to false does. The state is one boolean in this CLI process, on top of the initialize request's promptSuggestions option and the user's own setting, neither of which it changes: a respawned or resumed session starts unpaused, so the host must send it again, and with two clients attached one client's pause applies to both. Acknowledged with an empty success; a CLI build where this is not yet enabled acknowledges and keeps generating, and an older CLI answers an unknown-subtype error.",
+      "description": "@internal Pauses (true) or un-pauses (false) the session's prompt suggestions at runtime, for a host whose composer is not on screen: while paused, no turn end starts a suggestion, and the first turn end after paused is set back to false does, unless the newest message from a person came from an app that shows none (skip_prompt_suggestion). The state is one boolean in this CLI process, on top of the initialize request's promptSuggestions option and the user's own setting, neither of which it changes: a respawned or resumed session starts unpaused, so the host must send it again, and with two clients attached one client's pause applies to both. Acknowledged with an empty success; a CLI build where this is not yet enabled acknowledges and keeps generating, and an older CLI answers an unknown-subtype error.",
       "description_source": "binary",
       "source_url": null,
       "category": "control-protocol",
@@ -14086,12 +14363,13 @@
       "removed_in": null,
       "status": "active",
       "provenance": "binary",
-      "confidence": "low",
-      "description": "",
+      "confidence": "high",
+      "description": "@internal The service that hosts a session, or the VS Code panel, sends this when the tags picked for it change. They replace the ones the process has, and no turn starts. Answered with an error for a badly formed value, or where the session has neither a connection to the service nor a panel that offers tags.",
+      "description_source": "binary",
       "source_url": null,
       "category": "control-protocol",
       "family": "control_request",
-      "direction": null
+      "direction": "host_to_cli"
     },
     {
       "symbol": "side_question",
@@ -14622,7 +14900,7 @@
       "status": "active",
       "provenance": "binary",
       "confidence": "high",
-      "description": "Writes settings through the CLI's own writer. For localSettings, merges the given keys into the project's local settings file (canonical store root, gitignore upkeep, hardened write) and live-applies them — the same path /config uses; allowlist: outputStyle. For userSettings, takes effortLevel only and saves it as the default for the session's current model, under modelSettings as /effort saves it ('max' is session-only and is not written; the running session's level is not set here — send apply_flag_settings for that). Unlike apply_flag_settings, which only touches the session-scoped flag layer. Each file feeds hook and permission-rule loading, so each allowed key is a security decision. String values only (key deletion is not supported); refused on remote transports and in sessions whose --setting-sources exclude the target source.",
+      "description": "Writes settings through the CLI's own writer. For localSettings, merges the given keys into the project's local settings file (canonical store root, gitignore upkeep, hardened write) and live-applies them — the same path /config uses; allowlist: outputStyle. For userSettings, takes effortLevel only and saves it as the default for the session's current model, under modelSettings as /effort saves it ('max' is session-only and is not written; the running session's level is not set here — send apply_flag_settings for that). For projectConfig, takes hasClaudeMdExternalIncludesApproved only, as 'true' or 'false': the person's answer to whether instruction files from outside the project load. Unlike apply_flag_settings, which only touches the session-scoped flag layer. Each file feeds hook and permission-rule loading, so each allowed key is a security decision. String values only (key deletion is not supported); refused on remote transports and in sessions whose --setting-sources exclude the target source.",
       "description_source": "binary",
       "source_url": null,
       "category": "control-protocol",
@@ -15851,9 +16129,33 @@
       "category": "claude-code"
     },
     {
+      "symbol": "CLAUDE_AGENTS_RELAUNCH_CHOICES",
+      "type": "env_var",
+      "first_seen": "2.1.341",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
       "symbol": "CLAUDE_AGENTS_SELECT",
       "type": "env_var",
       "first_seen": "2.1.119",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
+      "symbol": "CLAUDE_AGENTS_SELECT_STILL_RUNNING",
+      "type": "env_var",
+      "first_seen": "2.1.345",
       "removed_in": null,
       "status": "needs_review",
       "provenance": "binary",
@@ -16223,6 +16525,18 @@
       "symbol": "CLAUDE_BG_LAUNCH_MODEL_REQUEST",
       "type": "env_var",
       "first_seen": "2.1.333",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
+      "symbol": "CLAUDE_BG_LEAD_JOB_DIR",
+      "type": "env_var",
+      "first_seen": "2.1.341",
       "removed_in": null,
       "status": "needs_review",
       "provenance": "binary",
@@ -16679,6 +16993,30 @@
       "category": "claude-code"
     },
     {
+      "symbol": "CLAUDE_CODE_ACCOUNT_AUTO_COMPACT_WINDOWS",
+      "type": "env_var",
+      "first_seen": "2.1.340",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
+      "symbol": "CLAUDE_CODE_ACCOUNT_CONTENT_VIA_SESSION",
+      "type": "env_var",
+      "first_seen": "2.1.339",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
       "symbol": "CLAUDE_CODE_ACCOUNT_TAGGED_ID",
       "type": "env_var",
       "first_seen": "2.1.76",
@@ -16768,6 +17106,18 @@
       "symbol": "CLAUDE_CODE_AGENT_PROGRESS_SUMMARIES",
       "type": "env_var",
       "first_seen": "2.1.296",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
+      "symbol": "CLAUDE_CODE_AGENT_PROXY_GH_API",
+      "type": "env_var",
+      "first_seen": "2.1.345",
       "removed_in": null,
       "status": "needs_review",
       "provenance": "binary",
@@ -16875,18 +17225,6 @@
       "category": "claude-code"
     },
     {
-      "symbol": "CLAUDE_CODE_AMBER_ASTROLABE",
-      "type": "env_var",
-      "first_seen": "2.1.217",
-      "removed_in": null,
-      "status": "needs_review",
-      "provenance": "binary",
-      "confidence": "medium",
-      "description": "",
-      "source_url": null,
-      "category": "claude-code"
-    },
-    {
       "symbol": "CLAUDE_CODE_API_BASE_URL",
       "type": "env_var",
       "first_seen": "2.1.8",
@@ -16927,6 +17265,18 @@
       "symbol": "CLAUDE_CODE_APPEND_PROMPT_HEAD",
       "type": "env_var",
       "first_seen": "2.1.284",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
+      "symbol": "CLAUDE_CODE_ARGS_FROM_ENV",
+      "type": "env_var",
+      "first_seen": "2.1.341",
       "removed_in": null,
       "status": "needs_review",
       "provenance": "binary",
@@ -17251,30 +17601,6 @@
       "category": "claude-code"
     },
     {
-      "symbol": "CLAUDE_CODE_ARTIFACT_PREVIEW",
-      "type": "env_var",
-      "first_seen": "2.1.247",
-      "removed_in": null,
-      "status": "needs_review",
-      "provenance": "binary",
-      "confidence": "medium",
-      "description": "",
-      "source_url": null,
-      "category": "claude-code"
-    },
-    {
-      "symbol": "CLAUDE_CODE_ARTIFACT_PREVIEW_EMULATOR",
-      "type": "env_var",
-      "first_seen": "2.1.292",
-      "removed_in": null,
-      "status": "needs_review",
-      "provenance": "binary",
-      "confidence": "medium",
-      "description": "",
-      "source_url": null,
-      "category": "claude-code"
-    },
-    {
       "symbol": "CLAUDE_CODE_ARTIFACT_PUBLISH_EDITS",
       "type": "env_var",
       "first_seen": "2.1.299",
@@ -17303,18 +17629,6 @@
       "symbol": "CLAUDE_CODE_ARTIFACT_REPL",
       "type": "env_var",
       "first_seen": "2.1.269",
-      "removed_in": null,
-      "status": "needs_review",
-      "provenance": "binary",
-      "confidence": "medium",
-      "description": "",
-      "source_url": null,
-      "category": "claude-code"
-    },
-    {
-      "symbol": "CLAUDE_CODE_ARTIFACT_ROOM",
-      "type": "env_var",
-      "first_seen": "2.1.238",
       "removed_in": null,
       "status": "needs_review",
       "provenance": "binary",
@@ -17705,18 +18019,6 @@
       "category": "claude-code"
     },
     {
-      "symbol": "CLAUDE_CODE_BASALT_COVE",
-      "type": "env_var",
-      "first_seen": "2.1.205",
-      "removed_in": null,
-      "status": "needs_review",
-      "provenance": "binary",
-      "confidence": "medium",
-      "description": "",
-      "source_url": null,
-      "category": "claude-code"
-    },
-    {
       "symbol": "CLAUDE_CODE_BASE_REF",
       "type": "env_var",
       "first_seen": "2.1.16",
@@ -17818,6 +18120,18 @@
       "symbol": "CLAUDE_CODE_BISON_CAIRN",
       "type": "env_var",
       "first_seen": "2.1.217",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
+      "symbol": "CLAUDE_CODE_BLANK_LAUNCH_ENV",
+      "type": "env_var",
+      "first_seen": "2.1.341",
       "removed_in": null,
       "status": "needs_review",
       "provenance": "binary",
@@ -18225,6 +18539,18 @@
       "category": "claude-code"
     },
     {
+      "symbol": "CLAUDE_CODE_CCR_OWN_TURNS",
+      "type": "env_var",
+      "first_seen": "2.1.345",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
       "symbol": "CLAUDE_CODE_CCR_REQUESTS_BY_FETCH",
       "type": "env_var",
       "first_seen": "2.1.321",
@@ -18443,18 +18769,6 @@
       "description": "Passphrase for encrypted CLAUDE_CODE_CLIENT_KEY (optional)",
       "description_source": "docs",
       "source_url": "https://code.claude.com/docs/en/env-vars.md",
-      "category": "claude-code"
-    },
-    {
-      "symbol": "CLAUDE_CODE_COLD_COMPACT",
-      "type": "env_var",
-      "first_seen": "2.1.124",
-      "removed_in": null,
-      "status": "needs_review",
-      "provenance": "binary",
-      "confidence": "medium",
-      "description": "",
-      "source_url": null,
       "category": "claude-code"
     },
     {
@@ -18835,6 +19149,18 @@
       "category": "claude-code"
     },
     {
+      "symbol": "CLAUDE_CODE_DESKTOP_CLOUD_READ",
+      "type": "env_var",
+      "first_seen": "2.1.345",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
       "symbol": "CLAUDE_CODE_DESKTOP_CONNECTOR_NAMES",
       "type": "env_var",
       "first_seen": "2.1.310",
@@ -18958,6 +19284,18 @@
       "symbol": "CLAUDE_CODE_DIFF_COPY_ROOT",
       "type": "env_var",
       "first_seen": "2.1.307",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
+      "symbol": "CLAUDE_CODE_DIM_BEHIND_DIALOGS",
+      "type": "env_var",
+      "first_seen": "2.1.346",
       "removed_in": null,
       "status": "needs_review",
       "provenance": "binary",
@@ -19524,6 +19862,18 @@
       "description": "Set to `1` to remove built-in commit and PR workflow instructions and the git status snapshot from Claude's context. Useful when using your own git workflow skills. Takes precedence over the `includeGitInstructions` setting when set",
       "description_source": "docs",
       "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
+      "category": "claude-code"
+    },
+    {
+      "symbol": "CLAUDE_CODE_DISABLE_GIT_REPLY_CHECK",
+      "type": "env_var",
+      "first_seen": "2.1.345",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
       "category": "claude-code"
     },
     {
@@ -20235,6 +20585,18 @@
       "category": "claude-code"
     },
     {
+      "symbol": "CLAUDE_CODE_DISABLE_STARTUP_TOKEN_ASK",
+      "type": "env_var",
+      "first_seen": "2.1.341",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
       "symbol": "CLAUDE_CODE_DISABLE_STARTUP_WORK_GATE",
       "type": "env_var",
       "first_seen": "2.1.281",
@@ -20722,6 +21084,18 @@
       "category": "claude-code"
     },
     {
+      "symbol": "CLAUDE_CODE_ENABLE_BG_SHELL_PRESSURE_REAP",
+      "type": "env_var",
+      "first_seen": "2.1.340",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
       "symbol": "CLAUDE_CODE_ENABLE_CFC",
       "type": "env_var",
       "first_seen": "2.0.71",
@@ -21153,6 +21527,18 @@
       "category": "claude-code"
     },
     {
+      "symbol": "CLAUDE_CODE_EVAL_REVIEW",
+      "type": "env_var",
+      "first_seen": "2.1.346",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
       "symbol": "CLAUDE_CODE_EVEN_MORE_DANGEROUSLY_SKIP_PERMISSIONS",
       "type": "env_var",
       "first_seen": "2.1.311",
@@ -21188,6 +21574,18 @@
       "description": "Time in milliseconds to wait after the query loop becomes idle before automatically exiting. Useful for automated workflows and scripts using SDK mode",
       "description_source": "docs",
       "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
+      "category": "claude-code"
+    },
+    {
+      "symbol": "CLAUDE_CODE_EXIT_CAUSE_ON_STDERR",
+      "type": "env_var",
+      "first_seen": "2.1.346",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
       "category": "claude-code"
     },
     {
@@ -21375,18 +21773,6 @@
       "category": "claude-code"
     },
     {
-      "symbol": "CLAUDE_CODE_FIRST_CALL_THINKING_TITLES",
-      "type": "env_var",
-      "first_seen": "2.1.326",
-      "removed_in": null,
-      "status": "needs_review",
-      "provenance": "binary",
-      "confidence": "medium",
-      "description": "",
-      "source_url": null,
-      "category": "claude-code"
-    },
-    {
       "symbol": "CLAUDE_CODE_FIZZY_GROVE",
       "type": "env_var",
       "first_seen": "2.1.317",
@@ -21459,18 +21845,6 @@
       "category": "claude-code"
     },
     {
-      "symbol": "CLAUDE_CODE_FORCE_EVALUATE_MEMORY",
-      "type": "env_var",
-      "first_seen": "2.1.160",
-      "removed_in": null,
-      "status": "needs_review",
-      "provenance": "binary",
-      "confidence": "medium",
-      "description": "",
-      "source_url": null,
-      "category": "claude-code"
-    },
-    {
       "symbol": "CLAUDE_CODE_FORCE_FULLSCREEN_UPSELL",
       "type": "env_var",
       "first_seen": "2.1.110",
@@ -21498,6 +21872,18 @@
       "symbol": "CLAUDE_CODE_FORCE_MID_CONVERSATION_SYSTEM",
       "type": "env_var",
       "first_seen": "2.1.154",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
+      "symbol": "CLAUDE_CODE_FORCE_PROMPT_REFRESH_VERSION",
+      "type": "env_var",
+      "first_seen": "2.1.339",
       "removed_in": null,
       "status": "needs_review",
       "provenance": "binary",
@@ -21583,6 +21969,18 @@
       "category": "claude-code"
     },
     {
+      "symbol": "CLAUDE_CODE_FORK_EACH_MESSAGE",
+      "type": "env_var",
+      "first_seen": "2.1.340",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
       "symbol": "CLAUDE_CODE_FORK_SUBAGENT",
       "type": "env_var",
       "first_seen": "2.1.117",
@@ -21612,6 +22010,18 @@
       "symbol": "CLAUDE_CODE_FORWARD_USER_INTENT",
       "type": "env_var",
       "first_seen": "2.1.260",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
+      "symbol": "CLAUDE_CODE_FRAME",
+      "type": "env_var",
+      "first_seen": "2.1.160",
       "removed_in": null,
       "status": "needs_review",
       "provenance": "binary",
@@ -21818,18 +22228,6 @@
       "description": "How many minutes background work can keep an active goal waiting before Claude Code asks Claude to check on it. Default `30`. Set `0` to turn check-ins off. Give whole minutes in plain digits, at most `10080`, which is one week. Claude Code treats any other value as unset and uses the default. Requires Claude Code v2.1.234 or later",
       "description_source": "docs",
       "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
-      "category": "claude-code"
-    },
-    {
-      "symbol": "CLAUDE_CODE_GORSE_PLOVER",
-      "type": "env_var",
-      "first_seen": "2.1.218",
-      "removed_in": null,
-      "status": "needs_review",
-      "provenance": "binary",
-      "confidence": "medium",
-      "description": "",
-      "source_url": null,
       "category": "claude-code"
     },
     {
@@ -22075,6 +22473,18 @@
       "category": "claude-code"
     },
     {
+      "symbol": "CLAUDE_CODE_HORIZONTAL_SCROLL",
+      "type": "env_var",
+      "first_seen": "2.1.346",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
       "symbol": "CLAUDE_CODE_HOSTED_DESKTOP",
       "type": "env_var",
       "first_seen": "2.1.290",
@@ -22147,6 +22557,18 @@
       "category": "claude-code"
     },
     {
+      "symbol": "CLAUDE_CODE_HOST_AUTO_COMPACT_WINDOW",
+      "type": "env_var",
+      "first_seen": "2.1.340",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
       "symbol": "CLAUDE_CODE_HOST_CHECKED_FOLDER",
       "type": "env_var",
       "first_seen": "2.1.328",
@@ -22207,9 +22629,33 @@
       "category": "claude-code"
     },
     {
+      "symbol": "CLAUDE_CODE_HOST_GUARDS_SETUP_TERMINAL",
+      "type": "env_var",
+      "first_seen": "2.1.339",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
       "symbol": "CLAUDE_CODE_HOST_HONORS_DEFAULT_TO_NO_IN_DIFF",
       "type": "env_var",
       "first_seen": "2.1.337",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
+      "symbol": "CLAUDE_CODE_HOST_KEEPS_PROJECT_CONFIG",
+      "type": "env_var",
+      "first_seen": "2.1.341",
       "removed_in": null,
       "status": "needs_review",
       "provenance": "binary",
@@ -22234,6 +22680,18 @@
       "symbol": "CLAUDE_CODE_HOST_KEPT_ENV",
       "type": "env_var",
       "first_seen": "2.1.333",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
+      "symbol": "CLAUDE_CODE_HOST_LANGUAGE",
+      "type": "env_var",
+      "first_seen": "2.1.340",
       "removed_in": null,
       "status": "needs_review",
       "provenance": "binary",
@@ -22571,6 +23029,18 @@
       "category": "claude-code"
     },
     {
+      "symbol": "CLAUDE_CODE_IMAGE_THUMBNAILS",
+      "type": "env_var",
+      "first_seen": "2.1.346",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
       "symbol": "CLAUDE_CODE_INCLUDE_PARTIAL_MESSAGES",
       "type": "env_var",
       "first_seen": "2.1.32",
@@ -22610,6 +23080,18 @@
       "symbol": "CLAUDE_CODE_INLINE_TOOLS",
       "type": "env_var",
       "first_seen": "2.1.280",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
+      "symbol": "CLAUDE_CODE_INPUT_WAITS_FOR_AUTO_MODE",
+      "type": "env_var",
+      "first_seen": "2.1.345",
       "removed_in": null,
       "status": "needs_review",
       "provenance": "binary",
@@ -22778,6 +23260,18 @@
       "symbol": "CLAUDE_CODE_LEGACY_BUNDLE",
       "type": "env_var",
       "first_seen": "2.1.242",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
+      "symbol": "CLAUDE_CODE_LINEN_TAMARACK",
+      "type": "env_var",
+      "first_seen": "2.1.346",
       "removed_in": null,
       "status": "needs_review",
       "provenance": "binary",
@@ -23293,6 +23787,18 @@
       "category": "claude-code"
     },
     {
+      "symbol": "CLAUDE_CODE_MCP_SERVE_START_REPOS",
+      "type": "env_var",
+      "first_seen": "2.1.345",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
       "symbol": "CLAUDE_CODE_MCP_SERVE_TOOL_OUTPUT",
       "type": "env_var",
       "first_seen": "2.1.295",
@@ -23563,9 +24069,33 @@
       "category": "claude-code"
     },
     {
+      "symbol": "CLAUDE_CODE_NEW_PAINTER",
+      "type": "env_var",
+      "first_seen": "2.1.341",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
       "symbol": "CLAUDE_CODE_NEW_RENDERER",
       "type": "env_var",
       "first_seen": "2.1.326",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
+      "symbol": "CLAUDE_CODE_NEW_VIRTUAL_LIST",
+      "type": "env_var",
+      "first_seen": "2.1.341",
       "removed_in": null,
       "status": "needs_review",
       "provenance": "binary",
@@ -23749,6 +24279,18 @@
       "category": "claude-code"
     },
     {
+      "symbol": "CLAUDE_CODE_OPENING_SYSTEM_TURN_IN_SYSTEM",
+      "type": "env_var",
+      "first_seen": "2.1.340",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
       "symbol": "CLAUDE_CODE_OPUS_4_6_FAST_MODE_OVERRIDE",
       "type": "env_var",
       "first_seen": "2.1.140",
@@ -23903,6 +24445,18 @@
       "category": "claude-code"
     },
     {
+      "symbol": "CLAUDE_CODE_OWN_APPENDED_PROMPT",
+      "type": "env_var",
+      "first_seen": "2.1.340",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
       "symbol": "CLAUDE_CODE_PACKAGE_MANAGER_AUTO_UPDATE",
       "type": "env_var",
       "first_seen": "2.1.129",
@@ -23913,6 +24467,18 @@
       "description": "Set to `1` to let Claude Code run your package manager's upgrade command in the background when a new version is available. Applies to Homebrew and WinGet installations. Other package managers continue to show the upgrade command without running it. See Auto updates",
       "description_source": "docs",
       "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
+      "category": "claude-code"
+    },
+    {
+      "symbol": "CLAUDE_CODE_PANE_FOLDER_HASH",
+      "type": "env_var",
+      "first_seen": "2.1.339",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
       "category": "claude-code"
     },
     {
@@ -23943,6 +24509,18 @@
       "symbol": "CLAUDE_CODE_PARKED_STOP_RETIRES",
       "type": "env_var",
       "first_seen": "2.1.239",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
+      "symbol": "CLAUDE_CODE_PARKED_WAITS_FOR_PERSON",
+      "type": "env_var",
+      "first_seen": "2.1.341",
       "removed_in": null,
       "status": "needs_review",
       "provenance": "binary",
@@ -24010,6 +24588,18 @@
       "description": "Set to `1` to enable Perforce-aware write protection. When set, Edit, Write, and NotebookEdit fail with a `p4 edit <file>` hint if the target file lacks the owner-write bit, which Perforce clears on synced files until `p4 edit` opens them. This prevents Claude Code from bypassing Perforce change tracking",
       "description_source": "docs",
       "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
+      "category": "claude-code"
+    },
+    {
+      "symbol": "CLAUDE_CODE_PERMISSION_ASKS_REACH_PERSON",
+      "type": "env_var",
+      "first_seen": "2.1.340",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
       "category": "claude-code"
     },
     {
@@ -24518,6 +25108,18 @@
       "symbol": "CLAUDE_CODE_PROJECTS_SESSION",
       "type": "env_var",
       "first_seen": "2.1.282",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
+      "symbol": "CLAUDE_CODE_PROJECT_CLIENT_DATA",
+      "type": "env_var",
+      "first_seen": "2.1.346",
       "removed_in": null,
       "status": "needs_review",
       "provenance": "binary",
@@ -25142,6 +25744,18 @@
       "category": "claude-code"
     },
     {
+      "symbol": "CLAUDE_CODE_REMOTE_TOOLS_LINKED_MACHINE",
+      "type": "env_var",
+      "first_seen": "2.1.339",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
       "symbol": "CLAUDE_CODE_REMOTE_TOOLS_MCP_ONLY",
       "type": "env_var",
       "first_seen": "2.1.335",
@@ -25217,6 +25831,18 @@
       "symbol": "CLAUDE_CODE_REPORT_REPO_PROVENANCE",
       "type": "env_var",
       "first_seen": "2.1.329",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
+      "symbol": "CLAUDE_CODE_REPOSITORY_HOOKS_IN_CHECKOUT",
+      "type": "env_var",
+      "first_seen": "2.1.340",
       "removed_in": null,
       "status": "needs_review",
       "provenance": "binary",
@@ -25472,6 +26098,18 @@
       "category": "claude-code"
     },
     {
+      "symbol": "CLAUDE_CODE_RESUME_TRANSCRIPT_PATH",
+      "type": "env_var",
+      "first_seen": "2.1.346",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
       "symbol": "CLAUDE_CODE_RETRY_WATCHDOG",
       "type": "env_var",
       "first_seen": "2.1.116",
@@ -25576,11 +26214,10 @@
       "symbol": "CLAUDE_CODE_RUNNER_FORWARDER_ORIGIN",
       "type": "env_var",
       "first_seen": "2.1.339",
-      "first_seen_estimated": true,
       "removed_in": null,
       "status": "active",
       "provenance": "changelog",
-      "confidence": "medium",
+      "confidence": "high",
       "description": "When set, the address of the runner's proxy-authorization listener. If your wrapper rebuilds the child's environment, carry this variable over. Requires v2.1.339 or later on the runner and child.",
       "description_source": "docs",
       "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
@@ -25725,6 +26362,18 @@
       "symbol": "CLAUDE_CODE_SDK_HAS_OAUTH_REFRESH",
       "type": "env_var",
       "first_seen": "2.1.101",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
+      "symbol": "CLAUDE_CODE_SDK_HAS_QUIET_SESSIONS_ASK",
+      "type": "env_var",
+      "first_seen": "2.1.340",
       "removed_in": null,
       "status": "needs_review",
       "provenance": "binary",
@@ -25954,6 +26603,18 @@
       "category": "claude-code"
     },
     {
+      "symbol": "CLAUDE_CODE_SESSION_OWNER",
+      "type": "env_var",
+      "first_seen": "2.1.341",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
       "symbol": "CLAUDE_CODE_SESSION_START_ANNOUNCEMENTS_BEFORE_PROMPT",
       "type": "env_var",
       "first_seen": "2.1.277",
@@ -26031,6 +26692,30 @@
       "symbol": "CLAUDE_CODE_SIDE_CHAT",
       "type": "env_var",
       "first_seen": "2.1.333",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
+      "symbol": "CLAUDE_CODE_SIGNED_CALLS",
+      "type": "env_var",
+      "first_seen": "2.1.345",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
+      "symbol": "CLAUDE_CODE_SIGNED_CALLS_NO_ONE_TO_ASK",
+      "type": "env_var",
+      "first_seen": "2.1.345",
       "removed_in": null,
       "status": "needs_review",
       "provenance": "binary",
@@ -26339,6 +27024,18 @@
       "category": "claude-code"
     },
     {
+      "symbol": "CLAUDE_CODE_SKIP_PROFILE",
+      "type": "env_var",
+      "first_seen": "2.1.345",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
       "symbol": "CLAUDE_CODE_SKIP_PROJECT_BACKFILL",
       "type": "env_var",
       "first_seen": "2.1.160",
@@ -26512,6 +27209,18 @@
       "symbol": "CLAUDE_CODE_SPEND_TAGS",
       "type": "env_var",
       "first_seen": "2.1.336",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
+      "symbol": "CLAUDE_CODE_SPEND_TAGS_ORGANIZATION",
+      "type": "env_var",
+      "first_seen": "2.1.341",
       "removed_in": null,
       "status": "needs_review",
       "provenance": "binary",
@@ -26703,6 +27412,18 @@
       "category": "claude-code"
     },
     {
+      "symbol": "CLAUDE_CODE_STREAM_SUBAGENT_TOOL_INPUT",
+      "type": "env_var",
+      "first_seen": "2.1.340",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
       "symbol": "CLAUDE_CODE_STREAM_TIMER_SLACK_MS",
       "type": "env_var",
       "first_seen": "2.1.318",
@@ -26725,18 +27446,6 @@
       "description": "Set to `1` to flag more of the `-c` scripts that Claude Code can't check, including ones that name neither `rm` nor `rmdir`. Set it in the environment that launches Claude Code, not a settings `env` block. Has no effect when `CLAUDE_CODE_DISABLE_INLINE_SHELL_RM_PROMPT` is `1`. Requires Claude Code v2.1.299 or later",
       "description_source": "docs",
       "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
-      "category": "claude-code"
-    },
-    {
-      "symbol": "CLAUDE_CODE_SUBAGENT_CACHE_EVICT",
-      "type": "env_var",
-      "first_seen": "2.1.198",
-      "removed_in": null,
-      "status": "needs_review",
-      "provenance": "binary",
-      "confidence": "medium",
-      "description": "",
-      "source_url": null,
       "category": "claude-code"
     },
     {
@@ -27610,6 +28319,18 @@
       "category": "claude-code"
     },
     {
+      "symbol": "CLAUDE_CODE_USAGE_HOURLY",
+      "type": "env_var",
+      "first_seen": "2.1.341",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
       "symbol": "CLAUDE_CODE_USER_DELEGATED_SESSION",
       "type": "env_var",
       "first_seen": "2.1.323",
@@ -27874,6 +28595,18 @@
       "symbol": "CLAUDE_CODE_VOICE_FORWARD_INTERIMS_TYPED",
       "type": "env_var",
       "first_seen": "2.1.141",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
+      "symbol": "CLAUDE_CODE_WAIT_FOR_MANAGED_PLUGINS",
+      "type": "env_var",
+      "first_seen": "2.1.346",
       "removed_in": null,
       "status": "needs_review",
       "provenance": "binary",
@@ -28180,6 +28913,18 @@
       "category": "claude-code"
     },
     {
+      "symbol": "CLAUDE_CODE_WORKFLOW_RESEND_STALLED",
+      "type": "env_var",
+      "first_seen": "2.1.345",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
       "symbol": "CLAUDE_CODE_WORKFLOW_SIZE_WARNING_AGENTS",
       "type": "env_var",
       "first_seen": "2.1.203",
@@ -28239,6 +28984,18 @@
       "description": "Set to `1` to show, above the prompt, a line for each of the last three checks the You should know mod made in this session. Use it to confirm the mod is checking when no notes appear. Requires Claude Code v2.1.287 or later",
       "description_source": "docs",
       "source_url": "https://code.claude.com/docs/en/env-vars.md",
+      "category": "claude-code"
+    },
+    {
+      "symbol": "CLAUDE_CODE_ZSTD_REQUEST_BODIES",
+      "type": "env_var",
+      "first_seen": "2.1.341",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
       "category": "claude-code"
     },
     {
@@ -28927,9 +29684,69 @@
       "category": "claude-code"
     },
     {
+      "symbol": "CLAUDE_RUNNER_DENY_READ_FILE",
+      "type": "env_var",
+      "first_seen": "2.1.339",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
+      "symbol": "CLAUDE_RUNNER_DENY_READ_IN_SANDBOX",
+      "type": "env_var",
+      "first_seen": "2.1.339",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
+      "symbol": "CLAUDE_RUNNER_DENY_READ_REAL_FILE",
+      "type": "env_var",
+      "first_seen": "2.1.339",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
+      "symbol": "CLAUDE_RUNNER_DENY_WRITE_FOLDERS",
+      "type": "env_var",
+      "first_seen": "2.1.345",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
       "symbol": "CLAUDE_RUNNER_DISABLE_AWAITING_ACTION_OVERRIDE",
       "type": "env_var",
       "first_seen": "2.1.200",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
+      "symbol": "CLAUDE_RUNNER_DISABLE_GIT_REPLY_CHECK",
+      "type": "env_var",
+      "first_seen": "2.1.341",
       "removed_in": null,
       "status": "needs_review",
       "provenance": "binary",
@@ -29015,6 +29832,18 @@
       "category": "claude-code"
     },
     {
+      "symbol": "CLAUDE_RUNNER_GIT_HELPER",
+      "type": "env_var",
+      "first_seen": "2.1.341",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
       "symbol": "CLAUDE_RUNNER_GIT_MOUNT_URL",
       "type": "env_var",
       "first_seen": "2.1.224",
@@ -29027,9 +29856,33 @@
       "category": "claude-code"
     },
     {
+      "symbol": "CLAUDE_RUNNER_GIT_REPLY_CHECK_SAID",
+      "type": "env_var",
+      "first_seen": "2.1.341",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
       "symbol": "CLAUDE_RUNNER_HOST_DISABLES_AUTO_MODE",
       "type": "env_var",
       "first_seen": "2.1.333",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
+      "symbol": "CLAUDE_RUNNER_NO_REPOSITORY_FOLDER",
+      "type": "env_var",
+      "first_seen": "2.1.341",
       "removed_in": null,
       "status": "needs_review",
       "provenance": "binary",
@@ -29113,6 +29966,18 @@
       "description": "URL of the session's first git source, for routing to a runner with that repository pre-warmed. Empty when the session has no git sources.",
       "description_source": "docs",
       "source_url": "https://code.claude.com/docs/en/self-hosted-environments-configuration.md",
+      "category": "claude-code"
+    },
+    {
+      "symbol": "CLAUDE_RUNNER_PROJECT_SETTINGS",
+      "type": "env_var",
+      "first_seen": "2.1.340",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
       "category": "claude-code"
     },
     {
@@ -29307,6 +30172,18 @@
       "category": "claude-code"
     },
     {
+      "symbol": "CLAUDE_SESSION_IDENTITY_TOKEN_FILE",
+      "type": "env_var",
+      "first_seen": "2.1.340",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
       "symbol": "CLAUDE_SESSION_INGRESS_TOKEN_FILE",
       "type": "env_var",
       "first_seen": "2.1.83",
@@ -29489,18 +30366,6 @@
       "description": "",
       "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "cloud"
-    },
-    {
-      "symbol": "COMPUTER_USE_SWIFT_NODE_PATH",
-      "type": "env_var",
-      "first_seen": "2.1.84",
-      "removed_in": null,
-      "status": "needs_review",
-      "provenance": "binary",
-      "confidence": "medium",
-      "description": "",
-      "source_url": null,
-      "category": "other"
     },
     {
       "symbol": "DEBUG",
@@ -30753,6 +31618,19 @@
       "category": "telemetry"
     },
     {
+      "symbol": "OTEL_LOG_SYSTEM_PROMPTS",
+      "type": "env_var",
+      "first_seen": "2.1.346",
+      "removed_in": null,
+      "status": "active",
+      "provenance": "changelog",
+      "confidence": "high",
+      "description": "Added `OTEL_LOG_SYSTEM_PROMPTS`, which puts custom and appended system prompts on OpenTelemetry trace spans in terminal and SDK sessions; off by default",
+      "description_source": "changelog",
+      "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
+      "category": "telemetry"
+    },
+    {
       "symbol": "OTEL_LOG_TOOL_CONTENT",
       "type": "env_var",
       "first_seen": "2.0.18",
@@ -31561,18 +32439,6 @@
       "description": "",
       "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "other"
-    },
-    {
-      "symbol": "USE_API_CONTEXT_MANAGEMENT",
-      "type": "env_var",
-      "first_seen": "1.0.71",
-      "removed_in": null,
-      "status": "needs_review",
-      "provenance": "binary",
-      "confidence": "medium",
-      "description": "",
-      "source_url": null,
-      "category": "claude-code"
     },
     {
       "symbol": "USE_BUILTIN_RIPGREP",
@@ -33583,6 +34449,18 @@
       "category": "mods"
     },
     {
+      "symbol": "$.command.draft",
+      "type": "mod_method",
+      "first_seen": "2.1.340",
+      "removed_in": null,
+      "status": "active",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "mods"
+    },
+    {
       "symbol": "$.command.list",
       "type": "mod_method",
       "first_seen": "2.1.265",
@@ -34869,6 +35747,18 @@
       "category": "mods"
     },
     {
+      "symbol": "$.ui.spread",
+      "type": "mod_method",
+      "first_seen": "2.1.345",
+      "removed_in": null,
+      "status": "active",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "mods"
+    },
+    {
       "symbol": "$.ui.status",
       "type": "mod_method",
       "first_seen": "2.1.242",
@@ -35167,6 +36057,18 @@
       "confidence": "high",
       "description": "",
       "source_url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "category": "mods"
+    },
+    {
+      "symbol": "Mascot",
+      "type": "mod_render_site",
+      "first_seen": "2.1.345",
+      "removed_in": null,
+      "status": "active",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
       "category": "mods"
     },
     {
