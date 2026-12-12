@@ -36,7 +36,8 @@ from .shapes import Code, Helpers, norm
 ENV_NAME = re.compile(r"[A-Z][A-Z0-9_]{2,}")
 GETTER = re.compile(r"rax, qword ptr \[r13 ([-+]) (0x[0-9a-f]+)\]")
 SLOT = re.compile(r"qword ptr \[r13 ([-+]) (0x[0-9a-f]+)\]")
-STACK = re.compile(r"qword ptr \[(rsp|rbp)[^\]]*\]")
+# A stack slot, of any width. The address text is the key, so a write of any width replaces it.
+STACK = re.compile(r"(?:\w+ ptr )?(\[(?:rsp|rbp)[^\]]*\])")
 # "mov [r13+D],R": REX 49 or 4d, 89, a modrm byte with mod 10 and rm 101.
 SLOT_STORE = re.compile(rb"(?s)([\x49\x4d])\x89([\x85\x8d\x95\x9d\xa5\xad\xb5\xbd])(....)")
 PROLOGUE = re.compile(rb"\x55\x48\x89\xe5")
@@ -134,9 +135,12 @@ class EnvRegistry:
         if ", " not in ops or mn in ("cmp", "test"):
             return
         dst, src = ops.split(", ", 1)
-        if mn == "mov" and STACK.fullmatch(dst):
-            if norm(src) in val:
-                val[dst] = val[norm(src)]
+        ds = STACK.fullmatch(dst)
+        if ds:
+            # Any write replaces the slot. Only a move of a known register keeps a value.
+            val.pop(ds.group(1), None)
+            if mn == "mov" and norm(src) in val:
+                val[ds.group(1)] = val[norm(src)]
             return
         if dst.startswith(("qword", "dword", "byte", "word")):
             return
@@ -146,8 +150,9 @@ class EnvRegistry:
             if ms:
                 val[dst] = "M:" + ("-" if ms.group(1) == "-" else "") + ms.group(2)
                 return
-            if STACK.fullmatch(src):
-                val[dst] = val.get(src, "?stack")
+            ss = STACK.fullmatch(src)
+            if ss:
+                val[dst] = val.get(ss.group(1), "?stack")
                 return
             if norm(src) in val:
                 val[dst] = val[norm(src)]
@@ -158,7 +163,14 @@ class EnvRegistry:
         """The closure ids created in the bytes before an allocation, in order."""
         lo = alloc - self.code.va - CREATE_WINDOW
         window = self.code.bytes[lo : alloc - self.code.va]
-        return [struct.unpack("<I", m.group(1))[0] for m in CREATE.finditer(window)]
+        out = []
+        for m in CREATE.finditer(window):
+            at = alloc - CREATE_WINDOW + m.end()
+            target = at + 4 + struct.unpack("<i", window[m.end() : m.end() + 4])[0]
+            # Only a call to a closure creator creates one. A string loader also takes edi.
+            if target in self.h.closure or target in self.h.capture_closure:
+                out.append(struct.unpack("<I", m.group(1))[0])
+        return out
 
     def types(self) -> dict[str, str]:
         """Each registry entry -> its declared type."""

@@ -69,6 +69,15 @@ def build(shared=SHARED, fresh=True, others=True):
     a.emit(load("rcx", shared[3]))
     a.call(KEEP)
     a.emit(b"\x48\x83\xf9\x00" + store("rcx", key("VIA_KEEP")))
+    # A stack slot that a later write replaces, by an immediate or with another width.
+    for name, overwrite in (
+        ("STACK_IMMEDIATE", b"\x48\xc7\x45\xf0\x00\x00\x00\x00"),
+        ("STACK_DWORD", b"\xc7\x45\xf0\x00\x00\x00\x00"),
+        ("STACK_UNKNOWN", b"\x48\x89\x5d\xf0"),
+        ("STACK_ADD", b"\x48\x01\x4d\xf0"),
+    ):
+        a.emit(load("rcx", shared[1]) + b"\x48\x89\x4d\xf0" + overwrite)
+        a.emit(b"\x48\x8b\x55\xf0" + store("rdx", key(name)))
     # A value that goes through memory is not followed.
     a.emit(load("rcx", shared[0]) + b"\x48\x89\x08\x48\x8b\x10" + store("rdx", key("VIA_MEMORY")))
     # A call that may change every caller-saved register.
@@ -87,6 +96,9 @@ def build(shared=SHARED, fresh=True, others=True):
         ):
             a.create(inner, between)
             a.create(WRAP)
+            # A string loader also takes an id in edi. It creates no closure.
+            a.emit(b"\xbf\x05\x00\x00\x00")
+            a.call(LOADER)
             a.call(ALLOC)
             a.emit(store("rax", key(name)))
     # An allocation without the wrapper, and one where the wrapper is the only closure. Both
@@ -123,7 +135,7 @@ def registry(monkeypatch, code_and_getters=None, extra=()):
         SimpleNamespace(
             bytes=code, va=VA, disasm=lambda s, n: md.disasm(code[s - VA : s - VA + n], s)
         ),
-        SimpleNamespace(loadreg={LOADER: "rax"}, alloc={ALLOC: "rax"}),
+        SimpleNamespace(alloc={ALLOC: "rax"}, closure={CREATOR: "rax"}, capture_closure={}),
         lambda t: {"rax"} if t == KEEP else None,
     )
 
