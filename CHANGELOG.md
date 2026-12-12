@@ -22,8 +22,8 @@ change instead. Check this file, not `schema-version.json`, to find out what is 
 
 - **Releases from 2.1.339 on.** These releases ship as native builds. The binary lane
   did not read them, so their new names were missing. A new reader for native builds now
-  adds the names that are new in those releases, for every symbol type. It also records a
-  removal when the raw text of three later releases does not hold the name.
+  adds the names that are new in those releases, for every symbol type. If the raw text of
+  three later releases does not hold a name, it also records that name as removed.
 
 - **Env vars that the binary reads through a variable or a helper.** The binary lane
   now resolves these reads by scope:
