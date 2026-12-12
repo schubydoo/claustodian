@@ -25,6 +25,10 @@ change instead. Check this file, not `schema-version.json`, to find out what is 
   adds the names that are new in those releases, for every symbol type. If the raw text of
   three later releases does not hold a name, it also records that name as removed.
 
+- **Env vars that a native build reads through a string variable.** The reader for native
+  builds now finds these reads too. This adds `CLAUDE_CODE_REPOSITORY_CHOSE_ROUTE` from
+  2.1.345 and `CLAUDE_CODE_OWN_RESTART` from 2.1.346.
+
 - **Env vars that the binary reads through a variable or a helper.** The binary lane
   now resolves these reads by scope:
   - a key in a string constant, also a constant that another chunk exports

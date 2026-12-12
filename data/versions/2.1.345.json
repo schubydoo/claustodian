@@ -25724,6 +25724,18 @@
       "category": "claude-code"
     },
     {
+      "symbol": "CLAUDE_CODE_REPOSITORY_CHOSE_ROUTE",
+      "type": "env_var",
+      "first_seen": "2.1.345",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
       "symbol": "CLAUDE_CODE_REPOSITORY_HOOKS_IN_CHECKOUT",
       "type": "env_var",
       "first_seen": "2.1.340",

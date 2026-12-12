@@ -24464,6 +24464,18 @@
       "category": "claude-code"
     },
     {
+      "symbol": "CLAUDE_CODE_OWN_RESTART",
+      "type": "env_var",
+      "first_seen": "2.1.346",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
       "symbol": "CLAUDE_CODE_PACKAGE_MANAGER_AUTO_UPDATE",
       "type": "env_var",
       "first_seen": "2.1.129",
@@ -25838,6 +25850,18 @@
       "symbol": "CLAUDE_CODE_REPORT_REPO_PROVENANCE",
       "type": "env_var",
       "first_seen": "2.1.329",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
+      "symbol": "CLAUDE_CODE_REPOSITORY_CHOSE_ROUTE",
+      "type": "env_var",
+      "first_seen": "2.1.345",
       "removed_in": null,
       "status": "needs_review",
       "provenance": "binary",
