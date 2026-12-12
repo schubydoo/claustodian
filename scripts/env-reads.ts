@@ -117,8 +117,36 @@ export function collectEnvReadNames(program: Node): EnvReadEvidence {
   const declared: { name: string; fn: Node; scope: Scope }[] = [];
   const params: { fn: Node; index: number; name: string; scope: Scope }[] = [];
   const writes = new Set<Node>();
+  const initialized: { name: string; scope: Scope }[] = [];
+  /** Marks what an assignment target changes: each variable, and each member it writes. */
+  const markTarget = (t: unknown, scope: Scope, value: unknown): void => {
+    const x = bare(t);
+    if (!isNode(x)) return;
+    switch (x.type) {
+      case 'Identifier':
+        assigned.push({ name: x.name as string, value, scope });
+        return;
+      case 'ObjectPattern':
+        for (const p of x.properties as Node[]) {
+          markTarget(p.type === 'RestElement' ? p.argument : p.value, scope, null);
+        }
+        return;
+      case 'ArrayPattern':
+        for (const e of x.elements as unknown[]) markTarget(e, scope, null);
+        return;
+      case 'AssignmentPattern':
+        markTarget(x.left, scope, null);
+        return;
+      case 'RestElement':
+        markTarget(x.argument, scope, null);
+        return;
+      default:
+        writes.add(x);
+    }
+  };
   const paramOf = new Map<Node, { fn: Node; index: number }>();
   const exportLocals = new Map<string, string>();
+  const reexports = new Set<string>();
   const importNames = new Map<string, Set<string>>();
 
   const root = walkScopes(program, (n, scope) => {
@@ -138,10 +166,12 @@ export function collectEnvReadNames(program: Node): EnvReadEvidence {
         break;
       }
       case 'ExportNamedDeclaration':
-        // A re-export (`export{a}from"…"`) names no local, so it publishes no string,
-        // but it still counts as an owner, which can only leave a key unresolved.
         for (const spec of n.specifiers as Node[]) {
-          exportLocals.set(importOrExportName(spec.exported), importOrExportName(spec.local));
+          const exported = importOrExportName(spec.exported);
+          // A re-export (`export{a as b}from"…"`) publishes another chunk's `a`, not a
+          // local, so it only counts as an owner, which can leave a key unresolved.
+          if (n.source) reexports.add(exported);
+          else exportLocals.set(exported, importOrExportName(spec.local));
         }
         break;
       case 'FunctionDeclaration':
@@ -159,6 +189,9 @@ export function collectEnvReadNames(program: Node): EnvReadEvidence {
         if (n.operator === 'in') ins.push({ n, scope });
         break;
       case 'VariableDeclarator':
+        if ((n.id as Node).type === 'Identifier' && n.init) {
+          initialized.push({ name: (n.id as Node).name as string, scope });
+        }
         if ((n.id as Node).type === 'ObjectPattern')
           patterns.push({ id: n.id as Node, init: n.init, scope });
         break;
@@ -169,25 +202,17 @@ export function collectEnvReadNames(program: Node): EnvReadEvidence {
         if ((n.left as Node).type === 'Identifier')
           defaults.push({ left: n.left as Node, right: n.right, scope });
         break;
-      case 'AssignmentExpression': {
-        const left = bare(n.left) as Node;
-        writes.add(left);
-        if (left.type === 'Identifier') {
-          assigned.push({
-            name: left.name as string,
-            value: n.operator === '=' ? n.right : null,
-            scope,
-          });
-        }
+      case 'AssignmentExpression':
+        markTarget(n.left, scope, n.operator === '=' ? n.right : null);
         break;
-      }
-      case 'UpdateExpression': {
-        const arg = bare(n.argument) as Node;
-        writes.add(arg);
-        if (arg.type === 'Identifier')
-          assigned.push({ name: arg.name as string, value: null, scope });
+      case 'UpdateExpression':
+        markTarget(n.argument, scope, null);
         break;
-      }
+      case 'ForInStatement':
+      case 'ForOfStatement':
+        // A loop's own declaration (`for(let k of o)`) lands in `writes`, where it is never read.
+        markTarget(n.left, scope, null);
+        break;
       case 'UnaryExpression':
         if (n.operator === 'delete') writes.add(bare(n.argument) as Node);
         break;
@@ -305,10 +330,19 @@ export function collectEnvReadNames(program: Node): EnvReadEvidence {
   }
 
   // The function a callee names, by declaration or by the one value its variable holds.
+  // A declaration names the function only when nothing else can give the variable a
+  // value: no assignment and no `var` of the same name with an initial value. Of two
+  // declarations in one scope the later wins, as the walk visits them in order.
+  const withInit = new Set<Binding>();
+  for (const i of initialized) {
+    const b = lookup(i.name, i.scope);
+    if (b) withInit.add(b);
+  }
   const declaredFn = new Map<Binding, Node>();
   for (const d of declared) {
     const b = lookup(d.name, d.scope);
-    if (b && !assignments.has(b)) declaredFn.set(b, d.fn);
+    if (!b || assignments.has(b) || withInit.has(b)) continue;
+    declaredFn.set(b, d.fn);
   }
   const calleeFn = (callee: unknown, scope: Scope): Node | undefined => {
     const v = bare(callee);
@@ -361,7 +395,7 @@ export function collectEnvReadNames(program: Node): EnvReadEvidence {
     importedKeys,
     importNames,
     stringExports,
-    exportNames: new Set(exportLocals.keys()),
+    exportNames: new Set([...exportLocals.keys(), ...reexports]),
   };
 }
 

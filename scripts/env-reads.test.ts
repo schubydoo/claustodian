@@ -99,6 +99,20 @@ describe('collectEnvReadNames', () => {
     expect(names('const r=(j)=>{j=o(j);return process.env[j]};r("CLAUDE_REBOUND_PARAM")')).toEqual(
       []
     );
+    // A var with an initial value, or a second declaration, replaces the function.
+    expect(
+      names('function r(k){return process.env[k]}var r=(k)=>o[k];r("CLAUDE_VAR_REPLACES")')
+    ).toEqual([]);
+    expect(
+      names('var r=(k)=>o[k];function r(k){return process.env[k]}r("CLAUDE_VAR_FIRST")')
+    ).toEqual([]);
+    // Of two declarations in one scope, the later one is the function.
+    expect(
+      names('function r(k){return process.env[k]}function r(k){return o[k]}r("CLAUDE_TWO_DECLS")')
+    ).toEqual([]);
+    expect(
+      names('function r(k){return o[k]}function r(k){return process.env[k]}r("CLAUDE_LATER_DECL")')
+    ).toEqual(['CLAUDE_LATER_DECL']);
     expect(names('function pn(e){return process.env[e]}pn=o;pn("CLAUDE_REPLACED_DECL")')).toEqual(
       []
     );
@@ -126,6 +140,28 @@ describe('collectEnvReadNames', () => {
     ]) {
       expect(names(src), src).toEqual([]);
     }
+  });
+
+  it('treats a destructuring or loop target as a write', () => {
+    for (const src of [
+      'let k="CLAUDE_PATTERN_KEY";[k]=["PATH"];process.env[k]',
+      'let k="CLAUDE_OBJECT_PATTERN";({a:k}=o);process.env[k]',
+      'let k="CLAUDE_REST_PATTERN";[...k]=o;process.env[k]',
+      'let k="CLAUDE_DEFAULT_PATTERN";[k="x"]=o;process.env[k]',
+      'let k="CLAUDE_FOR_OF";for(k of o);process.env[k]',
+      'let k="CLAUDE_FOR_IN";for(k in o);process.env[k]',
+      'let k="CLAUDE_OBJECT_REST";({...k}=o);process.env[k]',
+      'let t=process.env;[t]=[o];t.CLAUDE_REBOUND_ENV',
+      '[process.env.CLAUDE_PATTERN_WRITE]=v',
+      '({a:process.env.CLAUDE_OBJECT_WRITE}=v)',
+      'for(process.env.CLAUDE_LOOP_WRITE of v);',
+    ]) {
+      expect(names(src), src).toEqual([]);
+    }
+    // A loop that declares its own variable changes no outer one.
+    expect(names('let k="CLAUDE_OUTER_KEY";for(let k of o);process.env[k]')).toEqual([
+      'CLAUDE_OUTER_KEY',
+    ]);
   });
 
   it('does not treat a local process as the global one', () => {
@@ -168,6 +204,8 @@ describe('collectEnvReadNames', () => {
       'var s="CLAUDE_WRITTEN_EXPORT";s="CLAUDE_OTHER";export{s as Q4b}',
       'import{s}from"/c/two.js";export{s as Q4b}',
       'var s="lowercase";export{s as Q4b}',
+      // A re-export publishes another chunk's `s`, never this chunk's local one.
+      'var s="CLAUDE_LOCAL_NOT_EXPORTED";export{s as Q4b}from"/c/three.js"',
     ]) {
       expect(across(owner, reader), owner).toEqual([]);
     }
