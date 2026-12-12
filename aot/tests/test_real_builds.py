@@ -29,18 +29,10 @@ import pytest
 
 from claustodian_aot.aggregates import Aggregates
 from claustodian_aot.argv import Argv
-from claustodian_aot.commands import Commands
-from claustodian_aot.control import Control
-from claustodian_aot.corpus import Corpus
-from claustodian_aot.envs import EnvRegistry, accessor_names, child_env_names
+from claustodian_aot.facts import read
 from claustodian_aot.flags import Flags
 from claustodian_aot.image import Image
 from claustodian_aot.mods import elements, render_sites
-from claustodian_aot.mods import records as mod_records
-from claustodian_aot.penv import ProcessEnv
-from claustodian_aot.registries import Betas, hook_events, models
-from claustodian_aot.settings import Settings
-from claustodian_aot.shapes import copy_helpers, user_code_start
 from claustodian_aot.templates import Templates
 from claustodian_aot.text import text_absent
 
@@ -154,24 +146,25 @@ def test_render_sites_and_elements_match_their_pin(build):
         assert digest == pin["sitesSha256"]
 
 
+MOD_KEYS = ("modMethods", "modMentions", "modEvents")
+
+
 @pytest.mark.skipif(
     not os.environ.get("CLAUSTODIAN_AOT_CORPUS"), reason="slow: set CLAUSTODIAN_AOT_CORPUS=1"
 )
 def test_corpus_matches_its_pin(build):
     image, pin = build
-    scan = Corpus(image)
-    corpus = scan.to_json()
+    corpus, facts = read(image)
     # Dynamic objects ("d0x..." keys) come from defines alone, so require a template object.
     assert any(not k.startswith("d") for k in corpus["objects"])
     if pin:
         digest = hashlib.sha256(json.dumps(corpus, sort_keys=True).encode()).hexdigest()
         assert digest == pin["corpusSha256"]
-        commands = Commands(corpus).records()
+        commands = facts["commands"]
         assert len(commands) == pin["commands"]
         digest = hashlib.sha256(json.dumps(commands, sort_keys=True).encode()).hexdigest()
         assert digest == pin["commandsSha256"]
-    reader = Settings(image, corpus, scan.code, scan.h)
-    settings = reader.records()
+    settings = facts["settings"]
     paths = {r["symbol"] for r in settings}
     assert {"$schema", "permissions.allow", "sandbox.windows.backend"} <= paths
     # modelSettings and pluginConfigs are records of objects: their value keys are no paths.
@@ -180,37 +173,27 @@ def test_corpus_matches_its_pin(build):
         assert len(settings) == pin["settings"]
         digest = hashlib.sha256(json.dumps(settings, sort_keys=True).encode()).hexdigest()
         assert digest == pin["settingsSha256"]
-    registries = {
-        "hookEvents": hook_events(corpus),
-        "models": models(corpus),
-        "betaHeaders": Betas(image, corpus, scan.code).records(),
-    }
+    registries = {k: facts[k] for k in ("hookEvents", "models", "betaHeaders")}
     assert {"PreToolUse", "SessionStart"} <= set(registries["hookEvents"])
     assert "fast-mode-2026-02-01" in {b["header"] for b in registries["betaHeaders"]}
     if pin:
         assert [len(v) for v in registries.values()] == pin["registries"]
         digest = hashlib.sha256(json.dumps(registries, sort_keys=True).encode()).hexdigest()
         assert digest == pin["registriesSha256"]
-    argv = Argv(image, scan.code, scan.h)
-    compared = argv.helper_compares()
-    mod = mod_records(image, corpus, compared)
+    mod = {k: facts[k] for k in MOD_KEYS}
     assert {"$.ui.toast", "$.command.run"} <= set(mod["modMethods"])
     assert "tool.call" in mod["modEvents"]
     if pin:
         assert [len(v) for v in mod.values()] == pin["mods"]
         digest = hashlib.sha256(json.dumps(mod, sort_keys=True).encode()).hexdigest()
         assert digest == pin["modsSha256"]
-    compares: dict[str, list[int]] = {}
-    for found in (argv.chunk_compares(), argv.short_compares(), compared):
-        for name, sites in found.items():
-            compares.setdefault(name, []).extend(sites)
-    messages = Control(image, corpus, reader, compares, scan.code, scan.h).records()
+    messages = facts["controlMessages"]
     assert {"initialize", "can_use_tool"} <= {r["symbol"] for r in messages}
     if pin:
         assert len(messages) == pin["control"]
         digest = hashlib.sha256(json.dumps(messages, sort_keys=True).encode()).hexdigest()
         assert digest == pin["controlSha256"]
-    registry = EnvRegistry(image, corpus, scan.code, scan.h, scan.clobbers).types()
+    registry = facts["envRegistry"]
     assert registry["API_TIMEOUT_MS"] == "int"
     assert registry["AGENT_PROXY_URL"] == "str"
     assert registry["ANTHROPIC_BEDROCK_REGION_PREFIX"] == "enum"
@@ -218,21 +201,27 @@ def test_corpus_matches_its_pin(build):
         assert len(registry) == pin["envRegistry"]
         digest = hashlib.sha256(json.dumps(registry, sort_keys=True).encode()).hexdigest()
         assert digest == pin["envRegistrySha256"]
-    process_env = ProcessEnv(image, scan.code, scan.h).names()
+    process_env = facts["processEnv"]
     assert {"ANTHROPIC_API_KEY", "CLAUDE_CODE_USE_BEDROCK", "HOME"} <= set(process_env)
     if pin:
         assert len(process_env) == pin["processEnv"]
         digest = hashlib.sha256(json.dumps(process_env).encode()).hexdigest()
         assert digest == pin["processEnvSha256"]
-    accessor = accessor_names(corpus, set(process_env) | set(registry))
+    accessor = facts["accessorMap"]
     assert "CLAUDE_CODE_ACCESSIBILITY" in accessor
     if pin:
         assert len(accessor) == pin["accessorMap"]
         digest = hashlib.sha256(json.dumps(accessor).encode()).hexdigest()
         assert digest == pin["accessorMapSha256"]
-    child_env = child_env_names(corpus, user_code_start(image, scan.code), copy_helpers(scan.code))
+    child_env = facts["childEnv"]
     assert "GIT_TERMINAL_PROMPT" in child_env
     if pin:
         assert len(child_env) == pin["childEnv"]
         digest = hashlib.sha256(json.dumps(child_env).encode()).hexdigest()
         assert digest == pin["childEnvSha256"]
+    # The fast readers give the same records inside the facts.
+    assert facts["flags"] == Flags(image).records()
+    assert facts["argv"] == Argv(image).records()
+    aggregates = Aggregates(image).scan()
+    assert facts["modRenderSites"] == render_sites(aggregates)
+    assert facts["modElements"] == elements(aggregates)

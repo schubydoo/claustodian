@@ -75,6 +75,14 @@ The unit tests build small AOT files by hand (`tests/fake_image.py`). The tests 
 them, set `CLAUSTODIAN_AOT_BINARIES` to one or more build paths, separated by `:`. The corpus
 test takes minutes per build, so it also needs `CLAUSTODIAN_AOT_CORPUS=1`.
 
+To run every reader on one build and write the facts as JSON, which the binary lane reads:
+
+```bash
+.venv/bin/python -m claustodian_aot.facts /path/to/claude facts.json [candidates.json]
+```
+
+`candidates.json` is a list of `[type, symbol]` pairs. With it, the facts also hold `textAbsent`.
+
 To write the corpus of one build as JSON:
 
 ```bash
