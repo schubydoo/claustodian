@@ -23,11 +23,13 @@ from pathlib import Path
 
 import pytest
 
+from claustodian_aot.aggregates import Aggregates
 from claustodian_aot.argv import Argv
 from claustodian_aot.commands import Commands
 from claustodian_aot.corpus import Corpus
 from claustodian_aot.flags import Flags
 from claustodian_aot.image import Image
+from claustodian_aot.mods import elements, render_sites
 from claustodian_aot.mods import records as mod_records
 from claustodian_aot.registries import Betas, hook_events, models
 from claustodian_aot.settings import Settings
@@ -109,6 +111,18 @@ def test_argv_flags_match_their_pin(build):
         assert len(records) == pin["argv"]
         digest = hashlib.sha256(json.dumps(records, sort_keys=True).encode()).hexdigest()
         assert digest == pin["argvSha256"]
+
+
+def test_render_sites_and_elements_match_their_pin(build):
+    image, pin = build
+    aggregates = Aggregates(image).scan()
+    sites = {"modRenderSites": render_sites(aggregates), "modElements": elements(aggregates)}
+    assert {"AskUserQuestion", "Welcome", "CodeBlock"} <= set(sites["modRenderSites"])
+    assert {"Box", "Text"} <= set(sites["modElements"])
+    if pin:
+        assert [len(v) for v in sites.values()] == pin["sites"]
+        digest = hashlib.sha256(json.dumps(sites, sort_keys=True).encode()).hexdigest()
+        assert digest == pin["sitesSha256"]
 
 
 @pytest.mark.skipif(
