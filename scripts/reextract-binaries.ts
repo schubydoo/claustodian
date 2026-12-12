@@ -33,6 +33,7 @@ import { availableParallelism } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { sliceEmbeddedChunks } from './slice-bundle.js';
+import { buildAotCacheRecord, isAotBuild, runAotReader, type AotReader } from './aot-lane.js';
 import {
   extractBundleSymbols,
   textAbsentFor,
@@ -241,10 +242,27 @@ export function extractVersion(
   archiveDir: string,
   outDir: string,
   version: string,
-  watch: readonly WatchedName[] = []
+  watch: readonly WatchedName[] = [],
+  read: AotReader = runAotReader
 ): VersionOutcome {
   const result = readBundleSource(archiveDir, version);
   if (result.kind === 'missing' || result.kind === 'unverified') return { kind: result.kind };
+  // A native (AOT) build holds no JavaScript, so the Python reader reads the archived file.
+  if (result.bytes && isAotBuild(result.bytes)) {
+    let record;
+    try {
+      record = buildAotCacheRecord(
+        version,
+        join(archiveDir, version, 'linux-x64', 'claude'),
+        watch,
+        read
+      );
+    } catch (error) {
+      return { kind: 'failed', reason: (error as Error).message };
+    }
+    writeFileSync(join(outDir, `${version}.json`), JSON.stringify(record));
+    return { kind: 'written' };
+  }
   // The compiled era hands us an executable, which no parser can read. Slice the
   // embedded bundle into its chunks for the AST lane AND the switch-case scope
   // lane, both of which need the code-split's per-parser chunks from 2.1.242 on;

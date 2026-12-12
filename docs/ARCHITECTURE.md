@@ -80,16 +80,21 @@ of past docs pages exists to rebuild it from. `scripts/backfill-docs-history.ts`
 once from the git history of `data/docs.json`. `fetch-docs` appends only when the file
 exists, so a missing seed cannot pass for a history of one capture.
 
-### The AOT reader (not wired yet)
+### The AOT reader
 
 Claude Code 2.1.339 and later ship as native (AOT) builds with no JavaScript source, so the
 scripts above read nothing from them. `aot/claustodian_aot/` is a Python reader for those builds.
-Today it decodes the string constants and the object templates. It also builds an object
-corpus: what each object, array and closure in the machine code holds. It reads the slash
-commands, the settings keys, the hook events, the models, the beta headers and the mods methods
-and events from that corpus, the mods render sites and elements from the constant aggregates, the control messages from the corpus and the code,
-and the CLI flags from the machine code: the registered flags and the flags that the code
-compares by hand. No lane calls it yet. See [aot/README.md](../aot/README.md).
+It decodes the string constants and the object templates. It also builds an object corpus: what
+each object, array and closure in the machine code holds. It reads the slash commands, the
+settings keys, the hook events, the models, the beta headers and the mods methods and events
+from that corpus, the mods render sites and elements from the constant aggregates, the control
+messages from the corpus and the code, the env vars from the corpus and the code, and the CLI
+flags from the machine code. See [aot/README.md](../aot/README.md).
+
+`scrape-binary` and `reextract-binaries` send a build with a `BUNAOT01` header to
+`scripts/aot-lane.ts`. It runs `python -m claustodian_aot.facts` and builds the same cache record
+as for a JavaScript build: the same evidence tags, fields and env-rule order. A reader failure is
+an `aot lane:` refusal. A full read takes about ten minutes per build.
 
 ## Why the regeneration order is what it is
 
