@@ -59,6 +59,8 @@ import { lookup, walkScopes, type Binding, type Scope } from './js-scope.js';
 export const ENV_FLOW_HOPS = 3;
 
 const ENV_NAME = /^[A-Z][A-Z0-9_]{2,}$/;
+/** Prefix for a callee whose call is awaited; no identifier starts with a space. */
+const AWAITED = ' ';
 const ENV_SITE = /^(?:env|[a-z][A-Za-z0-9]*Env)$/;
 /** A property's key as written, or undefined for a computed key or a spread. */
 function keyName(p: Node): string | undefined {
@@ -77,7 +79,8 @@ function envParts(
   x: unknown,
   ids: Set<string>,
   objects: Node[],
-  callees: Set<string> = new Set()
+  callees: Set<string> = new Set(),
+  awaited = false
 ): void {
   /* v8 ignore next -- every caller passes an expression node; the guard only narrows the type */
   if (!isNode(x)) return;
@@ -100,7 +103,10 @@ function envParts(
       envParts(x.right, ids, objects, callees);
       return;
     case 'CallExpression':
-      if ((x.callee as Node).type === 'Identifier') callees.add((x.callee as Node).name as string);
+      // An awaited call is marked, since only its await gives an async function's object.
+      if ((x.callee as Node).type === 'Identifier') {
+        callees.add((awaited ? AWAITED : '') + ((x.callee as Node).name as string));
+      }
       for (const a of x.arguments as Node[]) {
         envParts(a.type === 'SpreadElement' ? a.argument : a, ids, objects, callees);
       }
@@ -112,7 +118,7 @@ function envParts(
       envParts(x.expression, ids, objects, callees);
       return;
     case 'AwaitExpression':
-      envParts(x.argument, ids, objects, callees);
+      envParts(x.argument, ids, objects, callees, true);
       return;
   }
 }
@@ -139,7 +145,9 @@ function collectSites(program: Node): {
   const sites: { value: unknown; scope: Scope }[] = [];
   const declared: { name: string; fn: Node; scope: Scope }[] = [];
   walkScopes(program, (n, scope) => {
-    if (n.type === 'FunctionDeclaration' && n.id) {
+    // A declaration in a block belongs to that block in module code, but the scope walk
+    // hoists it to the function. So only a function-level declaration counts here.
+    if (n.type === 'FunctionDeclaration' && n.id && scope.hoists) {
       declared.push({ name: (n.id as Node).name as string, fn: n, scope });
     }
     const name =
@@ -242,9 +250,11 @@ export function collectChildEnvNames(program: Node): Set<string> {
         // A returned expression's variables belong to the function's own scope, which
         // this walk does not keep. So a return yields its object literals only, and a
         // call inside it is not followed.
-        for (const name of callees) {
-          const fn = calleeFn(name, scope);
-          if (!fn) continue;
+        for (const entry of callees) {
+          const awaited = entry.startsWith(AWAITED);
+          const fn = calleeFn(awaited ? entry.slice(AWAITED.length) : entry, scope);
+          // A generator returns an iterator, and an async function a Promise unless awaited.
+          if (!fn || fn.generator || (fn.async && !awaited)) continue;
           for (const r of returnedExpressions(fn)) envParts(r, new Set(), objects);
         }
         for (const o of objects) addKeys(o);

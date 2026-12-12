@@ -216,6 +216,10 @@ describe('collectChildEnvNames', () => {
         'function $o(e){return e?{GIT_WORK_TREE:e}:{GIT_IMPLICIT_WORK_TREE:"0"}}x({env:Ur($o(d))})'
       )
     ).toEqual(['GIT_IMPLICIT_WORK_TREE', 'GIT_WORK_TREE']);
+    // An awaited async function gives its object.
+    expect(
+      names('async function f(){return{CLAUDE_AWAITED:1}}async function g(){x({env:await f()})}')
+    ).toEqual(['CLAUDE_AWAITED']);
     // A call inside a return is not followed, so a function that calls itself ends.
     expect(names('function r(e){return e?r(e-1):{CLAUDE_RECURSIVE:1}}x({env:r(3)})')).toEqual([
       'CLAUDE_RECURSIVE',
@@ -237,6 +241,12 @@ describe('collectChildEnvNames', () => {
       // A function that is never called at an env site does not count.
       'function f(){return{CLAUDE_NOT_CALLED:1}}x({env:{}})',
       'function f(){return}x({env:f()})',
+      // A generator's return is not what its call gives, nor an unawaited async one's.
+      'function* f(){return{CLAUDE_GENERATOR:1}}x({env:{...f()}})',
+      'async function f(){return{CLAUDE_UNAWAITED:1}}x({env:{...f()}})',
+      'const f=async()=>({CLAUDE_ASYNC_ARROW:1});x({env:f()})',
+      // A block-level declaration belongs to its block, which the scope walk does not keep.
+      '{function f(){return{CLAUDE_BLOCK_DECL:1}}x({env:f()})}{function f(){return{CLAUDE_OTHER_BLOCK:1}}}',
     ]) {
       expect(names(src), src).toEqual([]);
     }
