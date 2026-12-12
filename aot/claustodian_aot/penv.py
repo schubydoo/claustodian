@@ -68,8 +68,10 @@ TABLE_REG = re.compile(r"(\w+), qword ptr \[r13 \+ 0x3498\]")
 SLOT_VALUE = re.compile(r"(\w+), (?:qword ptr )?\[(\w+) \+ (\w+)\*8\]")
 DEREF = re.compile(r"(\w+), qword ptr \[(\w+)\]")
 MODULE_STORE = re.compile(r"qword ptr \[r13 ([-+]) (0x[0-9a-f]+)\], (\w+)")
-# A register or immediate store to [r13+d], with or without REX.W.
-MODULE_WRITE = re.compile(rb"(?s)[\x48\x49\x4c\x4d][\x89\xc7][\x85-\xbd](....)")
+# A register or immediate store to [r13+d]: REX.B set, mod 10 and r/m 101 (r13, disp32).
+MODULE_WRITE = re.compile(
+    rb"(?s)[\x41\x45\x49\x4d][\x89\xc7][\x85\x8d\x95\x9d\xa5\xad\xb5\xbd](....)"
+)
 MODULE_LOAD = re.compile(r"(\w+), qword ptr \[r13 ([-+]) (0x[0-9a-f]+)\]")
 IMMEDIATE = re.compile(r"(\w+), (0x[0-9a-f]+|\d+)")
 STACK_STORE = re.compile(r"qword ptr (\[r[bs]p[^\]]*\]), (\w+)")
@@ -343,6 +345,13 @@ class ProcessEnv:
                     m = IMMEDIATE.fullmatch(o)
                     if i.mnemonic == "mov" and m:
                         r[norm(m.group(1))] = ("imm", int(m.group(2), 0))
+                        continue
+                    m = MODULE_LOAD.fullmatch(o)
+                    if i.mnemonic == "mov" and m:
+                        d = int(m.group(3), 16) * (-1 if m.group(2) == "-" else 1)
+                        r[norm(m.group(1))] = (
+                            ("str", self.strings[d]) if d in self.strings else None
+                        )
                         continue
                     if i.mnemonic == "call" and o.startswith("0x") and int(o, 16) in loadreg:
                         lr = loadreg[int(o, 16)]
