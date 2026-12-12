@@ -317,6 +317,58 @@ describe('resolveVariableSkills', () => {
     }
   });
 
+  it('resolves a description variable, as 2.1.337 writes /artifact-design', () => {
+    const src =
+      'var j7="artifact-design",ps="Design guidance",ms="Load before";Xu({name:j7,description:ps,whenToUse:ms});';
+    expect(skills(src)).toEqual([
+      { symbol: '/artifact-design', alias: false, description: 'Design guidance' },
+    ]);
+    // A static text wins, then menuDescription before description.
+    const both = src.replace('description:ps', 'description:ps,menuDescription:ms');
+    expect(skills(both)[0]?.description).toBe('Load before');
+    expect(
+      skills(src.replace('description:ps', 'description:"own",menuDescription:ms'))[0]
+    ).toEqual({
+      symbol: '/artifact-design',
+      alias: false,
+      description: 'own',
+    });
+    // A description that a later spread or computed key can replace gives none.
+    for (const tail of [',...base', ',[k]:1']) {
+      const replaced = `var n="demo",d="Old",base={description:"Actual"};M({description:d${tail},name:n,whenToUse:"w"})`;
+      expect(skills(replaced), tail).toEqual([{ symbol: '/demo', alias: false }]);
+    }
+    const menuReplaced =
+      'var n="demo",d="Old",m="Menu";M({menuDescription:m,...b,description:d,name:n,whenToUse:"w"})';
+    expect(skills(menuReplaced)).toEqual([{ symbol: '/demo', alias: false }]);
+    // A held object's property resolves too.
+    const held = 'var j7="dd",D={text:"Held"};Xu({name:j7,description:D.text,whenToUse:"w"});';
+    expect(skills(held)[0]?.description).toBe('Held');
+    // A written or non-literal variable gives no description, and the skill stays.
+    for (const [from, to] of [
+      ['ms="Load before";', 'ms="Load before";ps="other";'],
+      ['ps="Design guidance"', 'ps=f()'],
+    ] as const) {
+      expect(skills(src.replace(from, to)), to).toEqual([
+        { symbol: '/artifact-design', alias: false },
+      ]);
+    }
+  });
+
+  it('reads a command object whose description is a variable', () => {
+    const src = 'var n="limit-reset",d="Use a reset";var c={type:"local",name:n,description:d};';
+    expect(skills(src)).toEqual([
+      { symbol: '/limit-reset', alias: false, description: 'Use a reset', registry: 'command' },
+    ]);
+  });
+
+  it('reads a variable-named skill that a true rowFromHost marks', () => {
+    const src = 'var n="motion";var m={name:n,description:"Make motion",rowFromHost:!0};';
+    expect(skills(src)).toEqual([{ symbol: '/motion', alias: false, description: 'Make motion' }]);
+    expect(skills(src.replace('rowFromHost:!0', 'rowFromHost:!1'))).toEqual([]);
+    expect(skills(src.replace('rowFromHost:!0', 'rowFromHost:x'))).toEqual([]);
+  });
+
   it('does not list an alias that is also a registered name', () => {
     const src =
       'var a="code-review",b="review";x({name:a,whenToUse:"w",aliases:["review"]});' +

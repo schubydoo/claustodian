@@ -17,8 +17,12 @@
  *
  * THE OBJECT IS THE EVIDENCE, AS BEFORE. An entry is an object literal with a `name`
  * property whose value is an identifier, and a `menuDescription` or `whenToUse`
- * property, or `userInvocable` set to `!0` or `true`: the same markers the literal
- * rule needs. Only the name moves.
+ * property, or `userInvocable` or `rowFromHost` set to `!0` or `true`: the same
+ * markers the literal rule needs. Only the name moves.
+ *
+ * A description can be a variable too, and it resolves under the same rules as a name:
+ *   2.1.337  var ps="Design guidance and fundamentals for Artifacts.";…
+ *            Xu({name:j7,description:ps,whenToUse:ms,…})
  *
  * A workflow is not a skill. Built-in workflows register as
  * `VG(script,{name:te7,description:…,whenToUse:…,phases:[…]})`, which adds them to
@@ -82,6 +86,8 @@ interface Entry {
   description: string | undefined;
   /** The `aliases` value: an array, or a property of a variable (`U.aliases`). */
   aliases: Node | undefined;
+  /** A description written as a variable or a property of one; see descriptionValue. */
+  descriptionValue?: Node;
   /** The call that builds the entry, for a command; see COMMAND FACTORIES. */
   factory?: string;
   /** Set for a command object; see COMMAND OBJECTS. */
@@ -151,6 +157,29 @@ function entryDescription(props: Node[]): string | undefined {
     Node[] | undefined;
   const ret = body?.length === 1 && body[0]?.type === 'ReturnStatement' ? body[0] : undefined;
   return staticString(ret?.argument);
+}
+
+/**
+ * The `menuDescription` or `description` of an entry when it is a variable or a
+ * property of one, in that order. It counts only when entryDescription finds no text.
+ * A key that a later spread or computed key could replace gives no description.
+ */
+function descriptionValue(props: Node[]): Node | undefined {
+  for (const key of ['menuDescription', 'description']) {
+    const index = props.findIndex((p) => keyName(p) === key && p.kind === 'init');
+    if (index === -1) continue;
+    if (!isFinal(props, index, key)) return undefined;
+    const v = props[index]?.value as Node;
+    if (v.type === 'Identifier' || member(v)) return v;
+  }
+  return undefined;
+}
+
+/** `!0` or `true`. */
+function isTrue(v: Node): boolean {
+  if (v.type === 'Literal') return v.value === true;
+  const arg = v.argument as Node | undefined;
+  return v.type === 'UnaryExpression' && v.operator === '!' && arg?.value === 0;
 }
 
 /** True when no later key of the object can replace the `key` at `index`. */
@@ -285,6 +314,7 @@ export function collectSkillEvidence(program: Node): SkillEvidence {
           name: value,
           scope,
           description: entryDescription(props),
+          descriptionValue: descriptionValue(props),
           aliases: props.find((p) => keyName(p) === 'aliases')?.value as Node | undefined,
           command: true,
         });
@@ -293,17 +323,15 @@ export function collectSkillEvidence(program: Node): SkillEvidence {
       const marked = props.some((p) => {
         const k = keyName(p);
         if (k === 'menuDescription' || k === 'whenToUse') return true;
-        if (k !== 'userInvocable' || p.kind !== 'init') return false;
-        const v = p.value as Node;
-        if (v.type === 'Literal') return v.value === true;
-        const arg = v.argument as Node | undefined;
-        return v.type === 'UnaryExpression' && v.operator === '!' && arg?.value === 0;
+        if ((k !== 'userInvocable' && k !== 'rowFromHost') || p.kind !== 'init') return false;
+        return isTrue(p.value as Node);
       });
       if (!marked || props.some((p) => keyName(p) === 'phases')) return;
       entries.push({
         name: value,
         scope,
         description: entryDescription(props),
+        descriptionValue: descriptionValue(props),
         aliases: props.find((p) => keyName(p) === 'aliases')?.value as Node | undefined,
       });
       return;
@@ -487,6 +515,9 @@ export function resolveVariableSkills(chunks: readonly SkillEvidence[]): Variabl
       if (entry.factory !== undefined || entry.command) commands.add(key);
       const description =
         entry.description ??
+        (entry.descriptionValue
+          ? staticString(value(chunk, entry.descriptionValue, entry.scope)?.node)
+          : undefined) ??
         (entry.spread
           ? staticString(value(chunk, field(entry.spread, 'description'), entry.scope)?.node)
           : undefined);
