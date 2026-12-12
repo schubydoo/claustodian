@@ -162,11 +162,15 @@ function entryDescription(props: Node[]): string | undefined {
 /**
  * The `menuDescription` or `description` of an entry when it is a variable or a
  * property of one, in that order. It counts only when entryDescription finds no text.
+ * A key that a later spread or computed key could replace gives no description.
  */
 function descriptionValue(props: Node[]): Node | undefined {
   for (const key of ['menuDescription', 'description']) {
-    const v = props.find((p) => keyName(p) === key && p.kind === 'init')?.value as Node | undefined;
-    if (v && (v.type === 'Identifier' || member(v))) return v;
+    const index = props.findIndex((p) => keyName(p) === key && p.kind === 'init');
+    if (index === -1) continue;
+    if (!isFinal(props, index, key)) return undefined;
+    const v = props[index]?.value as Node;
+    if (v.type === 'Identifier' || member(v)) return v;
   }
   return undefined;
 }

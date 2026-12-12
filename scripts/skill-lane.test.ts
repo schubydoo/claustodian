@@ -333,6 +333,14 @@ describe('resolveVariableSkills', () => {
       alias: false,
       description: 'own',
     });
+    // A description that a later spread or computed key can replace gives none.
+    for (const tail of [',...base', ',[k]:1']) {
+      const replaced = `var n="demo",d="Old",base={description:"Actual"};M({description:d${tail},name:n,whenToUse:"w"})`;
+      expect(skills(replaced), tail).toEqual([{ symbol: '/demo', alias: false }]);
+    }
+    const menuReplaced =
+      'var n="demo",d="Old",m="Menu";M({menuDescription:m,...b,description:d,name:n,whenToUse:"w"})';
+    expect(skills(menuReplaced)).toEqual([{ symbol: '/demo', alias: false }]);
     // A held object's property resolves too.
     const held = 'var j7="dd",D={text:"Held"};Xu({name:j7,description:D.text,whenToUse:"w"});';
     expect(skills(held)[0]?.description).toBe('Held');
