@@ -183,6 +183,22 @@ def test_every_read_form_names_the_variable(monkeypatch):
     ]
 
 
+def test_a_read_through_a_parameter_or_a_reader_is_indirect(monkeypatch):
+    p = reader(monkeypatch)
+    direct, indirect = p.split()
+    assert indirect == ["ARG_READER_NAME", "CALL_NAME", "PARAM_NAME"]
+    assert sorted(direct + indirect) == p.names()
+
+
+def test_a_direct_read_outranks_an_indirect_one(monkeypatch):
+    p = reader(monkeypatch)
+    text = p.text_names()
+    monkeypatch.setattr(p, "text_names", lambda: text | {"PARAM_NAME", "ARG_READER_NAME"})
+    direct, indirect = p.split()
+    assert {"PARAM_NAME", "ARG_READER_NAME"} <= set(direct)
+    assert indirect == ["CALL_NAME"]
+
+
 def test_a_get_on_the_slot_wins_over_an_argument_receiver():
     events = {
         1: [("p", "rdi", "rsi"), ("env", OTHER, "rdx"), ("env", SLOT, "rdx"), ("env", SLOT, "rcx")],

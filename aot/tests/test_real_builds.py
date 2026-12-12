@@ -3,21 +3,22 @@
 Set CLAUSTODIAN_AOT_BINARIES to one or more build paths, separated by the path separator. The
 corpus test takes minutes per build, so it also needs CLAUSTODIAN_AOT_CORPUS=1.
 
-real_builds.json pins, per build file hash, the constant and template counts and a digest of
-every decoded value. The digests read ascii() of each value, so they do not depend on the Unicode
-version of the Python that runs the test. The constant and template pins were taken when this
-reader gave the same values as the research decoders, except for the shapes those decoders could
-not read. The corpus pin was taken when the corpus matched the research scan, except for those
-shapes, the corrected index define, the array-only functions and the rescan that no longer
-repeats records. The settings pin was taken when the keys and descriptions matched the research
-script. The flags pin was taken when the flags, descriptions and hidden flags matched the
-research script, except for the descriptions built at run time. The process-env pin was taken
-when the names matched the research family. The accessor-map pin was taken when the names matched
-the research script's maps. The child-env pin was first taken when the names matched the research
-script with its helper addresses. The corpus and child-env pins were taken again when the corpus
-gained the returned objects, and the corpus without them still matched its earlier pin. The argv
-pin was taken when the compare literals, the switch flags with their scopes and the includes
-flags matched the research scripts. A build without a pin gets the smoke checks only.
+real_builds.json pins, per build file hash, the constant and template counts and a digest of every
+decoded value. The digests read ascii() of each value, so they do not depend on the Unicode version
+of the Python that runs the test. The constant and template pins were taken when this reader gave
+the same values as the research decoders, except for the shapes those decoders could not read. The
+corpus pin was taken when the corpus matched the research scan, except for those shapes, the
+corrected index define, the array-only functions and the rescan that no longer repeats records. The
+settings pin was taken when the keys and descriptions matched the research script. The flags pin was
+taken when the flags, descriptions and hidden flags matched the research script, except for the
+descriptions built at run time. The process-env pin was taken when the names matched the research
+family. The indirect pin was taken when the direct and indirect names together still matched that
+pin. The accessor-map pin was taken when the names matched the research script's maps. The child-env
+pin was first taken when the names matched the research script with its helper addresses. The corpus
+and child-env pins were taken again when the corpus gained the returned objects, and the corpus
+without them still matched its earlier pin. The argv pin was taken when the compare literals, the
+switch flags with their scopes and the includes flags matched the research scripts. A build without
+a pin gets the smoke checks only.
 """
 
 import hashlib
@@ -207,6 +208,12 @@ def test_corpus_matches_its_pin(build):
         assert len(process_env) == pin["processEnv"]
         digest = hashlib.sha256(json.dumps(process_env).encode()).hexdigest()
         assert digest == pin["processEnvSha256"]
+    indirect = facts["processEnvIndirect"]
+    assert set(indirect) < set(process_env)
+    if pin:
+        assert len(indirect) == pin["processEnvIndirect"]
+        digest = hashlib.sha256(json.dumps(indirect).encode()).hexdigest()
+        assert digest == pin["processEnvIndirectSha256"]
     accessor = facts["accessorMap"]
     assert "CLAUDE_CODE_ACCESSIBILITY" in accessor
     if pin:
