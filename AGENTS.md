@@ -67,13 +67,14 @@ this** — there is a reconciliation step that has to happen first.
 | `scripts/hook-lane.ts`        | AST extraction of the hook event list                                                                                              |
 | `scripts/model-lane.ts`       | AST extraction of the model registry and provider objects                                                                          |
 | `scripts/beta-lane.ts`        | AST extraction of the beta header registry                                                                                         |
+| `scripts/aot-lane.ts`         | runs the AOT reader and builds the cache record of a native build                                                                  |
 | `scripts/binary-lane.ts`      | policy: what publishes, how it is categorised, re-dating                                                                           |
 | `scripts/backfill-binary.ts`  | observations → `data/binary-observations.json` (+ `--control`, `--mods`, `--mod-*`, `--hook-events`, `--models`, `--beta-headers`) |
 | `scripts/fetch-docs.ts`       | official docs pages → `data/docs.json`                                                                                             |
 | `scripts/scrape-changelog.ts` | changelog + all lanes → `data/versions/*.json`                                                                                     |
 | `schema/symbol.schema.json`   | the record contract                                                                                                                |
 | `data/`                       | **generated** — never hand-edit                                                                                                    |
-| `aot/claustodian_aot/`        | Python reader for the native (AOT) builds, 2.1.339 and later. Not wired into the lanes yet                                         |
+| `aot/claustodian_aot/`        | Python reader for the native (AOT) builds, 2.1.339 and later                                                                       |
 | `site/index.html`             | the whole site, hand-written, no build step                                                                                        |
 
 Full detail: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).

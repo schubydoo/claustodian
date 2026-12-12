@@ -38,19 +38,6 @@ jobs:
   update:
     runs-on: ubuntu-latest
     steps:
-      # Mint a claustodian-ci App token so the PR is opened by the App, not
-      # github-actions[bot]. GITHUB_TOKEN-created PRs do NOT trigger other
-      # workflows (a deliberate GitHub loop-guard), so a bot PR opened with it
-      # would never fire validate-pr / security and would sit un-mergeable. The
-      # App token has no such restriction, so the PR gets its required checks.
-      - name: Mint GitHub App token
-        id: app-token
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
-        with:
-          client-id: ${{ secrets.CLAUSTODIAN_CI_CLIENT_ID }}
-          private-key: ${{ secrets.CLAUSTODIAN_CI_APP_PRIVATE_KEY }}
-          permission-contents: write
-          permission-pull-requests: write
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -59,6 +46,16 @@ jobs:
           node-version: 26
           cache: npm
       - run: npm ci
+      # The native (AOT) builds from 2.1.339 on are read by the Python reader in aot/.
+      # Its requirements are pinned by hash, so pip refuses any package file that
+      # differs from the reviewed one.
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: aot/.python-version
+          cache: pip
+          cache-dependency-path: aot/requirements.txt
+      - run: python -m pip install --require-hashes -r requirements.txt
+        working-directory: aot
       # Keep the binary lane current automatically. The hourly detector passes the
       # new release version; download just that ONE release's compiled binary
       # (~250 MB from the CDN — not the 139 GB maintainer-local archive), verify it
@@ -77,7 +74,11 @@ jobs:
       # overwrites the first, and a cached version is skipped without `force`.
       - name: Scrape the release binaries into the cache
         id: scrape
+        # No step limit: a forced correction can name several native builds, and the
+        # AOT reader takes about ten minutes each. aot-lane.ts stops one build after
+        # 30 minutes and refuses it, which fails the step loudly.
         env:
+          CLAUSTODIAN_AOT_PYTHON: python
           # Via env, never interpolated into the shell command — the inputs are
           # attacker-controllable (workflow_dispatch), so `${{ }}` in `run:` would
           # be a template-injection sink. Each version is checked here as a strict
@@ -240,6 +241,21 @@ jobs:
             title="chore(data): re-scrape $# $unit ($span), dataset at Claude Code v$VERSION"
           fi
           echo "title=$title" >> "$GITHUB_OUTPUT"
+      # Minted here, after the long steps: the token expires after one hour, and a
+      # forced correction of several native builds can scrape for longer than that.
+      # Mint a claustodian-ci App token so the PR is opened by the App, not
+      # github-actions[bot]. GITHUB_TOKEN-created PRs do NOT trigger other
+      # workflows (a deliberate GitHub loop-guard), so a bot PR opened with it
+      # would never fire validate-pr / security and would sit un-mergeable. The
+      # App token has no such restriction, so the PR gets its required checks.
+      - name: Mint GitHub App token
+        id: app-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ secrets.CLAUSTODIAN_CI_CLIENT_ID }}
+          private-key: ${{ secrets.CLAUSTODIAN_CI_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
       - name: Open pull request
         id: cpr
         uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3

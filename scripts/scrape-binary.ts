@@ -34,6 +34,12 @@ import type { ModelObservation } from './model-lane.js';
 import type { BetaObservation } from './beta-lane.js';
 import { sliceEmbeddedChunks } from './slice-bundle.js';
 import {
+  buildAotCacheRecordFromBytes,
+  isAotBuild,
+  runAotReader,
+  type AotReader,
+} from './aot-lane.js';
+import {
   extractBundleSymbols,
   textAbsentFor,
   withChildEnvVars,
@@ -156,8 +162,11 @@ async function fetchRetry(url: string, tries = 3): Promise<Response> {
 export function buildCacheRecord(
   version: string,
   artifact: Uint8Array,
-  watch: readonly WatchedName[] = []
+  watch: readonly WatchedName[] = [],
+  read: AotReader = runAotReader
 ): BinaryCacheRecord {
+  // A native (AOT) build holds no JavaScript, so the Python reader reads it.
+  if (isAotBuild(artifact)) return buildAotCacheRecordFromBytes(version, artifact, watch, read);
   // Two different inputs on purpose. The regex lanes read the artifact decoded and
   // unsliced, exactly as they always have — changing that would change published
   // data. The AST lane cannot read an executable at all, so it gets the embedded
@@ -339,6 +348,8 @@ const REFUSAL_PREFIXES = [
   'beta lane:',
   'slice-bundle:',
   'settings schema:',
+  // The AOT reader reads a verified local file, so its failure recurs on retry.
+  'aot lane:',
   // A release before FIRST_COMPILED_CACHE: refused on every retry, so an
   // unforced run must not report it as a CDN hiccup either.
   'scrape-binary:',
