@@ -29,7 +29,8 @@
     "accessorMap": 1450,
     "accessorMapSha256": "8ea4cf07b7c4c44fe44611d8a302630d24ebbbf4b9eb4e9187bbe6651310dd20",
     "childEnv": 373,
-    "childEnvSha256": "f598f3851fb30833a1e133fa27f846e82e5f831037073c59c432420734a4b076"
+    "childEnvSha256": "f598f3851fb30833a1e133fa27f846e82e5f831037073c59c432420734a4b076",
+    "textAbsent": ["env_var:CLAUDE_CODE_NO_SUCH_NAME_XYZZY"]
   },
   "cbb5466c580f0d0dbff671571eba215867736d43af8e7b894446fd4393aac5b4": {
     "version": "2.1.340",
@@ -61,7 +62,8 @@
     "accessorMap": 1468,
     "accessorMapSha256": "9d49759e00c6e04d2f33869fd33895264a8086945d60795b65372396f887debf",
     "childEnv": 373,
-    "childEnvSha256": "47e5121ed36bdc96a14d48d6891480823c8e8019dec5962da0c35f84dc699403"
+    "childEnvSha256": "47e5121ed36bdc96a14d48d6891480823c8e8019dec5962da0c35f84dc699403",
+    "textAbsent": ["env_var:CLAUDE_CODE_NO_SUCH_NAME_XYZZY"]
   },
   "7ed575937424744e244f16560d71438c1f4e77f3d1487b24d153d2750eb4baaa": {
     "version": "2.1.341",
@@ -93,7 +95,8 @@
     "accessorMap": 1476,
     "accessorMapSha256": "cf8be1902312c569e05c6c5ecdca656cb7fa5db3a6aec8cb22585743715ef958",
     "childEnv": 384,
-    "childEnvSha256": "62953205a2c23e0724743bab44c82abe9e4fa169b621abb1deed13178797e979"
+    "childEnvSha256": "62953205a2c23e0724743bab44c82abe9e4fa169b621abb1deed13178797e979",
+    "textAbsent": ["env_var:CLAUDE_CODE_NO_SUCH_NAME_XYZZY"]
   },
   "ae700e8ead0ca546017716bb07d708b13647de63e0cb9218eed14f3ec59139d6": {
     "version": "2.1.345",
@@ -125,6 +128,10 @@
     "accessorMap": 1481,
     "accessorMapSha256": "e6b13171437b571c1e5038b38d3003401aacb5ad177dede50dc17e533a60b8dd",
     "childEnv": 387,
-    "childEnvSha256": "5b005fad0bcde7c12eaeacbffd02e33b85b0ac67a72326cb94b946fcb34317d1"
+    "childEnvSha256": "5b005fad0bcde7c12eaeacbffd02e33b85b0ac67a72326cb94b946fcb34317d1",
+    "textAbsent": [
+      "env_var:CLAUDE_BRIDGE_REATTACH_GROUPING",
+      "env_var:CLAUDE_CODE_NO_SUCH_NAME_XYZZY"
+    ]
   }
 }

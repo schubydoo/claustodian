@@ -42,6 +42,7 @@ from claustodian_aot.registries import Betas, hook_events, models
 from claustodian_aot.settings import Settings
 from claustodian_aot.shapes import copy_helpers, user_code_start
 from claustodian_aot.templates import Templates
+from claustodian_aot.text import text_absent
 
 PATHS = [p for p in os.environ.get("CLAUSTODIAN_AOT_BINARIES", "").split(os.pathsep) if p]
 PINS = json.loads((Path(__file__).parent / "real_builds.json").read_text())
@@ -88,6 +89,26 @@ def test_every_template_decodes(build):
     if pin:
         assert len(decoded) == pin["templates"]
         assert _digest(decoded) == pin["templatesSha256"]
+
+
+# 2.1.341 and later store --drain-marker-file only as UTF-16. 2.1.345 no longer holds
+# CLAUDE_BRIDGE_REATTACH_GROUPING.
+TEXT_CANDIDATES = [
+    ("cli_flag", "--drain-marker-file"),
+    ("cli_flag", "--print"),
+    ("env_var", "CLAUDE_BRIDGE_REATTACH_GROUPING"),
+    ("env_var", "CLAUDE_CODE_NO_SUCH_NAME_XYZZY"),
+    ("command", "/compact"),
+]
+
+
+def test_text_check_matches_its_pin(build):
+    image, pin = build
+    absent = text_absent(image.data, TEXT_CANDIDATES)
+    assert "env_var:CLAUDE_CODE_NO_SUCH_NAME_XYZZY" in absent
+    assert "cli_flag:--print" not in absent
+    if pin:
+        assert absent == pin["textAbsent"]
 
 
 def test_registered_flags_match_their_pin(build):

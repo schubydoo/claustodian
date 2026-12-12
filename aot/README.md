@@ -54,6 +54,8 @@ Python reader for them. The lanes do not call it yet.
   ALL-CAPS keys of each object that reaches an env site. The walk follows spreads, unions,
   captured values, and calls into user code or into a copy helper. `shapes.py` finds the start
   of user code and the copy helpers by shape.
+- `claustodian_aot/text.py` ports the raw-text check (`textAbsent`). The string pool has no
+  separators, so it searches the bytes with no token boundary, in Latin-1 and in UTF-16.
 
 The string and template readers throw on any layout they do not recognize. Downstream, a guessed value reads as a
 real symbol or as a removal.
