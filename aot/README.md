@@ -36,6 +36,9 @@ Python reader for them. The lanes do not call it yet.
   compares inline.
 - `claustodian_aot/aggregates.py` decodes the object and array literals that the build
   materializes from constants.
+- `claustodian_aot/control.py` reads the stream-json control messages. It ports the rules of
+  `scripts/control-lane.ts`: the two direction unions, the descriptions, and the dispatch-only
+  names of the control switch.
 
 The string and template readers throw on any layout they do not recognize. Downstream, a guessed value reads as a
 real symbol or as a removal.
