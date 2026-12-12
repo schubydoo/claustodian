@@ -482,13 +482,17 @@ class ProcessEnv:
         args: dict = collections.defaultdict(collections.Counter)
         for st in sorted(groups):
             last = max(groups[st])
+            # A read can come long after the last table load, from a saved register: walk to the
+            # function's end. The ret rule below still stops at the first return after last.
+            fend = self._function_end(st)
+            end = max(fend or 0, last) + WALK_TAIL
             reg: dict[str, Any] = dict(init.get(st, {})) if step == 3 else {}
             slot: dict[str, Any] = {}
             if st in self.entries:
                 reg.setdefault("rdi", ("param", st))
             pend: dict[int, dict] = {}
             dead = False
-            for ins in self._disasm(st, last + WALK_TAIL):
+            for ins in self._disasm(st, end):
                 mn, ops = ins.mnemonic, ins.op_str
                 if ins.address in pend:
                     pv = pend.pop(ins.address)
@@ -499,7 +503,7 @@ class ProcessEnv:
                 if (
                     mn.startswith("j")
                     and ops.startswith("0x")
-                    and ins.address < int(ops, 16) <= last + WALK_TAIL
+                    and ins.address < int(ops, 16) <= end
                 ):
                     cur = {r: v for r, v in reg.items() if v and v[0] in ("lg", "lga", "T")}
                     tg = int(ops, 16)
@@ -562,13 +566,7 @@ class ProcessEnv:
                         d = int(m.group(2), 16) * (-1 if m.group(1) == "-" else 1)
                         v = reg.get(norm(m.group(3)))
                         if step == 1:
-                            mseen[d] += 1
-                            if v and v[0] in ("lg", "lgid"):
-                                if d in msl and msl[d] != v:
-                                    mbad.add(d)
-                                msl.setdefault(d, v)
-                            else:
-                                mbad.add(d)
+                            state["obs"][ins.address].append((d, v))
                         continue
                     m = MODULE_LOAD.fullmatch(ops)
                     if m:
@@ -611,6 +609,19 @@ class ProcessEnv:
                 if mn == "pop" and norm(ops) not in SAVED:
                     reg.pop(norm(ops), None)
         if step == 1:
+            # Walks overlap past a function's end, so one store can be seen more than once. Count
+            # each store once, and only when every visit saw the same value.
+            for seen in state["obs"].values():
+                d = seen[0][0]
+                mseen[d] += 1
+                values = {v for _d, v in seen}
+                v = values.pop() if len(values) == 1 else None
+                if v and v[0] in ("lg", "lgid"):
+                    if d in msl and msl[d] != v:
+                        mbad.add(d)
+                    msl.setdefault(d, v)
+                else:
+                    mbad.add(d)
             for d in list(msl):
                 if d in mbad or self._module_stores(d) != mseen[d]:
                     mbad.add(d)
@@ -712,6 +723,13 @@ class ProcessEnv:
     def text_names(self) -> set[str]:
         return {(m.group(1) or m.group(2)).decode() for m in TEXT_READ.finditer(self.image.data)}
 
+    def _function_end(self, st: int) -> int | None:
+        """The next function start after st, when st is one."""
+        k = bisect.bisect_right(self.anchors, st)
+        if 0 < k < len(self.anchors) and self.anchors[k - 1] == st:
+            return self.anchors[k]
+        return None
+
     def split(self) -> tuple[list[str], list[str]]:
         """The names that sources 1 and 4 read, and the names that only sources 2 and 3 read, or a
         two-argument reader.
@@ -722,7 +740,12 @@ class ProcessEnv:
             a = self.va + m.start()
             k = bisect.bisect_right(self.anchors, a) - 1
             groups[self.anchors[k] if k >= 0 else a - 0x800].append(a)
-        state: dict = {"msl": {}, "mbad": set(), "mseen": collections.Counter()}
+        state: dict = {
+            "msl": {},
+            "mbad": set(),
+            "mseen": collections.Counter(),
+            "obs": collections.defaultdict(list),
+        }
         self._walk(groups, 1, {}, {}, state)
         # A function can read a slot value from a module variable without loading the table.
         for d in state["msl"]:
