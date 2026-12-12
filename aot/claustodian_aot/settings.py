@@ -332,6 +332,10 @@ class Settings:
         """The top-level description of a thunk: its last segment."""
         return self._segment_description(self._segments(self._body(a))[-1])
 
+    def describe(self, a: int) -> str | None:
+        """The describe() text of the thunk or closure body at a, or None."""
+        return self._describe(a)
+
     def _description_at(self, ev: list, addr: int, lo: int = 0) -> str | None:
         """The description of the value made by the call at addr: the segment that ends at that
         call and starts after lo, the call that made the previous value."""

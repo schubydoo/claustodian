@@ -26,6 +26,7 @@ import pytest
 from claustodian_aot.aggregates import Aggregates
 from claustodian_aot.argv import Argv
 from claustodian_aot.commands import Commands
+from claustodian_aot.control import Control
 from claustodian_aot.corpus import Corpus
 from claustodian_aot.flags import Flags
 from claustodian_aot.image import Image
@@ -141,7 +142,8 @@ def test_corpus_matches_its_pin(build):
         assert len(commands) == pin["commands"]
         digest = hashlib.sha256(json.dumps(commands, sort_keys=True).encode()).hexdigest()
         assert digest == pin["commandsSha256"]
-    settings = Settings(image, corpus, scan.code, scan.h).records()
+    reader = Settings(image, corpus, scan.code, scan.h)
+    settings = reader.records()
     paths = {r["symbol"] for r in settings}
     assert {"$schema", "permissions.allow", "sandbox.windows.backend"} <= paths
     # modelSettings and pluginConfigs are records of objects: their value keys are no paths.
@@ -161,7 +163,8 @@ def test_corpus_matches_its_pin(build):
         assert [len(v) for v in registries.values()] == pin["registries"]
         digest = hashlib.sha256(json.dumps(registries, sort_keys=True).encode()).hexdigest()
         assert digest == pin["registriesSha256"]
-    compared = Argv(image, scan.code, scan.h).helper_compares()
+    argv = Argv(image, scan.code, scan.h)
+    compared = argv.helper_compares()
     mod = mod_records(image, corpus, compared)
     assert {"$.ui.toast", "$.command.run"} <= set(mod["modMethods"])
     assert "tool.call" in mod["modEvents"]
@@ -169,3 +172,13 @@ def test_corpus_matches_its_pin(build):
         assert [len(v) for v in mod.values()] == pin["mods"]
         digest = hashlib.sha256(json.dumps(mod, sort_keys=True).encode()).hexdigest()
         assert digest == pin["modsSha256"]
+    compares: dict[str, list[int]] = {}
+    for found in (argv.chunk_compares(), argv.short_compares(), compared):
+        for name, sites in found.items():
+            compares.setdefault(name, []).extend(sites)
+    messages = Control(image, corpus, reader, compares, scan.code, scan.h).records()
+    assert {"initialize", "can_use_tool"} <= {r["symbol"] for r in messages}
+    if pin:
+        assert len(messages) == pin["control"]
+        digest = hashlib.sha256(json.dumps(messages, sort_keys=True).encode()).hexdigest()
+        assert digest == pin["controlSha256"]

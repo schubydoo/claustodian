@@ -19,7 +19,9 @@
     "mods": [122, 123, 67],
     "modsSha256": "c7c93ecc7536ed40396e9e378bdfb39d41019ad50de691ccdf10d4b0c822fddf",
     "sites": [31, 14],
-    "sitesSha256": "c176da4edfb1f7d730f19c8de7552ee59c79b5eef99ef7d80d1a50ac802d80c5"
+    "sitesSha256": "c176da4edfb1f7d730f19c8de7552ee59c79b5eef99ef7d80d1a50ac802d80c5",
+    "control": 137,
+    "controlSha256": "92ab37b6b1a107a87524c3efae473f09381cee95e67581cf1725cbafc53779ff"
   },
   "cbb5466c580f0d0dbff671571eba215867736d43af8e7b894446fd4393aac5b4": {
     "version": "2.1.340",
@@ -41,7 +43,9 @@
     "mods": [122, 123, 67],
     "modsSha256": "aa69d2301fe831d082924525126b090e3f9f7bbb242778f71a7992b8c226bf11",
     "sites": [31, 14],
-    "sitesSha256": "c176da4edfb1f7d730f19c8de7552ee59c79b5eef99ef7d80d1a50ac802d80c5"
+    "sitesSha256": "c176da4edfb1f7d730f19c8de7552ee59c79b5eef99ef7d80d1a50ac802d80c5",
+    "control": 137,
+    "controlSha256": "d5c60ac8d80d9a9ce12cb06ab65139683cbe4a0eb399e9e729f9152913aca0e6"
   },
   "7ed575937424744e244f16560d71438c1f4e77f3d1487b24d153d2750eb4baaa": {
     "version": "2.1.341",
@@ -63,7 +67,9 @@
     "mods": [122, 126, 67],
     "modsSha256": "87e26d8ba8167c7f8d2a32ce129cb016dbfda491373445abd93b264779b36ede",
     "sites": [31, 14],
-    "sitesSha256": "c176da4edfb1f7d730f19c8de7552ee59c79b5eef99ef7d80d1a50ac802d80c5"
+    "sitesSha256": "c176da4edfb1f7d730f19c8de7552ee59c79b5eef99ef7d80d1a50ac802d80c5",
+    "control": 138,
+    "controlSha256": "c0e4e0f1f520567d52d2eb3fcbecf53f9d2b52c4679bccc840f97aca3caa6a04"
   },
   "ae700e8ead0ca546017716bb07d708b13647de63e0cb9218eed14f3ec59139d6": {
     "version": "2.1.345",
@@ -85,6 +91,8 @@
     "mods": [123, 126, 67],
     "modsSha256": "e0cbafcebaaf6e329dba42172ed569f5923b1956753cc69e4055bd5519c3c9a5",
     "sites": [32, 14],
-    "sitesSha256": "1796e996a15600cf7a36accdf94b53a9d6e55583ebb9c4acf040e26530f1f466"
+    "sitesSha256": "1796e996a15600cf7a36accdf94b53a9d6e55583ebb9c4acf040e26530f1f466",
+    "control": 138,
+    "controlSha256": "9abd2c2ad052919955437d38f3de25f229ef1931ac3a922153e1264b8ee8c670"
   }
 }
