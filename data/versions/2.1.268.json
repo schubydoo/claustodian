@@ -4151,7 +4151,7 @@
       "status": "needs_review",
       "provenance": "binary",
       "confidence": "medium",
-      "description": "Design guidance for Artifacts",
+      "description": "Design guidance and fundamentals for Artifacts.",
       "source_url": null,
       "category": "command",
       "description_source": "binary"
@@ -5309,11 +5309,11 @@
       "type": "command",
       "first_seen": "1.0.108",
       "removed_in": null,
-      "status": "needs_review",
-      "provenance": "binary",
-      "confidence": "medium",
+      "status": "active",
+      "provenance": "changelog",
+      "confidence": "high",
       "description": "",
-      "source_url": null,
+      "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "command"
     },
     {
@@ -5606,10 +5606,10 @@
       "status": "active",
       "provenance": "changelog",
       "confidence": "high",
-      "description": "View the changelog in an interactive version picker. Select a specific version to see its release notes, or choose to show all versions. The notes appear in your transcript without entering the conversation Claude sees",
-      "description_source": "docs",
+      "description": "View release notes",
       "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
-      "category": "command"
+      "category": "command",
+      "description_source": "binary"
     },
     {
       "symbol": "/reload-plugins",
@@ -8410,13 +8410,13 @@
       "type": "config_key",
       "first_seen": "2.1.179",
       "removed_in": null,
-      "status": "needs_review",
-      "provenance": "binary",
-      "confidence": "medium",
-      "description": "Precompute the compaction summary in the background before it is needed. Only applies when auto-compact is on.",
-      "source_url": null,
-      "category": "settings",
-      "description_source": "binary"
+      "status": "active",
+      "provenance": "docs",
+      "confidence": "high",
+      "description": "With precompute compaction, Claude Code can summarize your conversation in the background before your context fills up, so that you wait less when automatic compaction runs. Precompute compaction can run on Pro, Max, Ultra, and Team plans, in interactive terminal sessions, in background sessions, and in the desktop app's local, SSH, and WSL sessions. It requires feature-flag fetching.",
+      "description_source": "docs",
+      "source_url": "https://code.claude.com/docs/en/settings-reference.md",
+      "category": "settings"
     },
     {
       "symbol": "preferredNotifChannel",
@@ -11399,7 +11399,7 @@
     {
       "symbol": "ALL_PROXY",
       "type": "env_var",
-      "first_seen": "2.1.210",
+      "first_seen": "2.0.45",
       "removed_in": null,
       "status": "active",
       "provenance": "changelog",
@@ -12494,6 +12494,18 @@
       "category": "claude-code"
     },
     {
+      "symbol": "CLAUDE_AGENTS_AUTO_RELAUNCHED_AT",
+      "type": "env_var",
+      "first_seen": "2.1.120",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
       "symbol": "CLAUDE_AGENTS_SELECT",
       "type": "env_var",
       "first_seen": "2.1.119",
@@ -13183,6 +13195,18 @@
       "symbol": "CLAUDE_CODE_AGENT_PROXY_GIT_CONFIG",
       "type": "env_var",
       "first_seen": "2.1.202",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
+      "symbol": "CLAUDE_CODE_AGENT_VIEW_RELAUNCH",
+      "type": "env_var",
+      "first_seen": "2.1.141",
       "removed_in": null,
       "status": "needs_review",
       "provenance": "binary",
@@ -15438,11 +15462,11 @@
       "first_seen": "2.1.40",
       "removed_in": null,
       "status": "active",
-      "provenance": "docs",
+      "provenance": "changelog",
       "confidence": "high",
       "description": "Controls whether tool call inputs stream from the API as Claude generates them. With this off, a large tool input such as a long file write arrives only after Claude finishes generating it, which can look like it's hanging. Enabled by default on the Anthropic API. On Amazon Bedrock and Google Cloud's Agent Platform, enabled per model where the deployed container supports it. Set to `0` to opt out. Set to `1` to force on when routing through a proxy via `ANTHROPIC_BASE_URL`, `ANTHROPIC_VERTEX_BASE_URL`, or `ANTHROPIC_BEDROCK_BASE_URL`. Off by default on Microsoft Foundry and gateway connections",
       "description_source": "docs",
-      "source_url": "https://code.claude.com/docs/en/env-vars.md",
+      "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "claude-code"
     },
     {
@@ -19040,6 +19064,18 @@
       "category": "claude-code"
     },
     {
+      "symbol": "CLAUDE_CODE_TEAMMATE_COMMAND",
+      "type": "env_var",
+      "first_seen": "2.1.16",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
       "symbol": "CLAUDE_CODE_TEAM_TEARDOWN_PARK_TIMEOUT_MS",
       "type": "env_var",
       "first_seen": "2.1.206",
@@ -21386,7 +21422,7 @@
     {
       "symbol": "FORCE_COLOR",
       "type": "env_var",
-      "first_seen": "2.1.105",
+      "first_seen": "0.2.9",
       "removed_in": null,
       "status": "active",
       "provenance": "changelog",

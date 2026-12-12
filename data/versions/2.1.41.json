@@ -1825,11 +1825,11 @@
       "type": "command",
       "first_seen": "1.0.108",
       "removed_in": null,
-      "status": "needs_review",
-      "provenance": "binary",
-      "confidence": "medium",
+      "status": "active",
+      "provenance": "changelog",
+      "confidence": "high",
       "description": "",
-      "source_url": null,
+      "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "command"
     },
     {
@@ -1969,10 +1969,10 @@
       "status": "active",
       "provenance": "changelog",
       "confidence": "high",
-      "description": "View the changelog in an interactive version picker. Select a specific version to see its release notes, or choose to show all versions",
-      "description_source": "docs",
+      "description": "View release notes",
       "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
-      "category": "command"
+      "category": "command",
+      "description_source": "binary"
     },
     {
       "symbol": "/remote",
@@ -3537,6 +3537,18 @@
       "direction": null
     },
     {
+      "symbol": "ALL_PROXY",
+      "type": "env_var",
+      "first_seen": "2.0.45",
+      "removed_in": null,
+      "status": "active",
+      "provenance": "changelog",
+      "confidence": "high",
+      "description": "",
+      "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
+      "category": "network"
+    },
+    {
       "symbol": "ANALYTICS_LOG_TOOL_DETAILS",
       "type": "env_var",
       "first_seen": "2.1.31",
@@ -4542,11 +4554,11 @@
       "first_seen": "2.1.40",
       "removed_in": null,
       "status": "active",
-      "provenance": "docs",
+      "provenance": "changelog",
       "confidence": "high",
       "description": "Controls whether tool call inputs stream from the API as Claude generates them. With this off, a large tool input such as a long file write arrives only after Claude finishes generating it, which can look like it's hanging. Enabled by default on the Anthropic API. On Amazon Bedrock and Google Cloud's Agent Platform, enabled per model where the deployed container supports it. Set to `0` to opt out. Set to `1` to force on when routing through a proxy via `ANTHROPIC_BASE_URL`, `ANTHROPIC_VERTEX_BASE_URL`, or `ANTHROPIC_BEDROCK_BASE_URL`. Off by default on Microsoft Foundry and gateway connections",
       "description_source": "docs",
-      "source_url": "https://code.claude.com/docs/en/env-vars.md",
+      "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "claude-code"
     },
     {
@@ -5391,6 +5403,18 @@
       "category": "claude-code"
     },
     {
+      "symbol": "CLAUDE_CODE_TEAMMATE_COMMAND",
+      "type": "env_var",
+      "first_seen": "2.1.16",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
       "symbol": "CLAUDE_CODE_TEST_FIXTURES_ROOT",
       "type": "env_var",
       "first_seen": "1.0.109",
@@ -6164,6 +6188,18 @@
       "description": "",
       "source_url": null,
       "category": "claude-code"
+    },
+    {
+      "symbol": "FORCE_COLOR",
+      "type": "env_var",
+      "first_seen": "0.2.9",
+      "removed_in": null,
+      "status": "active",
+      "provenance": "changelog",
+      "confidence": "high",
+      "description": "",
+      "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
+      "category": "other"
     },
     {
       "symbol": "GCE_METADATA_HOST",

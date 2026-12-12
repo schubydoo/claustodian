@@ -1456,11 +1456,11 @@
       "type": "command",
       "first_seen": "1.0.108",
       "removed_in": null,
-      "status": "needs_review",
-      "provenance": "binary",
-      "confidence": "medium",
+      "status": "active",
+      "provenance": "changelog",
+      "confidence": "high",
       "description": "",
-      "source_url": null,
+      "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "command"
     },
     {
@@ -1600,10 +1600,10 @@
       "status": "active",
       "provenance": "changelog",
       "confidence": "high",
-      "description": "View the changelog in an interactive version picker. Select a specific version to see its release notes, or choose to show all versions",
-      "description_source": "docs",
+      "description": "View release notes",
       "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
-      "category": "command"
+      "category": "command",
+      "description_source": "binary"
     },
     {
       "symbol": "/remote-env",
@@ -2997,6 +2997,18 @@
       "category": "control-protocol",
       "family": "control_request",
       "direction": null
+    },
+    {
+      "symbol": "ALL_PROXY",
+      "type": "env_var",
+      "first_seen": "2.0.45",
+      "removed_in": null,
+      "status": "active",
+      "provenance": "changelog",
+      "confidence": "high",
+      "description": "",
+      "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
+      "category": "network"
     },
     {
       "symbol": "ANTHROPIC_API_KEY",
@@ -5069,6 +5081,18 @@
       "description": "",
       "source_url": null,
       "category": "claude-code"
+    },
+    {
+      "symbol": "FORCE_COLOR",
+      "type": "env_var",
+      "first_seen": "0.2.9",
+      "removed_in": null,
+      "status": "active",
+      "provenance": "changelog",
+      "confidence": "high",
+      "description": "",
+      "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
+      "category": "other"
     },
     {
       "symbol": "GCE_METADATA_HOST",
