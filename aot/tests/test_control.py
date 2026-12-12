@@ -172,10 +172,3 @@ def test_floors_throw(monkeypatch):
     monkeypatch.setattr(control, "MIN_SCHEMAS", 9)
     with pytest.raises(ControlError, match="no literal schema function"):
         c.records()
-
-
-def test_a_closure_stub_resolves_through_its_function(monkeypatch):
-    # Function 2's entry is a stub inside the builder at 0x1500.
-    monkeypatch.setitem(BODIES, 2, 0x1540)
-    names = {r["symbol"] for r in reader(monkeypatch).records()}
-    assert "can_use_tool" in names

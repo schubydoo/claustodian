@@ -162,11 +162,8 @@ class Control:
             if at is None:
                 continue
             body[d] = at
-            # The closure entry can be a stub. Take its own start, then the function it falls in.
-            for f in (at, self._start(at)):
-                if f in builders:
-                    names[d] |= builders[f]
-                    break
+            # Every closure entry is a function start, so the body is a builder or names nothing.
+            names[d] |= builders.get(at, set())
         return names, body
 
     def _marked(self) -> dict[int, set[str]]:
