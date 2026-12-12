@@ -37,6 +37,12 @@ change instead. Check this file, not `schema-version.json`, to find out what is 
   - `ANTHROPIC_IDENTITY_TOKEN`, `ANTHROPIC_IDENTITY_TOKEN_FILE`, `ANTHROPIC_SCOPE` and
     `ANTHROPIC_SERVICE_ACCOUNT_ID`, in the releases that read them
 
+- **Env vars that a helper function returns into a child environment.** When a call
+  reaches an `env` option, the binary lane now reads the object literals that the
+  called local function returns. New records:
+  - `CLAUDE_CODE_REMOTE_SESSION_UUID` and `CLAUDE_RUNNER_SESSION_UUID`, from 2.1.328
+  - `CLAUDE_PLUGIN_FEATURE_FLAGS`, from 2.1.331
+
 - **`/motion`**, a skill in 2.1.323 to 2.1.337. Its object carries no marker but
   `rowFromHost:!0`, a field that only the skill factory reads.
 
