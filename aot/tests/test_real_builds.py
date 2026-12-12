@@ -13,9 +13,11 @@ repeats records. The settings pin was taken when the keys and descriptions match
 script. The flags pin was taken when the flags, descriptions and hidden flags matched the
 research script, except for the descriptions built at run time. The process-env pin was taken
 when the names matched the research family. The accessor-map pin was taken when the names matched
-the research script's maps. The argv pin was taken when the
-compare literals, the switch flags with their scopes and the includes flags matched the research
-scripts. A build without a pin gets the smoke checks only.
+the research script's maps. The child-env pin was first taken when the names matched the research
+script with its helper addresses. The corpus and child-env pins were taken again when the corpus
+gained the returned objects, and the corpus without them still matched its earlier pin. The argv
+pin was taken when the compare literals, the switch flags with their scopes and the includes
+flags matched the research scripts. A build without a pin gets the smoke checks only.
 """
 
 import hashlib
@@ -30,7 +32,7 @@ from claustodian_aot.argv import Argv
 from claustodian_aot.commands import Commands
 from claustodian_aot.control import Control
 from claustodian_aot.corpus import Corpus
-from claustodian_aot.envs import EnvRegistry, accessor_names
+from claustodian_aot.envs import EnvRegistry, accessor_names, child_env_names
 from claustodian_aot.flags import Flags
 from claustodian_aot.image import Image
 from claustodian_aot.mods import elements, render_sites
@@ -38,6 +40,7 @@ from claustodian_aot.mods import records as mod_records
 from claustodian_aot.penv import ProcessEnv
 from claustodian_aot.registries import Betas, hook_events, models
 from claustodian_aot.settings import Settings
+from claustodian_aot.shapes import copy_helpers, user_code_start
 from claustodian_aot.templates import Templates
 
 PATHS = [p for p in os.environ.get("CLAUSTODIAN_AOT_BINARIES", "").split(os.pathsep) if p]
@@ -206,3 +209,9 @@ def test_corpus_matches_its_pin(build):
         assert len(accessor) == pin["accessorMap"]
         digest = hashlib.sha256(json.dumps(accessor).encode()).hexdigest()
         assert digest == pin["accessorMapSha256"]
+    child_env = child_env_names(corpus, user_code_start(image, scan.code), copy_helpers(scan.code))
+    assert "GIT_TERMINAL_PROMPT" in child_env
+    if pin:
+        assert len(child_env) == pin["childEnv"]
+        digest = hashlib.sha256(json.dumps(child_env).encode()).hexdigest()
+        assert digest == pin["childEnvSha256"]

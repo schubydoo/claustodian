@@ -20,7 +20,8 @@ comes from the value that module init code stores into the entry's slot:
 A key whose value is neither a shared nor a fresh descriptor belongs to another export map.
 
 accessor_names ports the accessor-map rule: the getter keys of an export map that holds a proven
-env name.
+env name. child_env_names ports the child-env rule of scripts/child-env.ts: the keys of an object
+that reaches an env site.
 """
 
 from __future__ import annotations
@@ -62,6 +63,84 @@ class EnvRegistryError(ValueError):
 
 class AccessorMapError(ValueError):
     pass
+
+
+class ChildEnvError(ValueError):
+    pass
+
+
+ENV_SITE = re.compile(r"env|[a-z][A-Za-z0-9]*Env")
+# How far the walk follows a value through call arguments and captures, and spreads through their
+# sources.
+VALUE_DEPTH = 4
+SPREAD_DEPTH = 3
+
+
+def child_env_names(corpus: dict, user0: int, copy: set[int]) -> list[str]:
+    """The ALL-CAPS keys of each object that reaches an env site: a key named env (or fooEnv) of
+    an object, or an assignment X.env = value. The walk follows spreads, both arms of a union,
+    captured values, and the arguments of a call into user code or into a copy helper. A runtime
+    helper such as a property get is no call in the source, so the walk does not enter it.
+
+    user0 is the first closure function of user code (shapes.user_code_start). copy holds the
+    copy helpers (shapes.copy_helpers).
+
+    Not ported: the JS rule that takes every key of an object that spreads a non-process env
+    member ({...e.env, NAME: v}). The corpus does not keep the property name of a get."""
+    objects, caps, returns = corpus["objects"], corpus["caps"], corpus["returns"]
+    # The global shape of process.env: the largest template that starts NODE_ENV, TZ. It lists
+    # every key that the program writes into process.env, so a key counts only with a value.
+    penv_sizes: dict = {}
+    for o in objects.values():
+        if o["t"] != "dyn" and [k[0] for k in o["k"][:2]] == ["NODE_ENV", "TZ"]:
+            penv_sizes[o["t"]] = max(penv_sizes.get(o["t"], 0), len(o["k"]))
+    penv_shape = max(penv_sizes, key=lambda t: penv_sizes[t]) if penv_sizes else None
+
+    def reached(v: Any, depth: int, out: set[str], returned: bool = False) -> set[str]:
+        """returned: v is what a called function returns. As in the JS rule, a returned value
+        gives its objects and call arguments, but no variable and no further return."""
+        if not v or depth > VALUE_DEPTH:
+            return out
+        if v[0] == "o" and v[1] in objects:
+            out.add(v[1])
+        elif v[0] in ("C", "R"):
+            t = int(v[1], 16)
+            if v[0] == "C" and (t == 0 or t >= user0 or t in copy):
+                for a in v[2]:
+                    reached(a, depth + 1, out, returned)
+            if t >= user0 and not returned:
+                for a in returns.get(v[1], []):
+                    reached(a, depth + 1, out, True)
+        elif v[0] == "K" and not returned:
+            for a in caps.get(v[1], {}).get(str(v[2]), []):
+                reached(a, depth + 1, out)
+        return out
+
+    def keys(obs: set[str], depth: int) -> set[str]:
+        out: set[str] = set()
+        for ob in obs:
+            o = objects[ob]
+            literal = o["t"] != penv_shape
+            out |= {
+                k for k, v, _f in o["k"] if ENV_NAME.fullmatch(k) and (v is not None or literal)
+            }
+            if depth < SPREAD_DEPTH:
+                for k, v, _f in o["k"]:
+                    if k == "...":
+                        out |= keys(reached(v, 0, set()), depth + 1)
+        return out
+
+    found: set[str] = set()
+    for o in objects.values():
+        for k, v, _f in o["k"]:
+            if ENV_SITE.fullmatch(k):
+                found |= keys(reached(v, 0, set()), 0)
+    for name, v in corpus["assigns"].values():
+        if ENV_SITE.fullmatch(name):
+            found |= keys(reached(v, 0, set()), 0)
+    if not found:
+        raise ChildEnvError("no object reaches an env site")
+    return sorted(found)
 
 
 def accessor_names(corpus: dict, proven: set[str]) -> list[str]:

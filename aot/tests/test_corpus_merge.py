@@ -159,3 +159,26 @@ def test_array_builder_copies_stay_after_the_call():
     corpus._array_call(reg, ([], ["rsi"]), 0x200)
     assert corpus.arrays == {0x100: [("str", 1)], 0x200: [("str", 1)]}
     assert reg["rax"] == ("arr", 0x200)
+
+
+def _returns_corpus():
+    corpus = Corpus.__new__(Corpus)
+    corpus.returns, corpus.dynamic, corpus._journal = {}, {}, []
+    return corpus
+
+
+def test_a_function_records_the_objects_it_returns():
+    corpus = _returns_corpus()
+    union = ("cargs", (0, (OBJ_A, OBJ_B), 0x99))
+    for v in (OBJ_A, IMM, None, ("ret", (0x500, 0x10)), ("cap", (0x700, 0x10)), OBJ_A, union):
+        corpus._returned(0x400, v)
+    assert corpus.returns == {0x400: [OBJ_A, union]}
+
+
+def test_a_call_result_keeps_its_target_only_when_the_target_returns_an_object():
+    corpus = _returns_corpus()
+    corpus.returns = {0x400: [OBJ_A]}
+    assert corpus.encode(("ret", (0x400, 0x10))) == ["R", "0x400", "0x10"]
+    assert corpus.encode(("ret", (0x500, 0x10))) is None
+    corpus.dynamic = {0x10: []}
+    assert corpus.encode(("ret", (0x400, 0x10))) == ["o", "d0x10"]
