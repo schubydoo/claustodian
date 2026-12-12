@@ -169,6 +169,11 @@
  * in the `stop` branch of the hand-rolled `claude daemon` parser, in every release
  * from 2.1.205 to 2.1.337, and the docs row is `claude daemon stop --any`. That
  * command can stop a live supervisor, so the bundle is the evidence, not a probe.
+ *
+ * 2.1.345 added `--branch` to `code-review eval find` and `--prs` to
+ * `code-review eval run` and `show`, per each subcommand's `--help` in 2.1.345 and
+ * 2.1.346. Bare `claude` answers "unknown option" for both. No earlier cache file
+ * has either name, so no other release gives them another owner.
  */
 export const SYMBOL_SCOPES: ReadonlyMap<string, readonly string[]> = new Map([
   ['--ablation', ['plugin eval']],
@@ -189,6 +194,7 @@ export const SYMBOL_SCOPES: ReadonlyMap<string, readonly string[]> = new Map([
   ['--author-email', ['plugin init']],
   ['--available', ['plugin list']],
   ['--base-dir', ['self-hosted-runner']],
+  ['--branch', ['code-review eval find']],
   ['--callback-port', ['mcp add', 'mcp xaa setup']],
   ['--capacity', ['remote-control']],
   ['--case', ['plugin eval']],
@@ -307,6 +313,7 @@ export const SYMBOL_SCOPES: ReadonlyMap<string, readonly string[]> = new Map([
   ['--port', ['mcp serve', 'server']],
   ['--post', ['ultrareview']],
   ['--profile', ['plugin validate']],
+  ['--prs', ['code-review eval run', 'code-review eval show']],
   ['--prune', ['plugin uninstall']],
   ['--publish-report', ['plugin eval']],
   ['--push', ['plugin tag']],
