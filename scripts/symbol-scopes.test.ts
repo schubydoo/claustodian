@@ -206,6 +206,9 @@ describe('scopesFor', () => {
       '--controls-for': ['code-review eval find'],
       '--resolve': ['code-review eval find'],
       '--trace': ['code-review eval find'],
+      // Added in 2.1.345.
+      '--branch': ['code-review eval find'],
+      '--prs': ['code-review eval run', 'code-review eval show'],
       // Hidden on `ultrareview` since 2.1.318, shown on `code-review eval run`.
       '--max-cost': ['code-review eval run', 'ultrareview'],
       '--path': ['code-review eval find', 'worktree-hook'],
