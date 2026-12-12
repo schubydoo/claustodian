@@ -50,6 +50,10 @@ Python reader for them. The lanes do not call it yet.
 - `accessor_names` in `envs.py` ports the accessor-map rule. It gives the getter keys of each
   export map that holds a process-env or env-registry name. The caller applies
   `isAccessorEvidenceEnv`, because that is policy in TypeScript.
+- `child_env_names` in `envs.py` ports the child-env rule of `scripts/child-env.ts`. It gives the
+  ALL-CAPS keys of each object that reaches an env site. The walk follows spreads, unions,
+  captured values, and calls into user code or into a copy helper. `shapes.py` finds the start
+  of user code and the copy helpers by shape.
 
 The string and template readers throw on any layout they do not recognize. Downstream, a guessed value reads as a
 real symbol or as a removal.

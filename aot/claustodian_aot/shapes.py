@@ -258,6 +258,50 @@ def function_code(image: Image, code: Code, fid: int) -> int | None:
     return code.va + (entry & 0xFFFFFFFF) if (entry >> 32) & 0x7FFFFF == fid else None
 
 
+def user_code_start(image: Image, code: Code) -> int:
+    """The first closure function of user code. It follows the largest gap between closure
+    function entries. Below it are the runtime builtins."""
+    _, count = function_table(image)
+    fs = sorted({a for a in (function_code(image, code, i) for i in range(count)) if a})
+    if len(fs) < 2:
+        raise AotFormatError("the closure table has fewer than two functions")
+    gap = max(range(len(fs) - 1), key=lambda i: fs[i + 1] - fs[i])
+    return fs[gap + 1]
+
+
+def copy_helpers(code: Code) -> set[int]:
+    """The runtime helpers that copy one object's keys into another, as a spread in the source
+    does: the spread-copy body, the copy-into body, and the helper family that a spread of a
+    captured variable calls."""
+    c, va = code.bytes, code.va
+    spread = [
+        va + m.start()
+        for m in re.finditer(
+            rb"(?s)\x49\x85\x75\x68\x0f\x85....\x49\x89\xca\x41\x09\xd2\x0f\x85....\x80\x7e\x05\x61",
+            c,
+        )
+    ]
+    into = [
+        va + m.end() + int.from_bytes(m.group(1), "little", signed=True)
+        for m in re.finditer(
+            rb"(?s)\x49\x85\x55\x68\x74\x01\xc3\x31\xc9\x45\x31\xc0\x45\x31\xc9\xe9(....)", c
+        )
+    ]
+    family = [
+        va + m.start()
+        for m in re.finditer(
+            rb"(?s)\x49\x85\x55\x68\x75.\x80\x7a\x05\x02\x75.\x45\x8b\x9c\x85\x00\x00\x06\x00", c
+        )
+    ]
+    # The first spread-copy match is the body. The second is a variant that takes no object.
+    if len(spread) != 2 or len(into) != 1 or len(family) != 7:
+        raise AotFormatError(
+            f"copy helpers: {len(spread)} spread-copy, {len(into)} copy-into and {len(family)}"
+            " family matches, want 2, 1 and 7"
+        )
+    return {spread[0], into[0], *family}
+
+
 _TRAMP_LOADS = (b"\x49\x8b\x40", b"\x49\x8b\x48", b"\x49\x8b\x50", b"\x49\x8b\x70", b"\x49\x8b\x78")
 _TRAMP_LOADS += (b"\x4d\x8b\x40", b"\x4d\x8b\x48", b"\x4d\x8b\x50", b"\x4d\x8b\x60")
 
