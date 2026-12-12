@@ -39,6 +39,10 @@ Python reader for them. The lanes do not call it yet.
 - `claustodian_aot/control.py` reads the stream-json control messages. It ports the rules of
   `scripts/control-lane.ts`: the two direction unions, the descriptions, and the dispatch-only
   names of the control switch.
+- `claustodian_aot/envs.py` reads the env-registry entries and their declared types. The
+  native build inlines the JS builder methods, so the type comes from the value that the module
+  stores into the entry's slot: one of five shared descriptors, or a fresh descriptor that a
+  known closure builds.
 
 The string and template readers throw on any layout they do not recognize. Downstream, a guessed value reads as a
 real symbol or as a removal.

@@ -28,6 +28,7 @@ from claustodian_aot.argv import Argv
 from claustodian_aot.commands import Commands
 from claustodian_aot.control import Control
 from claustodian_aot.corpus import Corpus
+from claustodian_aot.envs import EnvRegistry
 from claustodian_aot.flags import Flags
 from claustodian_aot.image import Image
 from claustodian_aot.mods import elements, render_sites
@@ -182,3 +183,11 @@ def test_corpus_matches_its_pin(build):
         assert len(messages) == pin["control"]
         digest = hashlib.sha256(json.dumps(messages, sort_keys=True).encode()).hexdigest()
         assert digest == pin["controlSha256"]
+    registry = EnvRegistry(image, corpus, scan.code, scan.h, scan.clobbers).types()
+    assert registry["API_TIMEOUT_MS"] == "int"
+    assert registry["AGENT_PROXY_URL"] == "str"
+    assert registry["ANTHROPIC_BEDROCK_REGION_PREFIX"] == "enum"
+    if pin:
+        assert len(registry) == pin["envRegistry"]
+        digest = hashlib.sha256(json.dumps(registry, sort_keys=True).encode()).hexdigest()
+        assert digest == pin["envRegistrySha256"]
