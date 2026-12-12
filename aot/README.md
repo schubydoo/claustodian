@@ -2,7 +2,7 @@
 
 Claude Code 2.1.339 and later ship as native (AOT, ahead-of-time compiled) builds. These builds
 hold no JavaScript source, so the TypeScript lanes cannot read them. This directory holds a
-Python reader for them. The lanes do not call it yet.
+Python reader for them. `scripts/aot-lane.ts` runs it for every build with a `BUNAOT01` header.
 
 ## What it reads
 

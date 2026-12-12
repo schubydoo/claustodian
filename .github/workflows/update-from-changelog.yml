@@ -59,6 +59,16 @@ jobs:
           node-version: 26
           cache: npm
       - run: npm ci
+      # The native (AOT) builds from 2.1.339 on are read by the Python reader in aot/.
+      # Its requirements are pinned by hash, so pip refuses any package file that
+      # differs from the reviewed one.
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: aot/.python-version
+          cache: pip
+          cache-dependency-path: aot/requirements.txt
+      - run: python -m pip install --require-hashes -r requirements.txt
+        working-directory: aot
       # Keep the binary lane current automatically. The hourly detector passes the
       # new release version; download just that ONE release's compiled binary
       # (~250 MB from the CDN — not the 139 GB maintainer-local archive), verify it
@@ -77,7 +87,10 @@ jobs:
       # overwrites the first, and a cached version is skipped without `force`.
       - name: Scrape the release binaries into the cache
         id: scrape
+        # The AOT reader takes about ten minutes per build.
+        timeout-minutes: 30
         env:
+          CLAUSTODIAN_AOT_PYTHON: python
           # Via env, never interpolated into the shell command — the inputs are
           # attacker-controllable (workflow_dispatch), so `${{ }}` in `run:` would
           # be a template-injection sink. Each version is checked here as a strict
