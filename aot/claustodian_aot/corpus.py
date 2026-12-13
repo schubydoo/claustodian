@@ -149,7 +149,7 @@ class Corpus:
         self._journal: list = []
         self._clobbers: dict[int, set | None] = {}
         self._builders: dict[int, tuple | None] = {}
-        self._targets = self._call_targets()
+        self._targets = set(self._call_targets())
         self._scan()
 
     # --- strings and cells ---
@@ -291,10 +291,10 @@ class Corpus:
         return groups
 
     def _call_targets(self) -> list[int]:
-        """Every call target in the code, sorted. A function that saves other registers before
-        rbp, or that follows a call that does not return, starts no group, so its code scans with
-        the function before it. A ret also records its object for the closest call target before
-        it (see _returned)."""
+        """Every address that an e8 byte would call, sorted. A function that saves other
+        registers before rbp, or that follows a call that does not return, starts no group, so its
+        code scans with the function before it. An e8 byte can sit inside another instruction, so
+        the scan uses only the targets that it decodes as an instruction (see _returned)."""
         va, c = self.code.va, self.code.bytes
         targets = set()
         for m in re.finditer(rb"(?s)(?=\xe8(....))", c):
@@ -342,16 +342,14 @@ class Corpus:
             self._journal.append((self.captures, code, None))
         self._append(self.captures[code], off, value)
 
-    def _returned(self, start: int, v, at: int = 0) -> None:
+    def _returned(self, start: int, v, entry: int | None = None) -> None:
         """Record an object that the function at start returns. The JS child-env rule follows
         the object literals that a called function returns, and their call arguments. A function
-        that starts no group scans with the one before it, so the object also counts for the
-        closest call target between start and the ret at at."""
+        that starts no group scans with the one before it, so the object also counts for entry:
+        the last call target that the scan decoded as an instruction before the ret."""
         if not (v and v[0] in ("obj", "dobj", "cargs")):
             return
-        k = bisect.bisect_right(self._targets, at) - 1
-        t = self._targets[k] if k >= 0 else 0
-        for key in (start, t) if start < t <= at else (start,):
+        for key in (start, entry) if entry and entry != start else (start,):
             if not any(values_equal(v, w) for w in self.returns.get(key, [])):
                 self._append(self.returns, key, v)
 
@@ -388,8 +386,11 @@ class Corpus:
         def get(r):
             return reg[r] if r in reg else ghost.get(r)
 
+        entry = None  # the last call target decoded as an instruction (see _returned)
         for ins in self._disasm_all(start, last + SCAN_TAIL):
             mn, ops, at = ins.mnemonic, ins.op_str, ins.address
+            if at in self._targets:
+                entry = at
             if mn == "mov" and ops == "rbp, rsp":
                 depth = 0
             if mn == "push" and depth is not None:
@@ -441,7 +442,7 @@ class Corpus:
                 ):
                     moved_from.pop(norm(d.group(1)), None)
             if mn == "ret":
-                self._returned(start, reg.get("rax"), ins.address)
+                self._returned(start, reg.get("rax"), entry)
             if at > last and mn == "ret":
                 break
             if mn == "jb" and prev_cmp and ops.startswith("0x"):
