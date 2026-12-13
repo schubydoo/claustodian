@@ -24,15 +24,15 @@
     "controlSha256": "92ab37b6b1a107a87524c3efae473f09381cee95e67581cf1725cbafc53779ff",
     "envRegistry": 1450,
     "envRegistrySha256": "d468ed99ab15c56ff97fba5062ca017843f4783ac764416b5eff99998cb410e7",
-    "processEnv": 581,
-    "processEnvSha256": "3615d65e2629e03435bd82c64bfcd2e7de4f3b55c0821e39e6bcf6dd395d0933",
+    "processEnv": 582,
+    "processEnvSha256": "e71564f50655185f53f66f7fb88e36b4b3aa9c1aa870e78953c6ed6483f3071a",
     "accessorMap": 1450,
     "accessorMapSha256": "8ea4cf07b7c4c44fe44611d8a302630d24ebbbf4b9eb4e9187bbe6651310dd20",
     "childEnv": 398,
     "childEnvSha256": "92a6465da66eae0ae2827081dd653063ea73a00d6899b2909354878b9c27ef0f",
     "textAbsent": ["env_var:CLAUDE_CODE_NO_SUCH_NAME_XYZZY"],
-    "processEnvIndirect": 118,
-    "processEnvIndirectSha256": "60345e448b550f5fc9afc6cdf15580ebec6ee818a717a8b01debbdd0eb467098"
+    "processEnvIndirect": 119,
+    "processEnvIndirectSha256": "c63765023aa80a684a3b562f4da73caf11731dd63bc97b4d89a98a067da37f2c"
   },
   "cbb5466c580f0d0dbff671571eba215867736d43af8e7b894446fd4393aac5b4": {
     "version": "2.1.340",
@@ -59,15 +59,15 @@
     "controlSha256": "d5c60ac8d80d9a9ce12cb06ab65139683cbe4a0eb399e9e729f9152913aca0e6",
     "envRegistry": 1468,
     "envRegistrySha256": "f00abca5e8991faf68f50de546530b16cac27eb29c35eed1f70b6e5c2724eb43",
-    "processEnv": 583,
-    "processEnvSha256": "2d162de20e76ddb9f72630a2e487a01c8964bcfcb8fc9c93011c8d5670ea4214",
+    "processEnv": 584,
+    "processEnvSha256": "1489c331070c50bc467e8f926b7d8bff78a69576c95e19ea5199296d2b444a95",
     "accessorMap": 1468,
     "accessorMapSha256": "9d49759e00c6e04d2f33869fd33895264a8086945d60795b65372396f887debf",
     "childEnv": 400,
     "childEnvSha256": "68942e3947e691a5c5b755bd82c92f4b40aa0277e7bce30ff3c343379d9bd9ea",
     "textAbsent": ["env_var:CLAUDE_CODE_NO_SUCH_NAME_XYZZY"],
-    "processEnvIndirect": 119,
-    "processEnvIndirectSha256": "657557e6c21229f9d9f17f284cb81f96b24e2df0cb832a121fc2150654751176"
+    "processEnvIndirect": 120,
+    "processEnvIndirectSha256": "7c9150c1c913c10b3c65a4d30e53106ca106852b33e0e0e00c2a660edf9397e1"
   },
   "7ed575937424744e244f16560d71438c1f4e77f3d1487b24d153d2750eb4baaa": {
     "version": "2.1.341",
@@ -94,15 +94,15 @@
     "controlSha256": "c0e4e0f1f520567d52d2eb3fcbecf53f9d2b52c4679bccc840f97aca3caa6a04",
     "envRegistry": 1476,
     "envRegistrySha256": "45939283d424e8b6d31e865cdd65b2e3d8153e98789e21f981b3c5fd8df297fb",
-    "processEnv": 586,
-    "processEnvSha256": "e8150c741961c7337cd5957b64a166cee0fdd0f97127973a6340394108d11057",
+    "processEnv": 587,
+    "processEnvSha256": "89fd9afd68958aa4ededc2bffd00bc2ff5a29c2538aae48b32543d4725b3bf36",
     "accessorMap": 1476,
     "accessorMapSha256": "cf8be1902312c569e05c6c5ecdca656cb7fa5db3a6aec8cb22585743715ef958",
     "childEnv": 410,
     "childEnvSha256": "7f617b8c5f2101093306ba0c9cc34464c95c356f4f1a937d7a2867801f107296",
     "textAbsent": ["env_var:CLAUDE_CODE_NO_SUCH_NAME_XYZZY"],
-    "processEnvIndirect": 120,
-    "processEnvIndirectSha256": "e7b6dcd9e9ece2dd17af3055df60bf868f3feb1e0408d48777e62a16563f77fd"
+    "processEnvIndirect": 121,
+    "processEnvIndirectSha256": "a5e08db994de228e93bb6961d3039fffb959b86abecac8a703e75f990c6dd3b9"
   },
   "ae700e8ead0ca546017716bb07d708b13647de63e0cb9218eed14f3ec59139d6": {
     "version": "2.1.345",
@@ -129,8 +129,8 @@
     "controlSha256": "9abd2c2ad052919955437d38f3de25f229ef1931ac3a922153e1264b8ee8c670",
     "envRegistry": 1481,
     "envRegistrySha256": "02609cef672e527b70e93d74b9360236c1c1f2b0a4cbb3363d52b0d21543b196",
-    "processEnv": 587,
-    "processEnvSha256": "d81fc58c232ff173e53ee4beb15db5ee78a0d5482f82c568a20bac8dc65e421d",
+    "processEnv": 588,
+    "processEnvSha256": "6a4328a12a017a98ef60e6becc37a9bbf5d8f85a21c8f4cb1a64e837b5bb712e",
     "accessorMap": 1481,
     "accessorMapSha256": "e6b13171437b571c1e5038b38d3003401aacb5ad177dede50dc17e533a60b8dd",
     "childEnv": 410,
@@ -139,7 +139,7 @@
       "env_var:CLAUDE_BRIDGE_REATTACH_GROUPING",
       "env_var:CLAUDE_CODE_NO_SUCH_NAME_XYZZY"
     ],
-    "processEnvIndirect": 120,
-    "processEnvIndirectSha256": "cbde8545a03a2943aa92986bda9acdd2b6cd0173baafa76ec4148fcf9acba845"
+    "processEnvIndirect": 121,
+    "processEnvIndirectSha256": "fff8f3165c02e390eac03e6b845cb2938550b9fe048aa8c2185ace5dde0ce6e0"
   }
 }
