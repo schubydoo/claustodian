@@ -83,13 +83,23 @@ def test_the_keys_of_each_object_that_reaches_an_env_site():
 
 
 def test_value_depth_is_bounded():
-    nested = ref("0x11")
-    for _ in range(5):
-        nested = call(USER0, nested)
-    corpus = {"objects": {"0x1": obj(("env", nested)), "0x11": obj(("DEEP_NAME", None)),
-                          "0x2": obj(("env", ref("0x12"))), "0x12": obj(("NEAR_NAME", None))},
-              "caps": {}, "assigns": {}, "returns": {}}  # fmt: skip
-    assert child_env_names(corpus, USER0, set()) == ["NEAR_NAME"]
+    def nest(value, depth):
+        for _ in range(depth):
+            value = call(USER0, value)
+        return value
+
+    # 2.1.339: env: {...f(x)} is a union, then a copy helper, then the call of f. f returns a
+    # union, then a copy helper, then the object.
+    helper = hex(USER0 + 0x40)
+    corpus = {"objects": {"0x1": obj(("env", nest(ref("0x11"), 7))),
+                          "0x11": obj(("DEEP_NAME", None)),
+                          "0x2": obj(("env", nest(ref("0x12"), 6))),
+                          "0x12": obj(("LIMIT_NAME", None)),
+                          "0x3": obj(("env", call(0, call(COPY, call(USER0 + 0x40))))),
+                          "0x13": obj(("SPREAD_RETURN_NAME", None))},
+              "caps": {}, "assigns": {},
+              "returns": {helper: [call(0, call(COPY, ref("0x13")))]}}  # fmt: skip
+    assert child_env_names(corpus, USER0, {COPY}) == ["LIMIT_NAME", "SPREAD_RETURN_NAME"]
 
 
 def test_no_env_site_throws():

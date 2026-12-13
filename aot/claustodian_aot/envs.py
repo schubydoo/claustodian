@@ -71,8 +71,10 @@ class ChildEnvError(ValueError):
 
 ENV_SITE = re.compile(r"env|[a-z][A-Za-z0-9]*Env")
 # How far the walk follows a value through call arguments and captures, and spreads through their
-# sources.
-VALUE_DEPTH = 4
+# sources. A native build wraps values that the JS source does not wrap: a union of the paths of
+# a branch, and a copy helper for a spread. So one JS call can cost three levels: 2.1.339 reaches
+# its env objects at a depth of up to 6, and a deeper limit finds no more names.
+VALUE_DEPTH = 6
 SPREAD_DEPTH = 3
 
 
