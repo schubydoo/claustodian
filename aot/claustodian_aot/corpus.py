@@ -149,6 +149,7 @@ class Corpus:
         self._journal: list = []
         self._clobbers: dict[int, set | None] = {}
         self._builders: dict[int, tuple | None] = {}
+        self._targets = self._call_targets()
         self._scan()
 
     # --- strings and cells ---
@@ -289,6 +290,19 @@ class Corpus:
             groups[anchors[k] if k >= 0 else a - 0x800].append(a)
         return groups
 
+    def _call_targets(self) -> list[int]:
+        """Every call target in the code, sorted. A function that saves other registers before
+        rbp, or that follows a call that does not return, starts no group, so its code scans with
+        the function before it. A ret also records its object for the closest call target before
+        it (see _returned)."""
+        va, c = self.code.va, self.code.bytes
+        targets = set()
+        for m in re.finditer(rb"(?s)(?=\xe8(....))", c):
+            t = va + m.start() + 5 + int.from_bytes(m.group(1), "little", signed=True)
+            if va <= t < va + len(c):
+                targets.add(t)
+        return sorted(targets)
+
     def _disasm_all(self, start: int, end: int):
         """Every instruction from start to end. Bytes that do not decode are skipped one by one."""
         p = start
@@ -328,15 +342,18 @@ class Corpus:
             self._journal.append((self.captures, code, None))
         self._append(self.captures[code], off, value)
 
-    def _returned(self, start: int, v) -> None:
+    def _returned(self, start: int, v, at: int = 0) -> None:
         """Record an object that the function at start returns. The JS child-env rule follows
-        the object literals that a called function returns, and their call arguments."""
-        if (
-            v
-            and v[0] in ("obj", "dobj", "cargs")
-            and not any(values_equal(v, w) for w in self.returns.get(start, []))
-        ):
-            self._append(self.returns, start, v)
+        the object literals that a called function returns, and their call arguments. A function
+        that starts no group scans with the one before it, so the object also counts for the
+        closest call target between start and the ret at at."""
+        if not (v and v[0] in ("obj", "dobj", "cargs")):
+            return
+        k = bisect.bisect_right(self._targets, at) - 1
+        t = self._targets[k] if k >= 0 else 0
+        for key in (start, t) if start < t <= at else (start,):
+            if not any(values_equal(v, w) for w in self.returns.get(key, [])):
+                self._append(self.returns, key, v)
 
     def _undo_journal(self) -> None:
         for table, key, n in reversed(self._journal):
@@ -424,7 +441,7 @@ class Corpus:
                 ):
                     moved_from.pop(norm(d.group(1)), None)
             if mn == "ret":
-                self._returned(start, reg.get("rax"))
+                self._returned(start, reg.get("rax"), ins.address)
             if at > last and mn == "ret":
                 break
             if mn == "jb" and prev_cmp and ops.startswith("0x"):
