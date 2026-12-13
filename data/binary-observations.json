@@ -18085,7 +18085,7 @@
       "symbol": "CLAUDE_EFFORT",
       "type": "env_var",
       "first_seen": "2.1.133",
-      "last_seen": "2.1.144",
+      "last_seen": "2.1.346",
       "removed_in": null
     },
     {
@@ -18257,6 +18257,13 @@
       "removed_in": "2.1.329"
     },
     {
+      "symbol": "CLAUDE_PID",
+      "type": "env_var",
+      "first_seen": "2.1.339",
+      "last_seen": "2.1.346",
+      "removed_in": null
+    },
+    {
       "symbol": "CLAUDE_PLUGIN_DATA",
       "type": "env_var",
       "first_seen": "2.1.78",
@@ -18267,7 +18274,7 @@
       "symbol": "CLAUDE_PLUGIN_FEATURE_FLAGS",
       "type": "env_var",
       "first_seen": "2.1.331",
-      "last_seen": "2.1.337",
+      "last_seen": "2.1.346",
       "removed_in": null
     },
     {
@@ -20430,7 +20437,7 @@
       "symbol": "GIT_LFS_SKIP_SMUDGE",
       "type": "env_var",
       "first_seen": "2.1.153",
-      "last_seen": "2.1.345",
+      "last_seen": "2.1.346",
       "removed_in": null
     },
     {
@@ -20514,7 +20521,7 @@
       "symbol": "GIT_SHALLOW_FILE",
       "type": "env_var",
       "first_seen": "2.1.222",
-      "last_seen": "2.1.337",
+      "last_seen": "2.1.346",
       "removed_in": null
     },
     {
@@ -20591,7 +20598,7 @@
       "symbol": "GIT_TEST_PACK_PATH_WALK",
       "type": "env_var",
       "first_seen": "2.1.290",
-      "last_seen": "2.1.337",
+      "last_seen": "2.1.346",
       "removed_in": null
     },
     {
@@ -23735,6 +23742,13 @@
       "type": "env_var",
       "first_seen": "0.2.54",
       "last_seen": "2.1.346",
+      "removed_in": null
+    },
+    {
+      "symbol": "VITALS_CLI_VERSION",
+      "type": "env_var",
+      "first_seen": "2.1.339",
+      "last_seen": "2.1.341",
       "removed_in": null
     },
     {
