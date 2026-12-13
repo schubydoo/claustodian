@@ -22670,7 +22670,7 @@
       "symbol": "SELF_HOSTED_RUNNER_DRAIN_WAIT_BG_TASKS_MS",
       "type": "env_var",
       "first_seen": "2.1.224",
-      "last_seen": "2.1.337",
+      "last_seen": "2.1.346",
       "removed_in": null
     },
     {
