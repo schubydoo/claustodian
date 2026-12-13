@@ -165,7 +165,7 @@ def test_array_builder_copies_stay_after_the_call():
 def _returns_corpus():
     corpus = Corpus.__new__(Corpus)
     corpus.returns, corpus.dynamic, corpus._journal = {}, {}, []
-    corpus._targets = []
+    corpus._targets = set()
     return corpus
 
 
@@ -190,25 +190,27 @@ class _Code:
 def test_a_scan_credits_a_helper_with_no_rbp_prologue():
     # 2.1.339: the function at 0x400 returns, then the helper at 0x407 starts with push rdi. No
     # anchor starts it, so the scan of 0x400 runs into it. Its ret counts for both functions.
-    code = bytes.fromhex("53" "e801000000" "c3" "57" "e8f3000000" "c3")  # fmt: skip
+    # 2.1.345: an e8 byte inside another instruction "calls" an address inside the helper. Here
+    # the e8 at 0x40f in the imm64 of movabs rcx points at 0x411. The scan never decodes 0x411.
+    code = bytes.fromhex(
+        "53" "e801000000" "c3" "57" "e8f3000000" "48b9" "e8fdffffff000000" "c3"
+    )  # fmt: skip
     corpus = _returns_corpus()
     corpus.code = _Code(0x400, code)
     corpus.h = Helpers()
     corpus.stub_registers = lambda start: (None, {})
     corpus._call = lambda t, at, reg, ghost, moved_from: reg.update(rax=OBJ_A)
-    corpus._targets = corpus._call_targets()
-    assert corpus._targets == [0x407]  # the call to 0x500 leaves the code
+    assert corpus._call_targets() == [0x407, 0x411]  # the call to 0x500 leaves the code
+    corpus._targets = set(corpus._call_targets())
     corpus._scan_group(0x400, 0x408, None)
     assert corpus.returns == {0x400: [OBJ_A], 0x407: [OBJ_A]}
 
 
-def test_a_return_also_counts_for_the_closest_call_target_before_it():
-    # 2.1.339: a helper that starts with push rdi, after a call that does not return, starts no
-    # group, so its ret scans with the function before it.
+def test_a_return_also_counts_for_its_entry():
     corpus = _returns_corpus()
-    corpus._targets = [0x400, 0x450, 0x600]
-    corpus._returned(0x400, OBJ_A, 0x420)
-    corpus._returned(0x400, OBJ_B, 0x480)
+    corpus._returned(0x400, OBJ_A)
+    corpus._returned(0x400, OBJ_A, 0x400)
+    corpus._returned(0x400, OBJ_B, 0x450)
     assert corpus.returns == {0x400: [OBJ_A, OBJ_B], 0x450: [OBJ_B]}
 
 
