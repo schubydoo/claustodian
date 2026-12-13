@@ -164,6 +164,7 @@ def test_array_builder_copies_stay_after_the_call():
 def _returns_corpus():
     corpus = Corpus.__new__(Corpus)
     corpus.returns, corpus.dynamic, corpus._journal = {}, {}, []
+    corpus._targets = []
     return corpus
 
 
@@ -173,6 +174,16 @@ def test_a_function_records_the_objects_it_returns():
     for v in (OBJ_A, IMM, None, ("ret", (0x500, 0x10)), ("cap", (0x700, 0x10)), OBJ_A, union):
         corpus._returned(0x400, v)
     assert corpus.returns == {0x400: [OBJ_A, union]}
+
+
+def test_a_return_also_counts_for_the_closest_call_target_before_it():
+    # 2.1.339: a helper that starts with push rdi, after a call that does not return, starts no
+    # group, so its ret scans with the function before it.
+    corpus = _returns_corpus()
+    corpus._targets = [0x400, 0x450, 0x600]
+    corpus._returned(0x400, OBJ_A, 0x420)
+    corpus._returned(0x400, OBJ_B, 0x480)
+    assert corpus.returns == {0x400: [OBJ_A, OBJ_B], 0x450: [OBJ_B]}
 
 
 def test_a_call_result_keeps_its_target_only_when_the_target_returns_an_object():
