@@ -37,6 +37,7 @@ CONSTANTS = {
     5: "TWICE_NAME",
     6: "MIXED_NAME",
     7: "READER_VAR_NAME",
+    8: "TAIL_NAME",
 }
 # Module variables that hold a string constant: offset -> constant.
 STRING_VARS = {-0x200: 4, -0x210: 5, -0x220: 6}
@@ -152,6 +153,8 @@ def main_reads(a):
     a.emit(PROLOGUE + b"\xbe" + imm32(3)).call(LOADER).call(F5).emit(b"\xc3")
     # And with the key in a string variable.
     a.emit(PROLOGUE + b"\x49\x8b\xb5" + struct.pack("<i", -0x230)).call(F5).emit(b"\xc3")
+    # And as a tail jump: return f ? read("A") : read("B") in 2.1.339.
+    a.emit(PROLOGUE + b"\xbe" + imm32(8)).call(LOADER).emit(b"\x41\x5b").rel(b"\xe9", F5)
     a.at = F3
     a.emit(PROLOGUE + b"\x48\x89\xf8").call(STUBS[0x301][0]).emit(b"\xc3")
     a.at = F4
@@ -221,6 +224,7 @@ def test_every_read_form_names_the_variable(monkeypatch):
         "SLOW_NAME",
         "STACK_NAME",
         "STUB_NAME",
+        "TAIL_NAME",
         "TEXT_BRACKET",
         "TEXT_NAME",
         "TEXT_TICK",
@@ -231,7 +235,14 @@ def test_every_read_form_names_the_variable(monkeypatch):
 def test_a_read_through_a_parameter_or_a_reader_is_indirect(monkeypatch):
     p = reader(monkeypatch)
     direct, indirect = p.split()
-    assert indirect == ["ARG_READER_NAME", "CALL_NAME", "PARAM_NAME", "READER_VAR_NAME", "VAR_NAME"]
+    assert indirect == [
+        "ARG_READER_NAME",
+        "CALL_NAME",
+        "PARAM_NAME",
+        "READER_VAR_NAME",
+        "TAIL_NAME",
+        "VAR_NAME",
+    ]
     assert sorted(direct + indirect) == p.names()
 
 
@@ -250,7 +261,7 @@ def test_a_direct_read_outranks_an_indirect_one(monkeypatch):
     monkeypatch.setattr(p, "text_names", lambda: text | {"PARAM_NAME", "ARG_READER_NAME"})
     direct, indirect = p.split()
     assert {"PARAM_NAME", "ARG_READER_NAME"} <= set(direct)
-    assert indirect == ["CALL_NAME", "READER_VAR_NAME", "VAR_NAME"]
+    assert indirect == ["CALL_NAME", "READER_VAR_NAME", "TAIL_NAME", "VAR_NAME"]
 
 
 def test_a_get_on_the_slot_wins_over_an_argument_receiver():

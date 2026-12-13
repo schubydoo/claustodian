@@ -143,6 +143,11 @@ class ProcessEnv:
             (va + m.start(), va + m.start() + 5 + struct.unpack("<i", m.group(1))[0])
             for m in CALL.finditer(c)
         ]
+        # return f ? read("A") : read("B") can compile each arm to a tail jump into the reader.
+        self.jump_sites = [
+            (va + m.start(), va + m.start() + 5 + struct.unpack("<i", m.group(1))[0])
+            for m in JUMP.finditer(c)
+        ]
         self._pure: dict[int, bool] = {}
         self.strings = self._string_vars()
         self._var_sites: set[int] = set()
@@ -328,10 +333,10 @@ class ProcessEnv:
         return on_slot, two
 
     def _call_names(self, on_slot: dict[int, str]) -> set[str]:
-        """The string constant in each reader call's key register."""
+        """The string constant in each reader call's (or tail jump's) key register."""
         names: set[str] = set()
         loadreg = self.h.loadreg
-        for a, target in self.call_sites:
+        for a, target in self.call_sites + self.jump_sites:
             if target not in on_slot:
                 continue
             key = on_slot[target]
