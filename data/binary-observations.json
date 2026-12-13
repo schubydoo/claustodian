@@ -20248,7 +20248,7 @@
       "symbol": "GIT_ATTR_SOURCE",
       "type": "env_var",
       "first_seen": "2.1.242",
-      "last_seen": "2.1.337",
+      "last_seen": "2.1.346",
       "removed_in": null
     },
     {
@@ -21732,7 +21732,7 @@
       "symbol": "OPENSSL_CONF_INCLUDE",
       "type": "env_var",
       "first_seen": "2.1.281",
-      "last_seen": "2.1.337",
+      "last_seen": "2.1.346",
       "removed_in": null
     },
     {
