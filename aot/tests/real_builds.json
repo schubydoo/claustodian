@@ -28,8 +28,8 @@
     "processEnvSha256": "3615d65e2629e03435bd82c64bfcd2e7de4f3b55c0821e39e6bcf6dd395d0933",
     "accessorMap": 1450,
     "accessorMapSha256": "8ea4cf07b7c4c44fe44611d8a302630d24ebbbf4b9eb4e9187bbe6651310dd20",
-    "childEnv": 395,
-    "childEnvSha256": "30d00cb630c270bf8b80ba454fc6fcad8ac08b74161eb563d8fe2e8d3dbcb929",
+    "childEnv": 398,
+    "childEnvSha256": "92a6465da66eae0ae2827081dd653063ea73a00d6899b2909354878b9c27ef0f",
     "textAbsent": ["env_var:CLAUDE_CODE_NO_SUCH_NAME_XYZZY"],
     "processEnvIndirect": 118,
     "processEnvIndirectSha256": "60345e448b550f5fc9afc6cdf15580ebec6ee818a717a8b01debbdd0eb467098"
@@ -63,8 +63,8 @@
     "processEnvSha256": "2d162de20e76ddb9f72630a2e487a01c8964bcfcb8fc9c93011c8d5670ea4214",
     "accessorMap": 1468,
     "accessorMapSha256": "9d49759e00c6e04d2f33869fd33895264a8086945d60795b65372396f887debf",
-    "childEnv": 397,
-    "childEnvSha256": "0a628046ac725cea9b4e57d64ce1e4bc5a0338d730d4b8a31085463ccdaac5d9",
+    "childEnv": 400,
+    "childEnvSha256": "68942e3947e691a5c5b755bd82c92f4b40aa0277e7bce30ff3c343379d9bd9ea",
     "textAbsent": ["env_var:CLAUDE_CODE_NO_SUCH_NAME_XYZZY"],
     "processEnvIndirect": 119,
     "processEnvIndirectSha256": "657557e6c21229f9d9f17f284cb81f96b24e2df0cb832a121fc2150654751176"
@@ -98,8 +98,8 @@
     "processEnvSha256": "e8150c741961c7337cd5957b64a166cee0fdd0f97127973a6340394108d11057",
     "accessorMap": 1476,
     "accessorMapSha256": "cf8be1902312c569e05c6c5ecdca656cb7fa5db3a6aec8cb22585743715ef958",
-    "childEnv": 407,
-    "childEnvSha256": "3bdf29352389f22dd40397d5faa388f2a74170010feb8c8f7130e8533397b5ff",
+    "childEnv": 410,
+    "childEnvSha256": "7f617b8c5f2101093306ba0c9cc34464c95c356f4f1a937d7a2867801f107296",
     "textAbsent": ["env_var:CLAUDE_CODE_NO_SUCH_NAME_XYZZY"],
     "processEnvIndirect": 120,
     "processEnvIndirectSha256": "e7b6dcd9e9ece2dd17af3055df60bf868f3feb1e0408d48777e62a16563f77fd"
@@ -133,8 +133,8 @@
     "processEnvSha256": "d81fc58c232ff173e53ee4beb15db5ee78a0d5482f82c568a20bac8dc65e421d",
     "accessorMap": 1481,
     "accessorMapSha256": "e6b13171437b571c1e5038b38d3003401aacb5ad177dede50dc17e533a60b8dd",
-    "childEnv": 407,
-    "childEnvSha256": "0916a8f32a041d45d2dda586e567927efd4a854aaa085a92436d5922fdab78c2",
+    "childEnv": 410,
+    "childEnvSha256": "60e3066c6418897048843f845a91e088e53a0b76bb64217c76f5b98b6d6996d8",
     "textAbsent": [
       "env_var:CLAUDE_BRIDGE_REATTACH_GROUPING",
       "env_var:CLAUDE_CODE_NO_SUCH_NAME_XYZZY"
