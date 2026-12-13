@@ -1,3 +1,4 @@
+import capstone
 import pytest
 
 from claustodian_aot.corpus import (
@@ -174,6 +175,31 @@ def test_a_function_records_the_objects_it_returns():
     for v in (OBJ_A, IMM, None, ("ret", (0x500, 0x10)), ("cap", (0x700, 0x10)), OBJ_A, union):
         corpus._returned(0x400, v)
     assert corpus.returns == {0x400: [OBJ_A, union]}
+
+
+class _Code:
+    def __init__(self, va: int, data: bytes) -> None:
+        self.va, self.bytes = va, data
+        self.md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
+
+    def disasm(self, start: int, length: int):
+        lo = start - self.va
+        return self.md.disasm(self.bytes[lo : lo + length], start)
+
+
+def test_a_scan_credits_a_helper_with_no_rbp_prologue():
+    # 2.1.339: the function at 0x400 returns, then the helper at 0x407 starts with push rdi. No
+    # anchor starts it, so the scan of 0x400 runs into it. Its ret counts for both functions.
+    code = bytes.fromhex("53" "e801000000" "c3" "57" "e8f3000000" "c3")  # fmt: skip
+    corpus = _returns_corpus()
+    corpus.code = _Code(0x400, code)
+    corpus.h = Helpers()
+    corpus.stub_registers = lambda start: (None, {})
+    corpus._call = lambda t, at, reg, ghost, moved_from: reg.update(rax=OBJ_A)
+    corpus._targets = corpus._call_targets()
+    assert corpus._targets == [0x407]  # the call to 0x500 leaves the code
+    corpus._scan_group(0x400, 0x408, None)
+    assert corpus.returns == {0x400: [OBJ_A], 0x407: [OBJ_A]}
 
 
 def test_a_return_also_counts_for_the_closest_call_target_before_it():

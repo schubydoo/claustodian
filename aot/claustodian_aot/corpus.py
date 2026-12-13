@@ -149,19 +149,7 @@ class Corpus:
         self._journal: list = []
         self._clobbers: dict[int, set | None] = {}
         self._builders: dict[int, tuple | None] = {}
-        va, c = self.code.va, self.code.bytes
-        # Every call target. A function that saves other registers before rbp, or that follows
-        # a call that does not return, starts no group, so its code scans with the function
-        # before it. A ret also records its object for the closest call target before it.
-        self._targets = sorted(
-            {
-                t
-                for m in re.finditer(rb"(?s)(?=\xe8(....))", c)
-                if va
-                <= (t := va + m.start() + 5 + int.from_bytes(m.group(1), "little", signed=True))
-                < va + len(c)
-            }
-        )
+        self._targets = self._call_targets()
         self._scan()
 
     # --- strings and cells ---
@@ -301,6 +289,19 @@ class Corpus:
             k = bisect.bisect_right(anchors, a) - 1
             groups[anchors[k] if k >= 0 else a - 0x800].append(a)
         return groups
+
+    def _call_targets(self) -> list[int]:
+        """Every call target in the code, sorted. A function that saves other registers before
+        rbp, or that follows a call that does not return, starts no group, so its code scans with
+        the function before it. A ret also records its object for the closest call target before
+        it (see _returned)."""
+        va, c = self.code.va, self.code.bytes
+        targets = set()
+        for m in re.finditer(rb"(?s)(?=\xe8(....))", c):
+            t = va + m.start() + 5 + int.from_bytes(m.group(1), "little", signed=True)
+            if va <= t < va + len(c):
+                targets.add(t)
+        return sorted(targets)
 
     def _disasm_all(self, start: int, end: int):
         """Every instruction from start to end. Bytes that do not decode are skipped one by one."""
