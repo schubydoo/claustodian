@@ -280,9 +280,16 @@ class Corpus:
                 or self.array_builder(t)
             ):
                 calls.append(va + m.start())
+        # "ret; push rbp" can also sit inside an instruction: in 2.1.347 the bytes c3 55 61 ff are
+        # the offset of a call. A false anchor splits a function and drops its register values,
+        # so the code after the push must decode as an instruction.
         anchors = sorted(
             {va + m.start() for m in re.finditer(rb"\x55\x48\x89\xe5", c)}
-            | {va + m.start() + 1 for m in re.finditer(rb"[\xc3\xf4]\x55", c)}
+            | {
+                va + m.start() + 1
+                for m in re.finditer(rb"[\xc3\xf4]\x55", c)
+                if len(list(self.code.disasm(va + m.start() + 1, 16))) >= 2
+            }
         )
         groups = collections.defaultdict(list)
         for a in calls:
@@ -486,7 +493,7 @@ class Corpus:
         if m and reg.get("r8") and reg["r8"][0] == "ctxp" and int(m.group(2), 16) >= 0x10:
             reg[norm(m.group(1))] = ("cap", (reg["r8"][1], int(m.group(2), 16)))
             return True
-        if re.fullmatch(r"\w+, qword ptr \[r13 \+ 0x2628\]", ops):
+        if ops.endswith(f", qword ptr [r13 + {self.h.closure_table:#x}]"):
             reg[norm(ops.split(",")[0])] = ("ftab", 0)
             return True
         m = re.fullmatch(r"(\w+), qword ptr \[(\w+) \+ (\w+)\*8\]", ops)

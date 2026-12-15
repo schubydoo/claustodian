@@ -161,6 +161,8 @@ def fixture():
     a.raw("90" * 0x40)
     a.label("F_inc")
     a.raw("554889e5")
+    # A 0xba byte inside the instruction before the site load. 2.1.347 has one in a call offset.
+    a.raw("b8ba000000")  # mov eax, 0xba
     a.imm32("bf", SITE_ARGV)
     a.rel32("e8", "LOADER")
     a.imm32("be", FLAG_ID)
@@ -168,11 +170,13 @@ def fixture():
     a.imm32("bf", SITE_INCLUDES)
     a.rel32("e8", "LOADER")
     a.raw("c3")
-    # The compare helper checks the length, then adds [r13 + 0x1ab0].
+    # The compare helper checks the length, then adds the pool base slot. 0x18a8 is the slot of
+    # 2.1.347. Older builds use 0x1ab0.
     a.label("HELPER")
     a.raw("488b4708")  # mov rax, [rdi + 8]
     a.imm32("817804", len("--delta-mode"))  # cmp dword ptr [rax + 4], 12
-    a.raw("4d0395b01a0000")  # add r10, [r13 + 0x1ab0]
+    a.raw("4189fa")  # mov r10d, edi
+    a.raw("4d0395a8180000")  # add r10, [r13 + 0x18a8]
     a.raw("c3")
     a.label("LOADER")
     a.raw("c3")

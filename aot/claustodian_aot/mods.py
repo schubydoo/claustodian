@@ -183,9 +183,15 @@ def events(corpus: dict, lists: Callable[[int], list | None]) -> list[str]:
 
 
 def _single(found: list, what: str) -> Any:
-    if len(found) != 1:
-        raise ModError(f"{len(found)} constant objects look like the {what}, want 1")
-    return found[0]
+    """The one value in found. Equal copies count as one: 2.1.347 builds a copy of a constant
+    object at each place that uses it."""
+    distinct: list = []
+    for value in found:
+        if value not in distinct:
+            distinct.append(value)
+    if len(distinct) != 1:
+        raise ModError(f"{len(distinct)} constant objects look like the {what}, want 1")
+    return distinct[0]
 
 
 def _is_site(value: Any) -> bool:

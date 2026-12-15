@@ -36,7 +36,7 @@ import struct
 
 from .flags import FLAG_GRAMMAR, PropertySites
 from .image import AotFormatError, Image
-from .shapes import REG64, Code, Helpers, find_helpers
+from .shapes import REG64, Code, Helpers, find_helpers, table_slot
 
 # The flag grammar of the compare rule. FLAG_GRAMMAR filters the records.
 COMPARED = re.compile(r"--[a-z][a-z0-9-]*")
@@ -45,7 +45,9 @@ PRINTABLE = re.compile(rb"^[\x20-\x7e]+$")
 WIDTH = {"byte": 1, "word": 2, "dword": 4}
 MEM = r"(\w+), (byte|word|dword) ptr \[(\w+)(?: \+ (0x[0-9a-f]+|\d+))?\]"
 IMM = r"(\w+), (0x[0-9a-f]+|\d+)"
-SITE_IMM = re.compile(rb"(?s)(?:\xbf|\xbe|\xba|\x41\xba)(....)")
+# "mov edi|esi|edx|r10d,site". The matches overlap: the scan starts at no instruction boundary,
+# and a 0xba byte inside a call offset would otherwise hide the next site (2.1.347 does this).
+SITE_IMM = re.compile(rb"(?s)(?=(?:\xbf|\xbe|\xba|\x41\xba)(....))")
 # The cell is the same register, so the compare chain is a one-register walk.
 MAX_DEPTH = 4
 
@@ -277,8 +279,11 @@ class Argv:
 
     def helper_compares(self) -> dict[str, list[int]]:
         """ "mov edi,pool offset; call H", where H checks "cmp dword [R+4],length" and adds
-        [r13+0x1ab0]. The literal is pool[offset:offset+length]."""
+        the pool base slot to edi: "mov r10d,edi; add r10,[r13+P]". The literal is
+        pool[offset:offset+length]. P is read from the code, because a release can move it
+        (2.1.347 moved it from 0x1ab0 to 0x18a8)."""
         c, va = self.c, self.va
+        pool_slot = f"{table_slot(c, rb'(?s)\x41\x89\xfa\x4d\x03\x95(....)', 'pool base'):#x}]"
         calls: dict[int, list] = collections.defaultdict(list)
         for m in re.finditer(rb"(?s)(?=([\xb8-\xbf])(....)\xe8(....))", c):
             t = va + m.start() + 10 + struct.unpack("<i", m.group(3))[0]
@@ -292,7 +297,7 @@ class Argv:
             if len(sites) < 2:
                 continue
             ins = list(self.code.disasm(t, 120))[:16]
-            if "0x1ab0]" not in " ; ".join(f"{i.mnemonic} {i.op_str}" for i in ins):
+            if pool_slot not in " ; ".join(f"{i.mnemonic} {i.op_str}" for i in ins):
                 continue
             length = None
             for i in ins:

@@ -11,7 +11,7 @@ from claustodian_aot.corpus import (
     values_equal,
 )
 from claustodian_aot.image import AotFormatError
-from claustodian_aot.shapes import Helpers, require_all
+from claustodian_aot.shapes import Helpers, require_all, table_slot
 from claustodian_aot.templates import Key, Template
 
 OBJ_A = ("obj", 0x10)
@@ -112,6 +112,18 @@ def test_require_all_names_each_missing_helper():
         require_all(Helpers())
 
 
+def test_table_slot_reads_the_dominant_displacement():
+    # 2.1.347 moved the closure table from r13+0x2628 to r13+0x2438. The slot comes from the code.
+    load = b"\x4d\x8b\x95%s\x4d\x8b\x14\xfa"
+    pattern = rb"(?s)\x4d\x8b\x95(....)\x4d\x8b\x14\xfa"
+    code = b"\x90".join(
+        [load % (0x2438).to_bytes(4, "little")] * 3 + [load % (0x2628).to_bytes(4, "little")]
+    )
+    assert table_slot(code, pattern, "closure table") == 0x2438
+    with pytest.raises(AotFormatError, match="no closure table slot found"):
+        table_slot(b"\x90" * 32, pattern, "closure table")
+
+
 def test_undo_journal_removes_only_the_appends_of_the_pass():
     corpus = Corpus.__new__(Corpus)
     corpus.extra, corpus.captures = {1: ["kept"]}, {}
@@ -204,6 +216,20 @@ def test_a_scan_credits_a_helper_with_no_rbp_prologue():
     corpus._targets = set(corpus._call_targets())
     corpus._scan_group(0x400, 0x408, None)
     assert corpus.returns == {0x400: [OBJ_A], 0x407: [OBJ_A]}
+
+
+def test_ret_push_bytes_inside_a_call_start_no_function():
+    # 2.1.347: the offset of a call is c3 55 61 ff, which reads as "ret; push rbp". The code after
+    # the push does not decode, so both allocations stay in the function at 0x400.
+    code = bytes.fromhex(
+        "554889e5" "e8f7000000" "e8c35561ff" "e8ed000000" "c3"
+    )  # fmt: skip
+    corpus = Corpus.__new__(Corpus)
+    corpus.code = _Code(0x400, code)
+    corpus.h = Helpers()
+    corpus.h.alloc = {0x500: "rax"}
+    corpus.array_builder = lambda t: None
+    assert dict(corpus._groups()) == {0x400: [0x404, 0x40E]}
 
 
 def test_a_return_also_counts_for_its_entry():
