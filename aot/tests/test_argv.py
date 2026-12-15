@@ -2,8 +2,10 @@ import struct
 from types import SimpleNamespace
 
 import capstone
+import pytest
 
 from claustodian_aot.argv import Argv
+from claustodian_aot.image import AotFormatError
 
 VA = 0x10000
 BANNER_ID, OTHER_BANNER_ID, FLAG_ID = 0x1201, 0x1202, 0x1203
@@ -73,7 +75,7 @@ def short(a, text, fail):
     a.jne(fail)
 
 
-def fixture():
+def fixture(pool_add_in_helper=True):
     a, constants = Asm(), []
     # F_main loads the runner banner, calls F_cmp and compares --delta-mode through the helper.
     a.label("F_main")
@@ -175,14 +177,16 @@ def fixture():
     a.label("HELPER")
     a.raw("488b4708")  # mov rax, [rdi + 8]
     a.imm32("817804", len("--delta-mode"))  # cmp dword ptr [rax + 4], 12
-    a.raw("4189fa")  # mov r10d, edi
-    a.raw("4d0395a8180000")  # add r10, [r13 + 0x18a8]
+    pool_add = "4189fa4d0395a8180000"  # mov r10d, edi; add r10, [r13 + 0x18a8]
+    a.raw(pool_add if pool_add_in_helper else "90" * 10)
     a.raw("c3")
     a.label("LOADER")
     a.raw("c3")
     a.label("HELPER2")
     a.raw("c3")
     a.raw("90" * 32)
+    if not pool_add_in_helper:
+        a.raw(pool_add)  # far past the helper's first 16 instructions
     for name, data in constants:
         a.text(name, data)
     a.text("POOL", b"--delta-mode")
@@ -229,6 +233,13 @@ def test_each_compare_form_gives_its_literal():
         labels["main_delta"],
         labels["slot_delta"],
     ]
+
+
+def test_a_pool_base_with_no_compare_helper_throws():
+    # A release that changes the helper would otherwise lose every helper literal without a word.
+    argv, _ = fixture(pool_add_in_helper=False)
+    with pytest.raises(AotFormatError, match="no compare helper"):
+        argv.helper_compares()
 
 
 def test_switch_flags_take_the_banners_of_their_functions_and_callers():
