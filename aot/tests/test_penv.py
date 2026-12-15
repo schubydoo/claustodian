@@ -59,7 +59,8 @@ TEXT = (
     b" w process.env[`TEXT_TICK`] z process.env.lower"
 )
 
-TABLE = b"\x4d\x8b\xa5\x98\x34\x00\x00"  # mov r12,[r13+0x3498]
+# mov r12,[r13+0x32a8], the slot of 2.1.347. Older builds use 0x3498, and the reader learns it.
+TABLE = b"\x4d\x8b\xa5\xa8\x32\x00\x00"
 PROLOGUE = b"\x55\x48\x89\xe5"
 WRITES_RCX = b"\x48\xc7\xc1\x01\x00\x00\x00\xc3"  # mov rcx,1; ret
 

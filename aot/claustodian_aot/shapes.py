@@ -107,7 +107,7 @@ def find_helpers(image: Image, code: Code) -> Helpers:
         rb"(?s)\x49\x81\xc9\x00\x00\x80\x00\x49\x8b\xbd(....)\x46\x8b\x0c\x8f",
         "define name table",
     )
-    closure_table = f"r13 + {h.closure_table:#x}"
+    closure_table = f"r13 + {h.closure_table:#x}]"
 
     for m in re.finditer(
         rb"(?s)[\x45\x47]\x8b\x9c[\x85-\xbd\x05-\x3d\x45-\x7d\xc5-\xfd](....)\x45\x85\xdb\x74.([\x4b\x4f])\x8d([\x04-\x3c])\xde\xc3",
