@@ -135,7 +135,13 @@ class ProcessEnv:
         )
         self.anchors = sorted(self.entries | {va + m.start() for m in PROLOGUE.finditer(c)})
         self.reader_starts = (
-            table | calls | {va + m.start() + 1 for m in self.after_stop.finditer(c)}
+            table
+            | calls
+            | {
+                va + m.start() + 1
+                for m in self.after_stop.finditer(c)
+                if self.code.decodes(va + m.start() + 1)
+            }
         )
         self.call_sites = [
             (va + m.start(), va + m.start() + 5 + struct.unpack("<i", m.group(1))[0])

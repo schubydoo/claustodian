@@ -46,6 +46,12 @@ class Code:
             return iter(())
         return self.md.disasm(self.bytes[lo : lo + length], start)
 
+    def decodes(self, start: int) -> bool:
+        """Whether code at start decodes as two instructions. A byte scan can match inside an
+        instruction: in 2.1.347 the bytes c3 55 61 ff, "ret; push rbp", are the offset of a call,
+        and 0x61 does not decode in 64-bit mode."""
+        return len(list(self.disasm(start, 16))) >= 2
+
     def lines(self, start: int, length: int, count: int) -> list[str]:
         return [f"{i.mnemonic} {i.op_str}" for i in list(self.disasm(start, length))[:count]]
 

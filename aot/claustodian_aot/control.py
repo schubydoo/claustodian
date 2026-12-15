@@ -87,7 +87,11 @@ class Control:
         # starts too. Without them, neighbor bodies merge.
         self.starts = sorted(
             {va + m.start() for m in PROLOGUE.finditer(c)}
-            | {va + m.start() + 1 for m in AFTER_RET.finditer(c)}
+            | {
+                va + m.start() + 1
+                for m in AFTER_RET.finditer(c)
+                if self.code.decodes(va + m.start() + 1)
+            }
             | entries
         )
 

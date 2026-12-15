@@ -5,8 +5,11 @@ from __future__ import annotations
 import struct
 from dataclasses import dataclass, field
 
+import capstone
+
 from claustodian_aot import image as I
 from claustodian_aot import templates as T
+from claustodian_aot.shapes import Code
 
 BASE = 0x400000
 HEADER_AT = 0x1000
@@ -150,3 +153,11 @@ def build(spec: Spec) -> bytes:
             "<IIQQQQQQ", out, 0x40, I.PT_LOAD, 5, 0, BASE, BASE, len(out), len(out), I.PAGE
         )
     return bytes(out)
+
+
+class FakeCode(Code):
+    """A code segment from bytes, with the real disassembler methods."""
+
+    def __init__(self, va: int, data: bytes) -> None:
+        self.va, self.bytes = va, data
+        self.md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)

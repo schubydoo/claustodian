@@ -6,6 +6,8 @@ import pytest
 from claustodian_aot import control
 from claustodian_aot.control import Control, ControlError
 
+from .fake_image import FakeCode
+
 VA = 0x1000
 LOADER, CREATOR = 0x1F00, 0x1F80
 LIT = "0xe03b60c"
@@ -172,3 +174,11 @@ def test_floors_throw(monkeypatch):
     monkeypatch.setattr(control, "MIN_SCHEMAS", 9)
     with pytest.raises(ControlError, match="no literal schema function"):
         c.records()
+
+
+def test_a_ret_push_inside_a_call_starts_no_function(monkeypatch):
+    # c3 55 53 c3: a real start at +1. e8 c3 55 61 ff: a call whose offset holds c3 55 at +5.
+    monkeypatch.setattr(control, "function_table", lambda _i: (0, 0))
+    code = bytes.fromhex("c35553c3" "e8c35561ff" "c3")  # fmt: skip
+    c = Control(None, {"objects": {}}, None, {}, FakeCode(VA, code), SimpleNamespace())
+    assert c.starts == [VA + 1]

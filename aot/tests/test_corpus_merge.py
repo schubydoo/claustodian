@@ -1,4 +1,3 @@
-import capstone
 import pytest
 
 from claustodian_aot.corpus import (
@@ -13,6 +12,8 @@ from claustodian_aot.corpus import (
 from claustodian_aot.image import AotFormatError
 from claustodian_aot.shapes import Helpers, require_all, table_slot
 from claustodian_aot.templates import Key, Template
+
+from .fake_image import FakeCode
 
 OBJ_A = ("obj", 0x10)
 OBJ_B = ("obj", 0x20)
@@ -189,16 +190,6 @@ def test_a_function_records_the_objects_it_returns():
     assert corpus.returns == {0x400: [OBJ_A, union]}
 
 
-class _Code:
-    def __init__(self, va: int, data: bytes) -> None:
-        self.va, self.bytes = va, data
-        self.md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
-
-    def disasm(self, start: int, length: int):
-        lo = start - self.va
-        return self.md.disasm(self.bytes[lo : lo + length], start)
-
-
 def test_a_scan_credits_a_helper_with_no_rbp_prologue():
     # 2.1.339: the function at 0x400 returns, then the helper at 0x407 starts with push rdi. No
     # anchor starts it, so the scan of 0x400 runs into it. Its ret counts for both functions.
@@ -208,7 +199,7 @@ def test_a_scan_credits_a_helper_with_no_rbp_prologue():
         "53" "e801000000" "c3" "57" "e8f3000000" "48b9" "e8fdffffff000000" "c3"
     )  # fmt: skip
     corpus = _returns_corpus()
-    corpus.code = _Code(0x400, code)
+    corpus.code = FakeCode(0x400, code)
     corpus.h = Helpers()
     corpus.stub_registers = lambda start: (None, {})
     corpus._call = lambda t, at, reg, ghost, moved_from: reg.update(rax=OBJ_A)
@@ -225,11 +216,17 @@ def test_ret_push_bytes_inside_a_call_start_no_function():
         "554889e5" "e8f7000000" "e8c35561ff" "e8ed000000" "c3"
     )  # fmt: skip
     corpus = Corpus.__new__(Corpus)
-    corpus.code = _Code(0x400, code)
+    corpus.code = FakeCode(0x400, code)
     corpus.h = Helpers()
     corpus.h.alloc = {0x500: "rax"}
     corpus.array_builder = lambda t: None
     assert dict(corpus._groups()) == {0x400: [0x404, 0x40E]}
+
+
+def test_code_after_a_real_push_decodes_and_code_inside_a_call_does_not():
+    code = FakeCode(0x400, bytes.fromhex("c3554889e5c3" "e8c35561ff"))  # fmt: skip
+    assert code.decodes(0x401)  # push rbp; mov rbp,rsp
+    assert not code.decodes(0x408)  # push rbp; (bad) 0x61
 
 
 def test_a_return_also_counts_for_its_entry():

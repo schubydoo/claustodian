@@ -326,7 +326,11 @@ class Argv:
     def _graph(self) -> None:
         c, va = self.c, self.va
         starts = {va + m.start() for m in re.finditer(rb"\x55\x48\x89\xe5", c)}
-        starts |= {va + m.start() + 1 for m in re.finditer(rb"[\xc3\xf4]\x55", c)}
+        starts |= {
+            va + m.start() + 1
+            for m in re.finditer(rb"[\xc3\xf4]\x55", c)
+            if self.code.decodes(va + m.start() + 1)
+        }
         self.anchors = sorted(starts)
         self.callers: dict[int, set[int]] = collections.defaultdict(set)
         for m in re.finditer(rb"(?s)(?=\xe8(....))", c):
