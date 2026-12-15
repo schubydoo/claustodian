@@ -287,3 +287,12 @@ def test_no_slow_path_id_throws(monkeypatch):
 
     with pytest.raises(ProcessEnvError, match="no lazy slot load has a slow-path id"):
         reader(monkeypatch, build([plain]))
+
+
+def test_a_stop_inside_a_call_starts_no_reader(monkeypatch):
+    # c3 53 c3: a real start at +1. e8 c3 53 61 ff: a call whose offset holds "ret; push rbx".
+    base = build([main_reads])
+    p = reader(monkeypatch, base + bytes.fromhex("c353c3" "e8c35361ff"))  # fmt: skip
+    at = VA + len(base)
+    assert at + 1 in p.reader_starts
+    assert at + 5 not in p.reader_starts

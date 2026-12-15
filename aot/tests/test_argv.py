@@ -285,3 +285,12 @@ def test_records_label_includes_flags_argv():
         {"symbol": "--gamma", "type": "cli_flag", "category": "cli", "evidence": "argv-switch"},
         {"symbol": "--inc-flag", "type": "cli_flag", "category": "cli", "evidence": "argv"},
     ]
+
+
+def test_a_ret_push_inside_a_call_starts_no_banner_function():
+    # c3 55 53 c3: a real start at +1. e8 c3 55 61 ff: a call whose offset holds c3 55 at +5.
+    code = bytes.fromhex("c35553c3" "e8c35561ff" "c3")  # fmt: skip
+    argv = Argv.__new__(Argv)
+    argv.c, argv.va, argv.code = code, VA, FakeCode(VA, code)
+    argv._graph()
+    assert argv.anchors == [VA + 1]
