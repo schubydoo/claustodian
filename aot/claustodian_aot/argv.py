@@ -293,12 +293,14 @@ class Argv:
                 )
         out: dict[str, list[int]] = collections.defaultdict(list)
         data, pool = self.image.data, self.image.pool
+        helpers = 0
         for t, sites in calls.items():
             if len(sites) < 2:
                 continue
             ins = list(self.code.disasm(t, 120))[:16]
             if pool_slot not in " ; ".join(f"{i.mnemonic} {i.op_str}" for i in ins):
                 continue
+            helpers += 1
             length = None
             for i in ins:
                 m = re.fullmatch(r"dword ptr \[r\w+ \+ 4\], (0x[0-9a-f]+|\d+)", i.op_str)
@@ -315,6 +317,8 @@ class Argv:
                     out[raw.decode("ascii")].append(site)
                 except UnicodeDecodeError:
                     continue
+        if not helpers:
+            raise AotFormatError(f"no compare helper adds the pool base slot {pool_slot[:-1]}")
         return out
 
     # --- banners ---
