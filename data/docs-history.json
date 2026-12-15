@@ -2213,6 +2213,10 @@
       {
         "from": "2.1.333",
         "description": "Authorize design-system access for `/design-sync` with your claude.ai account. Sign in with `/design-login` whenever `/design-sync` or `/design consent` tells you to. This sign-in is for the standalone Claude Design site at claude.ai/design, which closes by December 14, 2026; see Move from standalone Claude Design to Claude"
+      },
+      {
+        "from": "2.1.347",
+        "description": "Authorize design-system access for `/design-sync` with your claude.ai account. Sign in with `/design-login` whenever `/design-sync` or `/design consent` tells you to. This sign-in is for the standalone Claude Design site at claude.ai/design, which has closed. Claude can still ask for it while you sync to a design system that moved"
       }
     ],
     "command:/design-sync": [
@@ -2235,6 +2239,10 @@
       {
         "from": "2.1.333",
         "description": "**Skill.** Publish your repo's React design system to claude.ai as a Design System artifact. Optionally name the design system, for example `/design-sync Acme DS`. Publishing an artifact requires Claude Code v2.1.329 or later and a session that meets the requirements. Otherwise, the sync stops or uploads to standalone claude.ai/design. The command is unavailable on third-party providers and through a Claude apps gateway"
+      },
+      {
+        "from": "2.1.347",
+        "description": "**Skill.** Publish your repo's React design system to claude.ai as a Design System artifact. Optionally name the design system, for example `/design-sync Acme DS`. Publishing an artifact requires Claude Code v2.1.329 or later and a session that meets the requirements. Otherwise, the sync stops. The command is unavailable on third-party providers and through a Claude apps gateway"
       }
     ],
     "command:/desktop": [
@@ -3167,6 +3175,12 @@
       {
         "from": "2.1.304",
         "description": "Spawn a forked subagent: a background subagent that inherits the full conversation and works on the task while you keep working. Its result returns to this conversation when it finishes. To copy the conversation into a separate background session instead, use `/fork`. When agent view is turned off, `/subtask` isn't available and `/fork` spawns the forked subagent instead"
+      }
+    ],
+    "command:/tags": [
+      {
+        "from": "2.1.347",
+        "description": "In some Enterprise organizations, choose up to five of your admin's tags for this session's usage. Run `/tags` alone to pick from a list. In VS Code's chat panel, pick tags again after you reload the window. Requires Claude Code v2.1.345 or later, a claude.ai sign-in, feature-flag fetching, and a tag with predefined values that your admin turned on for **Chats and sessions**. Not available in cloud sessions"
       }
     ],
     "command:/tasks": [
@@ -4815,6 +4829,12 @@
       {
         "from": "2.1.280",
         "description": "Claude Code gives Claude two git-related pieces of context: its built-in instructions for how to write commits and pull requests, in the Bash tool's description, and a git status snapshot of your repository. The snapshot holds the current branch, the main branch, `git status` output, and recent commits. Claude Code reads it when a conversation starts."
+      }
+    ],
+    "config_key:inferenceIdpOidc": [
+      {
+        "from": "2.1.347",
+        "description": "Have developers sign in to your LLM gateway with their company accounts. See Set up sign-in with company accounts. Requires Claude Code v2.1.347 or later."
       }
     ],
     "config_key:inputNeededNotifEnabled": [

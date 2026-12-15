@@ -1,5 +1,5 @@
 {
-  "claudeCodeVersion": "2.1.346",
+  "claudeCodeVersion": "2.1.347",
   "schemaVersion": "1.0.0",
   "symbols": [
     {
@@ -2168,11 +2168,11 @@
       "first_seen": "2.1.224",
       "removed_in": null,
       "status": "active",
-      "provenance": "docs",
+      "provenance": "changelog",
       "confidence": "high",
       "description": "Path to a file containing the environment secret, or, for runners spawned by the orchestrator, the single-use work-order JWT. `SELF_HOSTED_RUNNER_ENVIRONMENT_SECRET` carries the secret value directly, not a file path. The older `--pool-secret-file` flag and `SELF_HOSTED_RUNNER_POOL_SECRET` variable still work and print a deprecation notice to stderr; preview-program runner builds older than 2.1.216 only recognize those older names.",
       "description_source": "docs",
-      "source_url": "https://code.claude.com/docs/en/self-hosted-environments-reference.md",
+      "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "cli",
       "scopes": [
         "self-hosted-runner",
@@ -3503,11 +3503,11 @@
       "type": "cli_flag",
       "first_seen": "2.1.327",
       "removed_in": null,
-      "status": "needs_review",
-      "provenance": "binary",
-      "confidence": "medium",
+      "status": "active",
+      "provenance": "changelog",
+      "confidence": "high",
       "description": "",
-      "source_url": null,
+      "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "cli",
       "scopes": [
         "self-hosted-runner"
@@ -6289,7 +6289,7 @@
       "status": "active",
       "provenance": "changelog",
       "confidence": "high",
-      "description": "Authorize design-system access for `/design-sync` with your claude.ai account. Sign in with `/design-login` whenever `/design-sync` or `/design consent` tells you to. This sign-in is for the standalone Claude Design site at claude.ai/design, which closes by December 14, 2026; see Move from standalone Claude Design to Claude",
+      "description": "Authorize design-system access for `/design-sync` with your claude.ai account. Sign in with `/design-login` whenever `/design-sync` or `/design consent` tells you to. This sign-in is for the standalone Claude Design site at claude.ai/design, which has closed. Claude can still ask for it while you sync to a design system that moved",
       "description_source": "docs",
       "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "command"
@@ -6315,7 +6315,7 @@
       "status": "active",
       "provenance": "changelog",
       "confidence": "high",
-      "description": "**Skill.** Publish your repo's React design system to claude.ai as a Design System artifact. Optionally name the design system, for example `/design-sync Acme DS`. Publishing an artifact requires Claude Code v2.1.329 or later and a session that meets the requirements. Otherwise, the sync stops or uploads to standalone claude.ai/design. The command is unavailable on third-party providers and through a Claude apps gateway",
+      "description": "**Skill.** Publish your repo's React design system to claude.ai as a Design System artifact. Optionally name the design system, for example `/design-sync Acme DS`. Publishing an artifact requires Claude Code v2.1.329 or later and a session that meets the requirements. Otherwise, the sync stops. The command is unavailable on third-party providers and through a Claude apps gateway",
       "description_source": "docs",
       "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "command"
@@ -6391,11 +6391,11 @@
       "first_seen": "2.1.337",
       "removed_in": null,
       "status": "active",
-      "provenance": "docs",
+      "provenance": "changelog",
       "confidence": "high",
       "description": "**Skill.** Test `/code-review` on your repository's past bugs and tune `REVIEW.md` from the results, or test a Claude Approvals custom classifier. Requires a Claude subscription sign-in, Claude Code v2.1.346 or later, and feature-flag fetching",
       "description_source": "docs",
-      "source_url": "https://code.claude.com/docs/en/commands.md",
+      "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "command"
     },
     {
@@ -7754,13 +7754,13 @@
       "type": "command",
       "first_seen": "2.1.340",
       "removed_in": null,
-      "status": "needs_review",
-      "provenance": "binary",
-      "confidence": "medium",
-      "description": "Choose the tags for this session's usage reports",
-      "source_url": null,
-      "category": "command",
-      "description_source": "binary"
+      "status": "active",
+      "provenance": "docs",
+      "confidence": "high",
+      "description": "In some Enterprise organizations, choose up to five of your admin's tags for this session's usage. Run `/tags` alone to pick from a list. In VS Code's chat panel, pick tags again after you reload the window. Requires Claude Code v2.1.345 or later, a claude.ai sign-in, feature-flag fetching, and a tag with predefined values that your admin turned on for **Chats and sessions**. Not available in cloud sessions",
+      "description_source": "docs",
+      "source_url": "https://code.claude.com/docs/en/commands.md",
+      "category": "command"
     },
     {
       "symbol": "/tasks",
@@ -10056,6 +10056,19 @@
       "category": "settings"
     },
     {
+      "symbol": "inferenceIdpOidc",
+      "type": "config_key",
+      "first_seen": "2.1.347",
+      "removed_in": null,
+      "status": "active",
+      "provenance": "docs",
+      "confidence": "high",
+      "description": "Have developers sign in to your LLM gateway with their company accounts. See Set up sign-in with company accounts. Requires Claude Code v2.1.347 or later.",
+      "description_source": "docs",
+      "source_url": "https://code.claude.com/docs/en/settings-reference.md",
+      "category": "settings"
+    },
+    {
       "symbol": "inputNeededNotifEnabled",
       "type": "config_key",
       "first_seen": "2.1.119",
@@ -10233,7 +10246,7 @@
       "status": "needs_review",
       "provenance": "binary",
       "confidence": "medium",
-      "description": "@internal PEM-encoded RSA public key (SubjectPublicKeyInfo, \"-----BEGIN PUBLIC KEY-----\", at least 2048 bits) that a self-hosted model-catalog document named by modelCatalogUrl must be signed with: the \".raw-sig.json\" sidecar next to the document (the same format Claude Code release manifests use, RSASSA-PKCS1-v1_5 / SHA-512 over the context prefix and the exact document bytes) is verified against this key. Consulted only for a modelCatalogUrl set in the same managed settings — not for the hosted URL and not for a URL set only by CLAUDE_CODE_MODEL_CATALOG_URL, which are verified against the keys built into Claude Code. A value that is not such a key disables the self-hosted source. Only honored from managed settings.",
+      "description": "@internal PEM-encoded public key (SubjectPublicKeyInfo, \"-----BEGIN PUBLIC KEY-----\"; ML-DSA-65, ML-DSA-87, or RSA of at least 2048 bits) that a self-hosted model-catalog document named by modelCatalogUrl must be signed with: the \".raw-sig.json\" sidecar next to the document (the format Claude Code release manifests use, with an ML-DSA or RSASSA-PKCS1-v1_5 / SHA-512 signature over the context prefix and the exact document bytes) is verified against this key. Consulted only for a modelCatalogUrl set in the same managed settings — not for the hosted URL and not for a URL set only by CLAUDE_CODE_MODEL_CATALOG_URL, which are verified against the keys built into Claude Code. A value that is not such a key disables the self-hosted source. Older versions read RSA keys alone, so set requiredMinimumVersion to this version or a later one before you switch to an ML-DSA key. Only honored from managed settings.",
       "source_url": null,
       "category": "settings-internal",
       "description_source": "binary"
@@ -11052,7 +11065,7 @@
       "status": "needs_review",
       "provenance": "binary",
       "confidence": "medium",
-      "description": "@internal In managed settings alone: whether `claude remote-control --only-plugins` may take --dangerously-skip-sandbox, and a person may allow scripts outside the sandbox there. Default: true on a person's own plan, false on Team and Enterprise.",
+      "description": "@internal In managed settings alone: whether `claude remote-control --only-plugins` may take --dangerously-skip-sandbox, and a person may allow scripts outside the sandbox there. Default: true.",
       "source_url": null,
       "category": "settings-internal",
       "description_source": "binary"
@@ -16757,18 +16770,6 @@
       "category": "claude-code"
     },
     {
-      "symbol": "CLAUDE_BRIDGE_REATTACH_GROUPING",
-      "type": "env_var",
-      "first_seen": "2.1.206",
-      "removed_in": null,
-      "status": "needs_review",
-      "provenance": "binary",
-      "confidence": "medium",
-      "description": "",
-      "source_url": null,
-      "category": "claude-code"
-    },
-    {
       "symbol": "CLAUDE_BRIDGE_REATTACH_NO_BACKFILL",
       "type": "env_var",
       "first_seen": "2.1.227",
@@ -18414,9 +18415,9 @@
       "category": "claude-code"
     },
     {
-      "symbol": "CLAUDE_CODE_CCR_AFFINITY_KEY",
+      "symbol": "CLAUDE_CODE_CCR_EARLY_HYDRATE_PREFETCH",
       "type": "env_var",
-      "first_seen": "2.1.328",
+      "first_seen": "2.1.259",
       "removed_in": null,
       "status": "needs_review",
       "provenance": "binary",
@@ -18426,9 +18427,9 @@
       "category": "claude-code"
     },
     {
-      "symbol": "CLAUDE_CODE_CCR_EARLY_HYDRATE_PREFETCH",
+      "symbol": "CLAUDE_CODE_CCR_EARLY_MODEL_CATALOG",
       "type": "env_var",
-      "first_seen": "2.1.259",
+      "first_seen": "2.1.347",
       "removed_in": null,
       "status": "needs_review",
       "provenance": "binary",
@@ -18465,6 +18466,18 @@
       "symbol": "CLAUDE_CODE_CCR_EARLY_SKILLS_SYNC",
       "type": "env_var",
       "first_seen": "2.1.287",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
+      "symbol": "CLAUDE_CODE_CCR_EARLY_START_HOOKS",
+      "type": "env_var",
+      "first_seen": "2.1.347",
       "removed_in": null,
       "status": "needs_review",
       "provenance": "binary",
@@ -18646,6 +18659,30 @@
       "symbol": "CLAUDE_CODE_CFC_REFUSED",
       "type": "env_var",
       "first_seen": "2.1.329",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
+      "symbol": "CLAUDE_CODE_CHECK_ALL_SHELL_RULES",
+      "type": "env_var",
+      "first_seen": "2.1.347",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
+      "symbol": "CLAUDE_CODE_CHECK_SKILL_SHELL_RULES",
+      "type": "env_var",
+      "first_seen": "2.1.347",
       "removed_in": null,
       "status": "needs_review",
       "provenance": "binary",
@@ -20806,18 +20843,6 @@
       "category": "claude-code"
     },
     {
-      "symbol": "CLAUDE_CODE_DISABLE_VITALS_EMITTER",
-      "type": "env_var",
-      "first_seen": "2.1.239",
-      "removed_in": null,
-      "status": "needs_review",
-      "provenance": "binary",
-      "confidence": "medium",
-      "description": "",
-      "source_url": null,
-      "category": "claude-code"
-    },
-    {
       "symbol": "CLAUDE_CODE_DISABLE_WEB_FETCH",
       "type": "env_var",
       "first_seen": "2.1.285",
@@ -21113,6 +21138,18 @@
       "description": "Set to `1` to start a CLI session with Chrome integration on, or `0` to start with it off. Takes precedence over the `claudeInChromeDefaultEnabled` setting. The `--chrome` and `--no-chrome` flags take precedence over both. Claude Code ignores `1` in project and local settings",
       "description_source": "docs",
       "source_url": "https://code.claude.com/docs/en/env-vars.md",
+      "category": "claude-code"
+    },
+    {
+      "symbol": "CLAUDE_CODE_ENABLE_CHAPTERS",
+      "type": "env_var",
+      "first_seen": "2.1.347",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
       "category": "claude-code"
     },
     {
@@ -23288,6 +23325,18 @@
       "category": "claude-code"
     },
     {
+      "symbol": "CLAUDE_CODE_LINKED_COMPUTER_NEEDS_VERDICT",
+      "type": "env_var",
+      "first_seen": "2.1.347",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
       "symbol": "CLAUDE_CODE_LINKED_SPINDLE",
       "type": "env_var",
       "first_seen": "2.1.329",
@@ -24670,6 +24719,18 @@
       "category": "claude-code"
     },
     {
+      "symbol": "CLAUDE_CODE_PICKED_PROJECT",
+      "type": "env_var",
+      "first_seen": "2.1.347",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
       "symbol": "CLAUDE_CODE_PLAIN_DELTA_DIRECT_WRITE",
       "type": "env_var",
       "first_seen": "2.1.317",
@@ -24709,30 +24770,6 @@
       "symbol": "CLAUDE_CODE_PLAN_MODE_REQUIRED",
       "type": "env_var",
       "first_seen": "2.0.70",
-      "removed_in": null,
-      "status": "needs_review",
-      "provenance": "binary",
-      "confidence": "medium",
-      "description": "",
-      "source_url": null,
-      "category": "claude-code"
-    },
-    {
-      "symbol": "CLAUDE_CODE_PLAN_V2_AGENT_COUNT",
-      "type": "env_var",
-      "first_seen": "2.0.41",
-      "removed_in": null,
-      "status": "needs_review",
-      "provenance": "binary",
-      "confidence": "medium",
-      "description": "",
-      "source_url": null,
-      "category": "claude-code"
-    },
-    {
-      "symbol": "CLAUDE_CODE_PLAN_V2_EXPLORE_AGENT_COUNT",
-      "type": "env_var",
-      "first_seen": "2.0.45",
       "removed_in": null,
       "status": "needs_review",
       "provenance": "binary",
@@ -24968,6 +25005,18 @@
       "symbol": "CLAUDE_CODE_POST_TURN_MEMORY",
       "type": "env_var",
       "first_seen": "2.1.269",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
+      "symbol": "CLAUDE_CODE_POST_TURN_MEMORY_ASK_FIRST",
+      "type": "env_var",
+      "first_seen": "2.1.347",
       "removed_in": null,
       "status": "needs_review",
       "provenance": "binary",
@@ -25511,6 +25560,18 @@
       "description": "Set automatically to `true` when Claude Code is running as a cloud session. Read this from a hook or setup script to detect whether you are in a cloud session",
       "description_source": "docs",
       "source_url": "https://code.claude.com/docs/en/env-vars.md",
+      "category": "claude-code"
+    },
+    {
+      "symbol": "CLAUDE_CODE_REMOTE_CONNECTOR_LIMITS_SENT",
+      "type": "env_var",
+      "first_seen": "2.1.347",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
       "category": "claude-code"
     },
     {
@@ -26747,6 +26808,18 @@
       "symbol": "CLAUDE_CODE_SIGNED_CALLS_NO_ONE_TO_ASK",
       "type": "env_var",
       "first_seen": "2.1.345",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
+      "symbol": "CLAUDE_CODE_SIGNED_CALLS_READS_PACKED",
+      "type": "env_var",
+      "first_seen": "2.1.347",
       "removed_in": null,
       "status": "needs_review",
       "provenance": "binary",

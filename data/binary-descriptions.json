@@ -1591,6 +1591,10 @@
       {
         "from": "2.1.345",
         "description": "Custom workflow body for plan mode. Replaces the default workflow in the plan-mode system reminder; the read-only enforcement preamble and ExitPlanMode protocol footer are always kept."
+      },
+      {
+        "from": "2.1.347",
+        "description": "Custom workflow body for plan mode. Replaces the default workflow in the plan-mode system reminder; the read-only enforcement preamble and the footer on handing over the plan are always kept."
       }
     ],
     "cli_flag:--plan-mode-required": [
@@ -4689,6 +4693,10 @@
       {
         "from": "2.1.330",
         "description": "When true in managed settings, Claude Code lists and loads no skill of an MCP server that it connects to directly, reads no listed file of a loaded one, and lists no directory of the server. On the Team and Enterprise plans these skills are off unless an administrator sets it to false. Connectors that Claude Code reaches through Anthropic keep their skills, and each server keeps its tools. In a user, project or local settings file it has no effect."
+      },
+      {
+        "from": "2.1.347",
+        "description": "When true in managed settings, Claude Code lists and loads no skill of an MCP server that it connects to directly, reads no listed file of a loaded one, and lists no directory of the server. With a cloud provider such as Amazon Bedrock, these skills are off unless an administrator sets it to false. The same holds on the Team and Enterprise plans until these skills turn on by default for the organization. Connectors that Claude Code reaches through Anthropic keep their skills, and each server keeps its tools. In a user, project or local settings file it has no effect."
       }
     ],
     "config_key:disableLocalMcpServers": [
@@ -4897,6 +4905,10 @@
       {
         "from": "2.1.212",
         "description": "Model-drafted feedback (the SendFeedback tool). \"notify\" (default) shows a one-line notice when a draft is queued; \"quiet\" shows only the footer counter; \"off\" disables the tool entirely so drafts are never queued."
+      },
+      {
+        "from": "2.1.347",
+        "description": "Deprecated: Claude no longer drafts feedback. Settings that hold it still load."
       }
     ],
     "config_key:feedbackSurveyRate": [
@@ -5041,6 +5053,12 @@
         "description": "Include built-in commit and PR workflow instructions in Claude's system prompt (default: true)"
       }
     ],
+    "config_key:inferenceIdpOidc": [
+      {
+        "from": "2.1.347",
+        "description": "The identity provider that people sign in to, with /login or claude auth login, for the gateway that ANTHROPIC_BASE_URL names in the same managed settings' env. The provider's token is then the only credential that Claude Code sends there, in place of an API key, auth token, apiKeyHelper or claude.ai login. Takes the value of Claude Desktop's inferenceIdpOidc: an object with clientId, and issuer (or authorizationUrl and tokenUrl), and optional scopes, bearerTokenType (\"id_token\", the default, or \"access_token\"), appendOfflineAccess, resource, redirectHost and redirectPort. The provider must allow http://127.0.0.1:<port>/gateway-sign-in/callback, which is not Claude Desktop's address. The port changes at each sign-in unless redirectPort sets it. Honored only from MDM or managed-settings.json; ignored in user, project and remote-delivered settings, and in a policy helper's output."
+      }
+    ],
     "config_key:inputNeededNotifEnabled": [
       {
         "from": "2.1.119",
@@ -5133,6 +5151,10 @@
       {
         "from": "2.1.327",
         "description": "Controls how the managed settings sources compose. \"first-wins\" (default): the highest-priority source present (server-managed > MDM (managed plist / HKLM) > managed-settings.json) is the managed tier alone. \"merge\": every present source deep-merges with fixed precedence server-managed > MDM > managed-settings.json — scalars take the highest source's value (a restrictive boolean or enum — the allowManaged*Only locks, the disable* switches, the sandbox lock family — takes the strictest value any source sets) and arrays union, except fallbackModel, the restriction allowlists allowedMcpServers, allowedProviders, availableModels, strictKnownMarketplaces and allowedChannelPlugins, and sandbox.credentials.awsPairs and sandbox.ripgrep (the highest source that sets one owns it whole), modelOverrides (the whole map of the highest source that sets it, dropped when that source sits below the one that sets availableModels), managedMcpServers (server names union; a name set by two sources takes the higher source's whole entry), and the keys taken from the highest source only: the auth pins forceLoginOrgUUID, forceLoginMethod, forceLoginGatewayUrl and gatewayInternalNetworks, allowNestedModelAccessUnderForceLogin, the credential helpers apiKeyHelper, awsAuthRefresh, awsCredentialExport, gcpAuthRefresh, otelHeadersHelper and proxyAuthHelper, modelPicker, permissions.defaultMode, parentSettingsBehavior and the policyHelper configuration (env keeps its own per-key union). In both modes, a forceLoginOrgUUID, or a forceLoginMethod of claudeai or console, that this machine's own MDM policy or managed settings file sets applies ahead of server-managed settings. Honored only from the highest-priority source present; enable it only when every lower source is admin-controlled, since lower sources then contribute entries such as permissions.allow. HKCU and --managed-settings never take part in the merge."
+      },
+      {
+        "from": "2.1.347",
+        "description": "Controls how the managed settings sources compose. \"first-wins\" (default): the highest-priority source present (server-managed > MDM (managed plist / HKLM) > managed-settings.json) is the managed tier alone. \"merge\": every present source deep-merges with fixed precedence server-managed > MDM > managed-settings.json — scalars take the highest source's value (a restrictive boolean or enum — the allowManaged*Only locks, the disable* switches, the sandbox lock family — takes the strictest value any source sets) and arrays union, except fallbackModel, the restriction allowlists allowedMcpServers, allowedProviders, availableModels, strictKnownMarketplaces and allowedChannelPlugins, and sandbox.credentials.awsPairs and sandbox.ripgrep (the highest source that sets one owns it whole), modelOverrides (the whole map of the highest source that sets it, dropped when that source sits below the one that sets availableModels), managedMcpServers (server names union; a name set by two sources takes the higher source's whole entry), and the keys taken from the highest source only: the auth pins forceLoginOrgUUID, forceLoginMethod, forceLoginGatewayUrl, gatewayInternalNetworks and inferenceIdpOidc, allowNestedModelAccessUnderForceLogin, the credential helpers apiKeyHelper, awsAuthRefresh, awsCredentialExport, gcpAuthRefresh, otelHeadersHelper and proxyAuthHelper, modelPicker, permissions.defaultMode, parentSettingsBehavior and the policyHelper configuration (env keeps its own per-key union). In both modes, a forceLoginOrgUUID, or a forceLoginMethod of claudeai or console, that this machine's own MDM policy or managed settings file sets applies ahead of server-managed settings. Honored only from the highest-priority source present; enable it only when every lower source is admin-controlled, since lower sources then contribute entries such as permissions.allow. HKCU and --managed-settings never take part in the merge."
       }
     ],
     "config_key:maxEffortLevel": [
@@ -5163,6 +5185,10 @@
       {
         "from": "2.1.331",
         "description": "@internal PEM-encoded RSA public key (SubjectPublicKeyInfo, \"-----BEGIN PUBLIC KEY-----\", at least 2048 bits) that a self-hosted model-catalog document named by modelCatalogUrl must be signed with: the \".raw-sig.json\" sidecar next to the document (the same format Claude Code release manifests use, RSASSA-PKCS1-v1_5 / SHA-512 over the context prefix and the exact document bytes) is verified against this key. Consulted only for a modelCatalogUrl set in the same managed settings — not for the hosted URL and not for a URL set only by CLAUDE_CODE_MODEL_CATALOG_URL, which are verified against the keys built into Claude Code. A value that is not such a key disables the self-hosted source. Only honored from managed settings."
+      },
+      {
+        "from": "2.1.347",
+        "description": "@internal PEM-encoded public key (SubjectPublicKeyInfo, \"-----BEGIN PUBLIC KEY-----\"; ML-DSA-65, ML-DSA-87, or RSA of at least 2048 bits) that a self-hosted model-catalog document named by modelCatalogUrl must be signed with: the \".raw-sig.json\" sidecar next to the document (the format Claude Code release manifests use, with an ML-DSA or RSASSA-PKCS1-v1_5 / SHA-512 signature over the context prefix and the exact document bytes) is verified against this key. Consulted only for a modelCatalogUrl set in the same managed settings — not for the hosted URL and not for a URL set only by CLAUDE_CODE_MODEL_CATALOG_URL, which are verified against the keys built into Claude Code. A value that is not such a key disables the self-hosted source. Older versions read RSA keys alone, so set requiredMinimumVersion to this version or a later one before you switch to an ML-DSA key. Only honored from managed settings."
       }
     ],
     "config_key:modelCatalogUrl": [
@@ -5647,6 +5673,10 @@
       {
         "from": "2.1.341",
         "description": "@internal In managed settings alone: whether `claude remote-control --only-plugins` may take --dangerously-skip-sandbox, and a person may allow scripts outside the sandbox there. Default: true on a person's own plan, false on Team and Enterprise."
+      },
+      {
+        "from": "2.1.347",
+        "description": "@internal In managed settings alone: whether `claude remote-control --only-plugins` may take --dangerously-skip-sandbox, and a person may allow scripts outside the sandbox there. Default: true."
       }
     ],
     "config_key:requiredMaximumVersion": [
