@@ -15,18 +15,20 @@ from typing import Literal
 
 MAGIC = b"BUNAOT01"
 PAGE = 0x1000
-HEADER_SIZE = 0x240
 
 # Header fields. Each table field holds an offset from the start of the header.
+SIZE_FIELD = 0x70  # the header size in bytes
 LONG_TABLE = 0xD0
 POOL = 0xD8
 DESCRIPTORS = 0xE8
 SITES = 0xF0
 RECORDS = 0xF8
 SUBHEADER = 0x120
-RECORD_COUNT = 0x230
-SHORT_BOUND = 0x23C
 TABLE_FIELDS = (LONG_TABLE, POOL, DESCRIPTORS, SITES, RECORDS, SUBHEADER)
+
+# The header size -> the (record count, short bound) fields. 2.1.347 grew the header from 0x240
+# to 0x250 bytes and put 8 new bytes at 0x148, which moved both fields. Another size throws.
+HEADER_LAYOUTS = {0x240: (0x230, 0x23C), 0x250: (0x238, 0x244)}
 
 RECORD_SIZE = 24
 PT_LOAD = 1
@@ -72,8 +74,9 @@ class Image:
         self.long_table, self.pool, self.descriptors, self.records, self.subheader = (
             h + self.u32(h + field) for field in (LONG_TABLE, POOL, DESCRIPTORS, RECORDS, SUBHEADER)
         )
-        self.record_count = self.u32(h + RECORD_COUNT)
-        self.short_bound = self.u32(h + SHORT_BOUND)
+        record_count, short_bound = HEADER_LAYOUTS[self.u32(h + SIZE_FIELD)]
+        self.record_count = self.u32(h + record_count)
+        self.short_bound = self.u32(h + short_bound)
         self.constant_count = self.u32(self.subheader + 0xC)
         # The long table ends where the pool starts, and the pool ends where the descriptors
         # start. The bounds below rely on this order.
@@ -161,13 +164,24 @@ class Image:
             if self._is_header(m.start())
         ]
         if len(found) != 1:
-            raise AotFormatError(f"expected one BUNAOT01 header, found {len(found)}")
+            sizes = {
+                hex(self.u32(m.start() + SIZE_FIELD))
+                for m in re.finditer(re.escape(MAGIC), self.data)
+                if m.start() % PAGE == 0 and m.start() + SIZE_FIELD + 4 <= len(self.data)
+            }
+            unknown = sorted(sizes - {hex(k) for k in HEADER_LAYOUTS})
+            detail = f" (unknown header sizes: {', '.join(unknown)})" if unknown else ""
+            raise AotFormatError(f"expected one BUNAOT01 header, found {len(found)}{detail}")
         return found[0]
 
     def _is_header(self, h: int) -> bool:
-        if h % PAGE or h + HEADER_SIZE > len(self.data) or self.vaddr_of(h) is None:
+        if h % PAGE or h + SIZE_FIELD + 4 > len(self.data) or self.vaddr_of(h) is None:
             return False
-        records, bound = self.u32(h + RECORD_COUNT), self.u32(h + SHORT_BOUND)
+        size = self.u32(h + SIZE_FIELD)
+        if size not in HEADER_LAYOUTS or h + size > len(self.data):
+            return False
+        record_count, short_bound = HEADER_LAYOUTS[size]
+        records, bound = self.u32(h + record_count), self.u32(h + short_bound)
         if not 0 < bound < 2 * records:
             return False
         return all(0 < self.u32(h + f) < len(self.data) - h for f in TABLE_FIELDS)

@@ -111,13 +111,30 @@ def test_render_sites_and_elements_read_their_objects():
     assert mods.elements(GOOD) == ["Box", "Button", "Image", "Text"]
 
 
+def test_equal_copies_of_an_object_count_as_one():
+    # 2.1.347 builds a copy of the render-site registry at each place that uses it.
+    copies = {**GOOD, 9: GOOD[1], 10: GOOD[1], 11: GOOD[2]}
+    assert mods.render_sites(copies) == ["AskUserQuestion", "Pane"]
+    assert mods.elements(copies) == ["Box", "Button", "Image", "Text"]
+
+
 @pytest.mark.parametrize(
     ("extra", "reader_", "message"),
     [
-        ({9: GOOD[1]}, mods.render_sites, "2 constant objects"),
+        ({9: ["o", 8, [site("AskUserQuestion")]]}, mods.render_sites, "2 constant objects"),
         ({1: ["o", 8, [site("lower")]]}, mods.render_sites, "no site names"),
         ({1: ["o", 8, []]}, mods.render_sites, "0 constant objects"),
-        ({9: GOOD[2]}, mods.elements, "2 constant objects"),
+        (
+            {
+                9: [
+                    "o",
+                    7,
+                    [["terminal", strings("Box", "Text")], ["web", strings("Image", "Link")]],
+                ]
+            },
+            mods.elements,
+            "2 constant objects",
+        ),
         (
             {2: ["o", 7, [["terminal", strings("Box", "Text", "Button", "dock-x")]]]},
             mods.elements,

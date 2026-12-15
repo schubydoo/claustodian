@@ -2,8 +2,9 @@
 scripts/extract-bundle.ts.
 
 process.env is no string in the native build. It is a lazy global slot: the table base is
-"mov R,[r13+0x3498]", and the value is "mov R2,[R+INDEX*8]". If the value is not made yet, the code
-calls a slow path with "mov eax,0x3000000|(INDEX+K)". K is learned from the code. The process.env
+"mov R,[r13+T]", and the value is "mov R2,[R+INDEX*8]". If the value is not made yet, the code
+calls a slow path with "mov eax,0x3000000|(INDEX+K)". T and K are learned from the code: a
+release can move T (2.1.347 moved it from 0x3498 to 0x32a8). The process.env
 slot is the one whose reads name the most env vars, far ahead of any other slot.
 
 Four sources make the family:
@@ -37,10 +38,8 @@ ENV_NAME = re.compile(r"[A-Z][A-Z0-9_]+")
 TEXT_READ = re.compile(
     rb"process\.env\.([A-Z][A-Z0-9_]+)|process\.env\[\s*[\"'`]([A-Z][A-Z0-9_]+)[\"'`]"
 )
-TABLE_LOAD = re.compile(rb"[\x49\x4d]\x8b[\x85-\xbd]\x98\x34\x00\x00")
-INDEX_AFTER_LOAD = re.compile(
-    rb"(?s)[\x49\x4d]\x8b[\x85-\xbd]\x98\x34\x00\x00(?:\x41)?[\xb8-\xbf](....)"
-)
+# "mov R,[r13+T]; mov R2d,INDEX": a load from some r13 slot T, then an immediate.
+LOAD_THEN_INDEX = re.compile(rb"(?s)[\x49\x4d]\x8b[\x85-\xbd](....)(?:\x41)?[\xb8-\xbf](....)")
 SLOW_ID = re.compile(rb"(?s)\xb8(....)\xe8")
 GET_STUB = re.compile(rb"(?s)(?=\x41\xba(....)\xe9(....))")
 ESI_GET = re.compile(rb"(?s)\x49\x85\x45\x68\x0f\x85....\x4c\x8d\x04\x76")
@@ -48,9 +47,6 @@ R10_RECORD = re.compile(rb"(?s)\x41\x81\xfa\xff\xff\x00\x00\x0f\x87....\x49\x85\
 CALL = re.compile(rb"(?s)(?=\xe8(....))")
 JUMP = re.compile(rb"(?s)(?=\xe9(....))")
 PROLOGUE = re.compile(rb"\x55\x48\x89\xe5")
-AFTER_STOP = re.compile(
-    rb"[\xc3\xf4\xcc](?=(?:\x41?[\x50-\x57]){1,4}|[\x48\x49\x4c\x4d]\x8b[\x05-\x3d\x45-\x7d\x85-\xbd]\x98\x34\x00\x00)"
-)
 BY_VALUE = b"\x49\x89\xf0\x49\x09\xc0"  # "mov r8,rsi; or r8,rax": a get with a value key
 RDX_FROM_RAX = b"\x48\x89\xc2"
 LAZY = 3  # top byte of a slow-path id
@@ -64,7 +60,6 @@ WALK_TAIL = 0x400
 MIN_SLOT_NAMES = 50
 SLOT_LEAD = 10
 
-TABLE_REG = re.compile(r"(\w+), qword ptr \[r13 \+ 0x3498\]")
 SLOT_VALUE = re.compile(r"(\w+), (?:qword ptr )?\[(\w+) \+ (\w+)\*8\]")
 DEREF = re.compile(r"(\w+), qword ptr \[(\w+)\]")
 MODULE_STORE = re.compile(r"qword ptr \[r13 ([-+]) (0x[0-9a-f]+)\], (\w+)")
@@ -124,7 +119,8 @@ class ProcessEnv:
         self.stubs = {a: r for a, r, t in stubs if t in get_paths}
         self.esi_get = {va + m.start() for m in ESI_GET.finditer(c)}
         self.r10_record = {va + m.start() for m in R10_RECORD.finditer(c)}
-        self.slots = {struct.unpack("<I", m.group(1))[0] for m in INDEX_AFTER_LOAD.finditer(c)}
+        self._table_patterns(self._lazy_table())
+        self.slots = {struct.unpack("<I", m.group(1))[0] for m in self.index_after_load.finditer(c)}
         self.k = self._slow_offset()
         _, count = function_table(image)
         table = {a for a in (function_code(image, self.code, i) for i in range(count)) if a}
@@ -138,7 +134,9 @@ class ProcessEnv:
             | {x for x in jumps if va < x < va + len(c) and c[x - va - 1] in (0xC3, 0xF4, 0xCC)}
         )
         self.anchors = sorted(self.entries | {va + m.start() for m in PROLOGUE.finditer(c)})
-        self.reader_starts = table | calls | {va + m.start() + 1 for m in AFTER_STOP.finditer(c)}
+        self.reader_starts = (
+            table | calls | {va + m.start() + 1 for m in self.after_stop.finditer(c)}
+        )
         self.call_sites = [
             (va + m.start(), va + m.start() + 5 + struct.unpack("<i", m.group(1))[0])
             for m in CALL.finditer(c)
@@ -197,10 +195,35 @@ class ProcessEnv:
     def _head(self, t: int, n: int) -> bytes:
         return self.c[t - self.va : t - self.va + n]
 
+    def _lazy_table(self) -> int:
+        """T, the r13 slot whose index loads are most often followed by a lazy slow-path id."""
+        t: collections.Counter = collections.Counter()
+        for m in LOAD_THEN_INDEX.finditer(self.c):
+            s = SLOW_ID.search(self.c[m.end() : m.end() + 60])
+            if s and struct.unpack("<I", s.group(1))[0] >> 24 == LAZY:
+                t[struct.unpack("<I", m.group(1))[0]] += 1
+        if not t:
+            raise ProcessEnvError("no lazy slot load has a slow-path id")
+        return t.most_common(1)[0][0]
+
+    def _table_patterns(self, slot: int) -> None:
+        """The patterns that name the lazy global table slot."""
+        d = re.escape(struct.pack("<I", slot))
+        self.table_load = re.compile(rb"[\x49\x4d]\x8b[\x85-\xbd]" + d)
+        self.index_after_load = re.compile(
+            rb"(?s)[\x49\x4d]\x8b[\x85-\xbd]" + d + rb"(?:\x41)?[\xb8-\xbf](....)"
+        )
+        self.after_stop = re.compile(
+            rb"[\xc3\xf4\xcc](?=(?:\x41?[\x50-\x57]){1,4}|[\x48\x49\x4c\x4d]\x8b[\x05-\x3d\x45-\x7d\x85-\xbd]"
+            + d
+            + rb")"
+        )
+        self.table_reg = re.compile(rf"(\w+), qword ptr \[r13 \+ {slot:#x}\]")
+
     def _slow_offset(self) -> int:
         """K, from the most common pairing of a slot index load and its slow-path id."""
         k: collections.Counter = collections.Counter()
-        for m in INDEX_AFTER_LOAD.finditer(self.c):
+        for m in self.index_after_load.finditer(self.c):
             slot = struct.unpack("<I", m.group(1))[0]
             s = SLOW_ID.search(self.c[m.end() : m.end() + 60])
             if s:
@@ -265,7 +288,7 @@ class ProcessEnv:
                     k = int(m.group(2) or "0", 0) // 8 - depth
                     reg[norm(m.group(1))] = stack[-1 - k] if 0 <= k < len(stack) else None
                     continue
-                m = TABLE_REG.fullmatch(o)
+                m = self.table_reg.fullmatch(o)
                 if mn == "mov" and m:
                     reg[norm(m.group(1))] = ("T",)
                     continue
@@ -540,7 +563,7 @@ class ProcessEnv:
                         if not self._keep(r, reg[r]):
                             reg.pop(r)
                     continue
-                m = TABLE_REG.fullmatch(ops)
+                m = self.table_reg.fullmatch(ops)
                 if mn == "mov" and m:
                     reg[norm(m.group(1))] = ("T",)
                     continue
@@ -741,7 +764,7 @@ class ProcessEnv:
         The JS lane ranks these apart: a direct read outranks the env registry, and a read
         through a parameter or a name reader does not."""
         groups: dict[int, list[int]] = collections.defaultdict(list)
-        for m in TABLE_LOAD.finditer(self.c):
+        for m in self.table_load.finditer(self.c):
             a = self.va + m.start()
             k = bisect.bisect_right(self.anchors, a) - 1
             groups[self.anchors[k] if k >= 0 else a - 0x800].append(a)

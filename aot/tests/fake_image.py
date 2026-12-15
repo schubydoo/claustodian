@@ -38,6 +38,7 @@ class Spec:
     template_count: int | None = None  # overrides the count in the subheader
     function_base: int = 0  # subheader word 0x38
     headers: int = 1
+    header_size: int = 0x240  # a key of HEADER_LAYOUTS, or another size to test the refusal
     elf: bool = True
 
 
@@ -79,7 +80,7 @@ def build(spec: Spec) -> bytes:
     # Layout after the header: subheader, shapes, templates, long table, pool, descriptors,
     # records, record texts. The reader relies on the order of the long table, pool and descriptors.
     copies = [HEADER_AT + I.PAGE * k for k in range(spec.headers)]
-    out = bytearray(copies[-1] + I.HEADER_SIZE)
+    out = bytearray(copies[-1] + spec.header_size)
     sub = len(out)
     out += bytes(0x80)
     shape_offsets = []
@@ -134,8 +135,11 @@ def build(spec: Spec) -> bytes:
         }
         for f, target in fields.items():
             struct.pack_into("<I", out, h + f, target - h)
-        struct.pack_into("<I", out, h + I.RECORD_COUNT, max(len(spec.records), 1))
-        struct.pack_into("<I", out, h + I.SHORT_BOUND, short_count)
+        struct.pack_into("<I", out, h + I.SIZE_FIELD, spec.header_size)
+        # The measured offsets, kept apart from the reader's table so a wrong entry there fails.
+        record_count, short_bound = {0x250: (0x238, 0x244)}.get(spec.header_size, (0x230, 0x23C))
+        struct.pack_into("<I", out, h + record_count, max(len(spec.records), 1))
+        struct.pack_into("<I", out, h + short_bound, short_count)
 
     if spec.elf:
         out[:4] = b"\x7fELF"

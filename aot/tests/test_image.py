@@ -96,6 +96,20 @@ def test_throws_without_a_header(tmp_path):
         Image(str(path))
 
 
+@pytest.mark.parametrize("size", [0x240, 0x250])
+def test_reads_the_count_fields_of_each_header_layout(make_image, size):
+    # 2.1.347 grew the header to 0x250 bytes, which moved the record count and the short bound.
+    img = make_image(
+        Spec(shorts=["--print"], records=[("x", False), ("y", False)], header_size=size)
+    )
+    assert (img.short_bound, img.record_count, img.constant(0).text) == (1, 2, "--print")
+
+
+def test_throws_on_an_unknown_header_size(make_image):
+    with pytest.raises(AotFormatError, match=r"found 0 \(unknown header sizes: 0x260\)"):
+        make_image(Spec(shorts=["a"], header_size=0x260))
+
+
 def test_throws_on_two_headers(make_image):
     with pytest.raises(AotFormatError, match="found 2"):
         make_image(Spec(shorts=["a"], headers=2))

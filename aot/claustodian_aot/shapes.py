@@ -75,11 +75,39 @@ class Helpers:
     bodymap: dict[int, dict[str, tuple]] = field(default_factory=dict)
     # module slot (r13 displacement) -> ("str", constant id), for slots written once
     module_strings: dict[int, tuple[str, int]] = field(default_factory=dict)
+    # Runtime table slots (r13 displacements). Their layout changes between releases, so each
+    # one is read from the code that uses it (see table_slot).
+    alloc_table: int = 0
+    closure_table: int = 0
+    define_names: int = 0
+
+
+def table_slot(c: bytes, pattern: bytes, name: str) -> int:
+    """The r13 displacement that pattern's group 1 holds most often. The runtime keeps its tables
+    at fixed slots from r13, but a release can move them (2.1.347 did)."""
+    slots = collections.Counter(
+        int.from_bytes(m.group(1), "little") for m in re.finditer(pattern, c)
+    )
+    if not slots:
+        raise AotFormatError(f"no {name} slot found")
+    return slots.most_common(1)[0][0]
 
 
 def find_helpers(image: Image, code: Code) -> Helpers:
     h = Helpers()
     c, va = code.bytes, code.va
+
+    # "mov r9,[r13+T]; movsxd r10,[r9+rdi*4]": the allocator's size-class table.
+    h.alloc_table = table_slot(c, rb"(?s)\x4d\x8b\x8d(....)\x4d\x63\x14\xb9", "allocator table")
+    # "mov r10,[r13+T]; mov r10,[r10+rdi*8]": the closure table, indexed by function id.
+    h.closure_table = table_slot(c, rb"(?s)\x4d\x8b\x95(....)\x4d\x8b\x14\xfa", "closure table")
+    # "or r9,0x800000; mov rdi,[r13+T]; mov r9d,[rdi+r9*4]": the name table of a define.
+    h.define_names = table_slot(
+        c,
+        rb"(?s)\x49\x81\xc9\x00\x00\x80\x00\x49\x8b\xbd(....)\x46\x8b\x0c\x8f",
+        "define name table",
+    )
+    closure_table = f"r13 + {h.closure_table:#x}]"
 
     for m in re.finditer(
         rb"(?s)[\x45\x47]\x8b\x9c[\x85-\xbd\x05-\x3d\x45-\x7d\xc5-\xfd](....)\x45\x85\xdb\x74.([\x4b\x4f])\x8d([\x04-\x3c])\xde\xc3",
@@ -112,9 +140,9 @@ def find_helpers(image: Image, code: Code) -> Helpers:
         h.alloc[va + m.start()] = REG64[
             ((m.group(3)[0] >> 3) & 7) + (8 if m.group(2)[0] & 4 else 0)
         ]
-    # Allocator variants: "[mov r10,[r13+0x2610];] mov r9,[r13+0x25a8]; ...; mov R,[r10+0x18];
+    # Allocator variants: "[mov r10,[r13+S];] mov r9,[r13+alloc_table]; ...; mov R,[r10+0x18];
     # cmp R,[r10+0x20]" (header-copy and caller-r10 forms). R holds the new object.
-    for m in re.finditer(rb"\x4d\x8b\x8d\xa8\x25\x00\x00", c):
+    for m in re.finditer(re.escape(b"\x4d\x8b\x8d" + struct.pack("<I", h.alloc_table)), c):
         s = m.start()
         start = (
             va + s - 7
@@ -172,23 +200,20 @@ def find_helpers(image: Image, code: Code) -> Helpers:
     tramps = {t for _, t, _ in raw if c[t - va : t - va + 14] == tramp}
     h.materializer = {a for a, t, k in raw if t in tramps and k == 0x168}
 
-    # Closure creators: "mov edi,fid; call CRE".
-    for m in re.finditer(rb"\x4d\x8b\x95\x80\x26\x00\x00", c):
-        a = va + m.start()
-        text = code.lines(a, 48, 9)
-        joined = " | ".join(text)
-        mm = re.match(r"mov (\w+), qword ptr \[r10 \+ 0x18\]", text[1]) if len(text) > 1 else None
-        if mm and "r13 + 0x2628" in joined and "[r10 + rdi*8]" in joined:
-            h.closure[a] = mm.group(1)
-    # Closure creators with captures. They store each capture into the new closure record. The
-    # function's entry stub unpacks the record again, so a capture arrives as a register.
-    for m in re.finditer(rb"\x4d\x8b\x95(.)\x26\x00\x00", c, re.S):
+    # Closure creators: "mov edi,fid; call CRE". CRE takes a record from a heap slot
+    # ("mov r10,[r13+S]; mov R,[r10+0x18]") and reads the closure table. A creator that takes
+    # 0x10 bytes makes a record with no captures.
+    # Creators with captures store each capture into the new closure record. The function's
+    # entry stub unpacks the record again, so a capture arrives as a register.
+    for m in re.finditer(rb"(?s)\x4d\x8b\x95....[\x49\x4d]\x8b[\x42-\x7a]\x18", c):
         a = va + m.start()
         text = code.lines(a, 96, 18)
         joined = " | ".join(text)
         mm = re.match(r"mov (\w+), qword ptr \[r10 \+ 0x18\]", text[1]) if len(text) > 1 else None
-        if not (mm and "r13 + 0x2628" in joined and "[r10 + rdi*8]" in joined):
+        if not (mm and closure_table in joined and "[r10 + rdi*8]" in joined):
             continue
+        if len(text) > 4 and text[4] == "add qword ptr [r10 + 0x18], 0x10":
+            h.closure[a] = mm.group(1)
         reg, stores = mm.group(1), {}
         for line in text:
             if line == "ret ":
@@ -216,8 +241,9 @@ def find_helpers(image: Image, code: Code) -> Helpers:
     # A literal define by name record (keys after a spread), and its entry stubs.
     define = (
         rb"(?s)\x49\x85\x45\x68\x0f\x85....\x4c\x63\x48\x0c\x45\x85\xc9\x0f\x89...."
-        rb"\x49\x81\xc9\x00\x00\x80\x00\x49\x8b\xbd\xc0\x1a\x00\x00\x46\x8b\x0c\x8f\x45\x01\xd1"
-        rb".{0,40}?\xf6\x40\x0b\x60"
+        rb"\x49\x81\xc9\x00\x00\x80\x00\x49\x8b\xbd"
+        + re.escape(struct.pack("<I", h.define_names))
+        + rb"\x46\x8b\x0c\x8f\x45\x01\xd1.{0,40}?\xf6\x40\x0b\x60"
     )
     h.define = {va + m.start() for m in re.finditer(define, c)}
     for m in re.finditer(rb"(?s)\x41\x81\xfa(....)\x0f([\x86\x87])(....)", c):

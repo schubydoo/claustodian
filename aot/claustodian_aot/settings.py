@@ -110,7 +110,6 @@ class Settings:
         self.user0 = fs[gap + 1]
         self._joins: dict[int, Any] = {}
         self._slot_strs: dict[int, str | None] = {}
-        self._creators: dict[int, bool] = {}
         self._ranges: dict[int, dict[int, int]] = {}
         self._tnames: dict[int, str | None] = {}
         self._bases: dict[int, tuple] = {}
@@ -208,16 +207,8 @@ class Settings:
         return t in self.h.alloc
 
     def _is_creator(self, t: int) -> bool:
-        """A closure creator: "mov r10,[r13+0x26xx]" whose body reads the closure table."""
-        if t not in self._creators:
-            o, c, r = t - self.va, self.c, False
-            if c[o : o + 3] == b"\x4d\x8b\x95" and c[o + 4 : o + 7] == b"\x26\x00\x00":
-                text = " | ".join(
-                    f"{i.mnemonic} {i.op_str}" for i in list(self._disasm(t, 96))[:18]
-                )
-                r = "r13 + 0x2628" in text and "[r10 + rdi*8]" in text
-            self._creators[t] = r
-        return self._creators[t]
+        """A closure creator: one of the creators find_helpers found by their code shape."""
+        return t in self.h.capture_closure
 
     # --- thunk bodies ---
 
