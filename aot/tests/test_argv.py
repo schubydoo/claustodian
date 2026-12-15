@@ -1,11 +1,12 @@
 import struct
 from types import SimpleNamespace
 
-import capstone
 import pytest
 
 from claustodian_aot.argv import Argv
 from claustodian_aot.image import AotFormatError
+
+from .fake_image import FakeCode
 
 VA = 0x10000
 BANNER_ID, OTHER_BANNER_ID, FLAG_ID = 0x1201, 0x1202, 0x1203
@@ -191,7 +192,6 @@ def fixture(pool_add_in_helper=True):
         a.text(name, data)
     a.text("POOL", b"--delta-mode")
     code = a.finish()
-    md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
 
     def constant(i):
         if i not in TEXTS:
@@ -207,9 +207,7 @@ def fixture(pool_add_in_helper=True):
     )
     argv = Argv.__new__(Argv)
     argv.image = image
-    argv.code = SimpleNamespace(
-        bytes=code, va=VA, disasm=lambda s, n: md.disasm(code[s - VA : s - VA + n], s)
-    )
+    argv.code = FakeCode(VA, code)
     argv.h = SimpleNamespace(loadreg={a.labels["LOADER"]: "rax"})
     argv.c, argv.va = code, VA
     argv.sites = SimpleNamespace(name=SITES.get)

@@ -1,11 +1,12 @@
 import struct
 from types import SimpleNamespace
 
-import capstone
 import pytest
 
 from claustodian_aot import penv
 from claustodian_aot.penv import ProcessEnv, ProcessEnvError
+
+from .fake_image import FakeCode
 
 VA = 0x10000
 SLOT, OTHER, K = 0xF1C, 0xF46, 0x369
@@ -185,7 +186,6 @@ def reader(monkeypatch, code=None, text=TEXT):
     monkeypatch.setattr(penv, "function_table", lambda _i: (0, 0))
     monkeypatch.setattr(ProcessEnv, "_site_table", lambda _s: None)
     code = code or build([main_reads])
-    md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
     image = SimpleNamespace(
         record_count=0x1000,
         record=lambda r: RECORDS.get(r, ""),
@@ -195,9 +195,7 @@ def reader(monkeypatch, code=None, text=TEXT):
     )
     p = ProcessEnv(
         image,
-        SimpleNamespace(
-            bytes=code, va=VA, disasm=lambda s, n: md.disasm(code[s - VA : s - VA + n], s)
-        ),
+        FakeCode(VA, code),
         SimpleNamespace(loadreg={LOADER: "rsi"}),
     )
     p.site = SITES.get
