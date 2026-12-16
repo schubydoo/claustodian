@@ -1,5 +1,5 @@
 {
-  "claudeCodeVersion": "2.1.347",
+  "claudeCodeVersion": "2.1.348",
   "schemaVersion": "1.0.0",
   "symbols": [
     {
@@ -929,7 +929,7 @@
       "status": "active",
       "provenance": "changelog",
       "confidence": "high",
-      "description": "If `claude -p` with `--resume` or `--continue` stops with a `This session was started with` message, add this flag to continue on your current claude.ai account. Requires Claude Code v2.1.341 or later",
+      "description": "If `claude -p` with `--resume` or `--continue` stops with a `This session was started with` message, add this flag to continue on your current sign-in. Requires Claude Code v2.1.341 or later",
       "description_source": "docs",
       "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "cli"
@@ -1771,7 +1771,7 @@
       "status": "active",
       "provenance": "changelog",
       "confidence": "high",
-      "description": "Write each spawn request's work order and hook stderr to disk. Debug only; never set in production.",
+      "description": "Write debug files for each spawn request to disk. Debug only; don't set in production.",
       "description_source": "docs",
       "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "cli",
@@ -2628,7 +2628,7 @@
       "status": "active",
       "provenance": "changelog",
       "confidence": "high",
-      "description": "Maximum `spawn-runner` hooks running in parallel. Also caps how many spawn requests are claimed per poll. The orchestrator checks for new spawn requests only after every hook it started has finished, so one slow hook delays that orchestrator's next hooks.",
+      "description": "Maximum `spawn-runner` hooks running in parallel. Also caps how many spawn requests are claimed per poll.",
       "description_source": "docs",
       "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "cli",
@@ -3119,6 +3119,19 @@
       "category": "cli-internal"
     },
     {
+      "symbol": "--lead-shell-folder",
+      "type": "cli_flag",
+      "first_seen": "2.1.348",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "The folder where shell start-up files run, after the team lead entered a worktree",
+      "source_url": null,
+      "category": "cli-internal",
+      "description_source": "binary"
+    },
+    {
       "symbol": "--lead-verify-key",
       "type": "cli_flag",
       "first_seen": "2.1.323",
@@ -3126,7 +3139,7 @@
       "status": "needs_review",
       "provenance": "binary",
       "confidence": "medium",
-      "description": "When the teammate was launched, then the public key that checks the team lead's messages",
+      "description": "When the teammate was launched, then the hash of the public key that checks the team lead's messages",
       "source_url": null,
       "category": "cli-internal",
       "description_source": "binary"
@@ -3506,7 +3519,8 @@
       "status": "active",
       "provenance": "changelog",
       "confidence": "high",
-      "description": "",
+      "description": "Let commands in a session run `claude -p` and call the model as the session's owner. The calls can bill usage credits without asking, and they stay out of the session's record. To keep people's access apart, run their sessions as separate Unix users. When the runner doesn't open access for a session, it logs `nested model access NOT OPENED` with the reason. Requires Claude Code v2.1.327 or later.",
+      "description_source": "docs",
       "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "cli",
       "scopes": [
@@ -3518,11 +3532,12 @@
       "type": "cli_flag",
       "first_seen": "2.1.327",
       "removed_in": null,
-      "status": "needs_review",
-      "provenance": "binary",
-      "confidence": "medium",
-      "description": "",
-      "source_url": null,
+      "status": "active",
+      "provenance": "docs",
+      "confidence": "high",
+      "description": "Comma-separated model IDs that `--nested-model-access` forwards calls to. The runner checks each call's model against this list, not the host's `availableModels` setting. An ID ending in `*` matches a prefix. Repeatable, and required with `--nested-model-access`.",
+      "description_source": "docs",
+      "source_url": "https://code.claude.com/docs/en/self-hosted-environments-reference.md",
       "category": "cli",
       "scopes": [
         "self-hosted-runner"
@@ -3533,11 +3548,12 @@
       "type": "cli_flag",
       "first_seen": "2.1.327",
       "removed_in": null,
-      "status": "needs_review",
-      "provenance": "binary",
-      "confidence": "medium",
-      "description": "",
-      "source_url": null,
+      "status": "active",
+      "provenance": "docs",
+      "confidence": "high",
+      "description": "Maximum model calls per session through `--nested-model-access`. The limit counts calls and doesn't cap spend. The count restarts with the runner, and when the session moves to another runner.",
+      "description_source": "docs",
+      "source_url": "https://code.claude.com/docs/en/self-hosted-environments-reference.md",
       "category": "cli",
       "scopes": [
         "self-hosted-runner"
@@ -4900,7 +4916,7 @@
       "status": "active",
       "provenance": "changelog",
       "confidence": "high",
-      "description": "On `SIGTERM`, stop polling for spawn requests and give running `spawn-runner` hooks and any unanswered poll up to this many seconds to finish before stopping what's left. At `0`, stop immediately. Maximum `3600`, which the orchestrator enforces at startup. To choose a value, see Size `--shutdown-drain-sec` and the orchestrator's stop timeout. Requires Claude Code v2.1.299 or later.",
+      "description": "On `SIGTERM`, stop polling for spawn requests and give running `spawn-runner` hooks and any unanswered poll up to this many seconds to finish before stopping what's left. At `0`, stop running hooks immediately. Maximum `3600`, which the orchestrator enforces at startup. To choose a value, see Size `--shutdown-drain-sec` and the orchestrator's stop timeout. Requires Claude Code v2.1.299 or later.",
       "description_source": "docs",
       "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "cli",
@@ -5353,7 +5369,7 @@
       "status": "active",
       "provenance": "changelog",
       "confidence": "high",
-      "description": "Seed persisted trust for each session's repository paths so repo-committed `permissions.allow` and `additionalDirectories` are honored. Set `false` to drop repo-committed permission grants and configure allow rules in the host config's `settings.json` instead; repository-committed `sandbox.*` settings still apply either way, which is why the repo-settings guard scans them regardless of this flag.",
+      "description": "Honor a repository's `permissions.allow` and `additionalDirectories`. Set `false` to ignore both, its hooks, `model`, and access-granting `sandbox.*` keys, such as `sandbox.network.allowedDomains`. Then put settings that sessions need in the host config directory's `settings.json`, with absolute paths in `additionalDirectories`. A wrapper script or runner `command` hook must pass on `CLAUDE_CODE_IGNORE_PERSISTED_TRUST`, or it can undo `false`. Ignoring hooks requires v2.1.319 or later. Ignoring `model` and those keys requires v2.1.339 or later.",
       "description_source": "docs",
       "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "cli",
@@ -5913,10 +5929,10 @@
       "status": "active",
       "provenance": "changelog",
       "confidence": "high",
-      "description": "See your buddies and pick one to sit by the prompt",
+      "description": "From December 15 through January 3 UTC, hatch or pick a virtual pet that sits beside the message box. Requires a Pro, Max, or Ultra plan. In the terminal, use Claude Code v2.1.347 or later and fullscreen mode",
+      "description_source": "docs",
       "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
-      "category": "command",
-      "description_source": "binary"
+      "category": "command"
     },
     {
       "symbol": "/bug",
@@ -7011,7 +7027,7 @@
       "status": "active",
       "provenance": "changelog",
       "confidence": "high",
-      "description": "Enter plan mode directly from the prompt. Pass an optional description to enter plan mode and immediately start with that task, for example `/plan fix the auth bug`",
+      "description": "Have Claude write a plan before it starts the work, in plan mode or a sidebar. Pass an optional description to start with that task, for example `/plan fix the auth bug`",
       "description_source": "docs",
       "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "command"
@@ -7369,7 +7385,7 @@
       "status": "active",
       "provenance": "changelog",
       "confidence": "high",
-      "description": "Alias of `/code-review`: reviews the current diff, or a PR number, branch, or path you pass, such as `/review 1234`, and takes the same effort levels and flags. With no level given, the review reuses the last `low` through `max` level you typed; see Review locally with `/code-review` for the exact rules. For a deep cloud review, use `/code-review ultra`",
+      "description": "Alias of `/code-review`: reviews the current diff, or a PR number, branch, or path you pass, such as `/review 1234`, and takes the same effort levels and flags. For a deep cloud review, use `/code-review ultra`",
       "description_source": "docs",
       "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "command"
@@ -7757,7 +7773,7 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "In some Enterprise organizations, choose up to five of your admin's tags for this session's usage. Run `/tags` alone to pick from a list. In VS Code's chat panel, pick tags again after you reload the window. Requires Claude Code v2.1.345 or later, a claude.ai sign-in, feature-flag fetching, and a tag with predefined values that your admin turned on for **Chats and sessions**. Not available in cloud sessions",
+      "description": "Choose up to five of your admin's tags for this session's usage reports. Run `/tags` alone to pick from a list. Available in beta on Enterprise plans, depending on your organization's data and compliance setup. Requires Claude Code v2.1.345 or later, a claude.ai sign-in, feature-flag fetching, and a tag with predefined values that's **Optional** or **Required** for **Chats and sessions**. Not available in cloud sessions",
       "description_source": "docs",
       "source_url": "https://code.claude.com/docs/en/commands.md",
       "category": "command"
@@ -8272,13 +8288,13 @@
       "type": "config_key",
       "first_seen": "2.1.327",
       "removed_in": null,
-      "status": "needs_review",
-      "provenance": "binary",
-      "confidence": "medium",
-      "description": "Self-hosted runner hosts only. Set to true to let a Claude Code started by a runner session's command use the runner's model access (--nested-model-access) when this machine's managed settings set forceLoginOrgUUID or forceLoginMethod. It asks the runner which organization the session owner's sign-in belongs to, and stops if the pin does not permit it or the runner does not answer. Without this key it is left signed out. Any program on the machine can pretend to be the runner, so with this key the pin is not a security boundary: set it on runner hosts only, never in a profile that reaches people's own computers. Honored only from this machine's own administrator sources (MDM, the managed settings file, or a policy helper that they name); ignored in server-managed, user, project, local and --settings sources.",
-      "source_url": null,
-      "category": "settings",
-      "description_source": "binary"
+      "status": "active",
+      "provenance": "docs",
+      "confidence": "high",
+      "description": "Let `claude -p` commands in a self-hosted runner's sessions use `--nested-model-access` on a host whose managed settings set `forceLoginOrgUUID`, or set `forceLoginMethod` to `\"claudeai\"`. Requires Claude Code v2.1.327 or later.",
+      "description_source": "docs",
+      "source_url": "https://code.claude.com/docs/en/settings-reference.md",
+      "category": "settings"
     },
     {
       "symbol": "allowedAdminConsoleOrgUUIDs",
@@ -9094,7 +9110,7 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "Show your organization's announcements to users at startup. When you list more than one, Claude Code picks one at random for each session; on a person's very first launch it shows the first entry.",
+      "description": "Show your organization's announcements to users at startup. If you list more than one, users can see a different entry, picked at random, at each launch after their first.",
       "description_source": "docs",
       "source_url": "https://code.claude.com/docs/en/settings-reference.md",
       "category": "settings"
@@ -9280,7 +9296,7 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "medium",
-      "description": "Choose where Claude Code shows the diff of an `Edit` or `Write` change it proposes when a VS Code or JetBrains IDE is connected: `\"auto\"` opens it in the IDE's diff viewer, `\"terminal\"` keeps it in the terminal. Appears in `/config` as **Diff tool** only while Claude Code is connected to a VS Code or JetBrains IDE.",
+      "description": "Choose where Claude Code shows the diff of an `Edit` or `Write` change that it asks you to approve when a VS Code or JetBrains IDE is connected. Appears in `/config` as **Diff tool** only while Claude Code is connected to a VS Code or JetBrains IDE.",
       "description_source": "docs",
       "source_url": "https://code.claude.com/docs/en/settings-reference.md",
       "category": "global-config"
@@ -9451,7 +9467,7 @@
       "status": "needs_review",
       "provenance": "binary",
       "confidence": "medium",
-      "description": "When true in managed settings, Claude Code subscribes to no MCP events, and a running subscription ends. On the Team and Enterprise plans MCP events are off unless an administrator sets it to false. In a user, project or local settings file it has no effect.",
+      "description": "When true in managed settings, Claude Code subscribes to no MCP events, and a running subscription ends. On the Team and Enterprise plans MCP events are off unless an administrator turns them on for the organization, or sets this to false where the organization has no such switch. In a user, project or local settings file it has no effect.",
       "source_url": null,
       "category": "settings",
       "description_source": "binary"
@@ -9985,7 +10001,7 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "Run your own command to refresh Google Cloud Application Default Credentials when Claude Code finds they've expired or can't be loaded, so Google Cloud's Agent Platform requests keep working without you re-authenticating by hand.",
+      "description": "Run your own command to refresh Application Default Credentials for a Google Cloud provider, such as Google Cloud's Agent Platform, when Claude Code finds they've expired or can't be loaded.",
       "description_source": "docs",
       "source_url": "https://code.claude.com/docs/en/settings-reference.md",
       "category": "settings"
@@ -10387,7 +10403,7 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "Run your own command to generate the headers Claude Code sends with OpenTelemetry exports, for backends whose tokens rotate. Claude Code runs it at startup and periodically after that, and expects a JSON object of string header values on stdout.",
+      "description": "Run your own command to generate the headers Claude Code sends with OpenTelemetry exports over `http/protobuf` or `http/json`, for backends whose tokens rotate. Claude Code runs it at startup and periodically after that, and expects a JSON object of string header values on stdout.",
       "description_source": "docs",
       "source_url": "https://code.claude.com/docs/en/settings-reference.md",
       "category": "settings"
@@ -10622,7 +10638,7 @@
       "status": "needs_review",
       "provenance": "binary",
       "confidence": "medium",
-      "description": "For the program that starts Claude Code: read only from --settings and from settings that program sends while the session runs; ignored in user, project, local and managed settings. Absolute paths of working directories, each spelled exactly as it is passed, letter case included (the session folder, --add-dir, permissions.additionalDirectories). To decide what lies inside a listed working directory, Claude Code takes it as written and follows no link at it, so a link that later stands in its place gives the file tools no access to where the link leads. List real paths: the files of a listed path that runs through a link count as outside the working directories, because where they really are lies outside it. List a mapped network drive by its drive-letter path: Claude Code still derives the UNC form of that path by itself and adds it, as for any mapped drive. A file path that is itself spelled as a UNC path is judged as written, so a link on the share is not seen by that spelling. It adds no working directory and allows nothing. Once listed, a path stays so until the process ends, also if later settings leave it out. Ignored: an entry that is not already normalized (a relative path, one that starts with ~, a \"..\" segment, a separator at its end unless it is a filesystem root, forward slashes on Windows, white space at either end). Does not change what sandboxed commands may write.",
+      "description": "For the program that starts Claude Code: read only from --settings and from settings that program sends while the session runs; ignored in user, project, local and managed settings. Absolute paths of working directories, each spelled exactly as it is passed, letter case included (the session folder, --add-dir, permissions.additionalDirectories). To decide what lies inside a listed working directory, Claude Code takes it as written and follows no link at it, so a link that later stands in its place gives the file tools no access to where the link leads. List real paths: the files of a listed path that runs through a link count as outside the working directories, because where they really are lies outside it. List a mapped network drive by its drive-letter path: Claude Code still derives the UNC form of that path by itself and adds it, as for any mapped drive. A file path that is itself spelled as a UNC path is judged as written, so a link on the share is not seen by that spelling. It adds no working directory and allows nothing. Once listed, a path stays so until the process ends, also if later settings leave it out. White space at either end of an entry is dropped, as it is from the path of the working directory, and a separator or \".\" that this leaves at its end goes too, so the path without them is what is held. Ignored: an entry that is not otherwise normalized (a relative path, one that starts with ~, a \"..\" segment, a separator at its end with no white space after it, unless it is a filesystem root, forward slashes on Windows). Does not change what sandboxed commands may write.",
       "source_url": null,
       "category": "settings",
       "description_source": "binary"
@@ -11769,6 +11785,19 @@
       "description_source": "binary"
     },
     {
+      "symbol": "sessionTitleUpdatesEnabled",
+      "type": "config_key",
+      "first_seen": "2.1.348",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "@internal Whether an automatic session title updates as the conversation moves on (defaults to true). Set to false to keep the current title.",
+      "source_url": null,
+      "category": "settings-internal",
+      "description_source": "binary"
+    },
+    {
       "symbol": "showClearContextOnPlanAccept",
       "type": "config_key",
       "first_seen": "2.1.81",
@@ -12759,7 +12788,7 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "Choose how background sessions isolate their file edits. If you moved a session to the background with `←` or `/background`, that session edits files in place whatever this key says. With `\"worktree\"`, Claude Code blocks `Edit` and `Write` in the main checkout until the session calls `EnterWorktree`; with `\"none\"`, background jobs edit the working copy directly. Set `\"none\"` for a repository where git worktrees are impractical.",
+      "description": "Choose how background sessions isolate their file edits. If you moved a session to the background with `←` or `/background`, that session edits files in place whatever this key says. Set `\"none\"` for a repository where git worktrees are impractical.",
       "description_source": "docs",
       "source_url": "https://code.claude.com/docs/en/settings-reference.md",
       "category": "settings"
@@ -12785,7 +12814,7 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "Check out the listed directories in each worktree through git sparse-checkout. Claude Code writes those directories plus root-level files to disk, which is faster in large monorepos; see Check out only the directories you need.",
+      "description": "Check out the listed directories through git sparse-checkout, in the git worktrees that the `--worktree` flag, the `EnterWorktree` tool, isolated subagents, and background sessions create. Claude Code writes those directories plus root-level files to disk, which is faster in large monorepos; see Check out only the directories you need.",
       "description_source": "docs",
       "source_url": "https://code.claude.com/docs/en/settings-reference.md",
       "category": "settings"
@@ -12798,7 +12827,7 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "Symlink directories from the main repository into each worktree so you don't duplicate large directories on disk.",
+      "description": "Symlink directories from the main repository into git worktrees that the `--worktree` flag, `EnterWorktree` tool, isolated subagents, and background sessions create, so you don't duplicate large directories on disk.",
       "description_source": "docs",
       "source_url": "https://code.claude.com/docs/en/settings-reference.md",
       "category": "settings"
@@ -12891,6 +12920,21 @@
       "provenance": "binary",
       "confidence": "high",
       "description": "Merges the provided settings into the flag settings layer, updating the active configuration.",
+      "description_source": "binary",
+      "source_url": null,
+      "category": "control-protocol",
+      "family": "control_request",
+      "direction": "host_to_cli"
+    },
+    {
+      "symbol": "ask_remote_control_permission",
+      "type": "control_message",
+      "first_seen": "2.1.348",
+      "removed_in": null,
+      "status": "active",
+      "provenance": "binary",
+      "confidence": "high",
+      "description": "@internal Puts a permission card that the host shows itself to Remote Control's clients too, as a can_use_tool request under one fixed tool name. Answered with the first deny, or allow from a checked device, of a client, or with cancel once the host withdraws it by control_cancel_request or sends another initialize. An error means that no client was asked; an older CLI answers an unknown-subtype error.",
       "description_source": "binary",
       "source_url": null,
       "category": "control-protocol",
@@ -13052,7 +13096,7 @@
       "status": "active",
       "provenance": "binary",
       "confidence": "high",
-      "description": "@internal Turns speech that the host recorded into text, with the service and the sign-in of /voice. A reply holds text (finished words), interim (the current guess, shown after text) and done, or a reason why not. The reply to stop holds all the words. A dictation ends after two minutes of audio, or after max_seconds, and is dropped with its words after 15 seconds with no request. Answered only for the program that started the CLI on the same machine, over its stdin; in a public build only for the VS Code extension. A flag can turn it off.",
+      "description": "@internal Turns speech that the host recorded into text, with the service and the sign-in of /voice. A reply holds text (finished words), interim (the current guess, shown after text) and done, or a reason why not. The reply to stop holds all the words. A dictation ends after two minutes of audio, or after max_seconds, and is dropped with its words after 15 seconds with no request. Answered only for the program that started the CLI on the same machine, over its stdin; in a public build only for the VS Code extension.",
       "description_source": "binary",
       "source_url": null,
       "category": "control-protocol",
@@ -16993,11 +17037,11 @@
       "first_seen": "2.0.77",
       "removed_in": null,
       "status": "active",
-      "provenance": "docs",
+      "provenance": "changelog",
       "confidence": "high",
       "description": "Set to `1` to keep the native terminal cursor visible and disable the inverted-text cursor indicator. Allows screen magnifiers like macOS Zoom to track cursor position",
       "description_source": "docs",
-      "source_url": "https://code.claude.com/docs/en/env-vars.md",
+      "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "claude-code"
     },
     {
@@ -17386,7 +17430,7 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "Set to `0` to stop the `Artifact` tool from reading and replying to comments on an artifact. Has no effect when `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` has turned artifacts off. Requires Claude Code v2.1.221 or later",
+      "description": "Set to `0` to stop Claude Code from watching for comments on an artifact, and the `Artifact` tool from reading and replying to them. Has no effect when `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` has turned artifacts off. Requires Claude Code v2.1.221 or later",
       "description_source": "docs",
       "source_url": "https://code.claude.com/docs/en/env-vars.md",
       "category": "claude-code"
@@ -19253,6 +19297,18 @@
       "category": "claude-code"
     },
     {
+      "symbol": "CLAUDE_CODE_DESKTOP_REQUEST_CARD",
+      "type": "env_var",
+      "first_seen": "2.1.348",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
       "symbol": "CLAUDE_CODE_DESKTOP_RESULT_FIRST",
       "type": "env_var",
       "first_seen": "2.1.327",
@@ -19598,7 +19654,7 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "Set to `1` to stop a background session's in-flight work when the supervisor stops, restarts, or updates that session's process, instead of handing it to the session's next process. That work is the session's running background shell commands, plus background subagents as of v2.1.198. Affects only that handoff: backgrounding a session with `←` or `/background` still carries in-flight background work over. Requires Claude Code v2.1.196 or later",
+      "description": "Set to `1` to stop the background shell commands started by a background session's process when the supervisor stops, restarts, or updates that process. By default, the commands carry over to the session's next process. Backgrounding a session with `←` or `/background` still carries in-flight background work over. Requires Claude Code v2.1.196 or later",
       "description_source": "docs",
       "source_url": "https://code.claude.com/docs/en/env-vars.md",
       "category": "claude-code"
@@ -21683,6 +21739,19 @@
       "category": "claude-code"
     },
     {
+      "symbol": "CLAUDE_CODE_EXPERIMENTAL_MCP_EVENTS",
+      "type": "env_var",
+      "first_seen": "2.1.345",
+      "removed_in": null,
+      "status": "active",
+      "provenance": "docs",
+      "confidence": "high",
+      "description": "Set to `1` to turn on MCP events. Ignored in project and local settings. Requires Claude Code v2.1.345 or later",
+      "description_source": "docs",
+      "source_url": "https://code.claude.com/docs/en/env-vars.md",
+      "category": "claude-code"
+    },
+    {
       "symbol": "CLAUDE_CODE_EXPERIMENTAL_OBSERVER_AGENTS",
       "type": "env_var",
       "first_seen": "2.1.200",
@@ -22649,6 +22718,30 @@
       "category": "claude-code"
     },
     {
+      "symbol": "CLAUDE_CODE_HOST_GATEWAY",
+      "type": "env_var",
+      "first_seen": "2.1.348",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
+      "symbol": "CLAUDE_CODE_HOST_GATEWAY_KEY_HELPER",
+      "type": "env_var",
+      "first_seen": "2.1.348",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
       "symbol": "CLAUDE_CODE_HOST_GATEWAY_LINEAGE",
       "type": "env_var",
       "first_seen": "2.1.281",
@@ -22676,6 +22769,18 @@
       "symbol": "CLAUDE_CODE_HOST_GUARDS_SETUP_TERMINAL",
       "type": "env_var",
       "first_seen": "2.1.339",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
+      "symbol": "CLAUDE_CODE_HOST_HOLDS_MODEL",
+      "type": "env_var",
+      "first_seen": "2.1.348",
       "removed_in": null,
       "status": "needs_review",
       "provenance": "binary",
@@ -23077,11 +23182,12 @@
       "type": "env_var",
       "first_seen": "2.1.346",
       "removed_in": null,
-      "status": "needs_review",
-      "provenance": "binary",
-      "confidence": "medium",
-      "description": "",
-      "source_url": null,
+      "status": "active",
+      "provenance": "docs",
+      "confidence": "high",
+      "description": "Set to `0` to hide image thumbnails in fullscreen rendering in Ghostty and Kitty, or `1` to show them. Requires Claude Code v2.1.346 or later",
+      "description_source": "docs",
+      "source_url": "https://code.claude.com/docs/en/env-vars.md",
       "category": "claude-code"
     },
     {
@@ -23553,11 +23659,12 @@
       "type": "env_var",
       "first_seen": "2.0.32",
       "removed_in": null,
-      "status": "needs_review",
-      "provenance": "binary",
-      "confidence": "medium",
-      "description": "",
-      "source_url": null,
+      "status": "active",
+      "provenance": "changelog",
+      "confidence": "high",
+      "description": "Maximum number of tool calls from one of Claude's replies that run at the same time. When unset, there is no cap. Requires Claude Code v2.1.348 or later",
+      "description_source": "docs",
+      "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "claude-code"
     },
     {
@@ -24129,11 +24236,12 @@
       "type": "env_var",
       "first_seen": "2.1.341",
       "removed_in": null,
-      "status": "needs_review",
-      "provenance": "binary",
-      "confidence": "medium",
-      "description": "",
-      "source_url": null,
+      "status": "active",
+      "provenance": "docs",
+      "confidence": "high",
+      "description": "Set to `0` to use the earlier painting code in the rewritten renderer that `CLAUDE_CODE_NEW_RENDERER` turns on, or `1` to use the rewritten painting code. Requires Claude Code v2.1.341 or later",
+      "description_source": "docs",
+      "source_url": "https://code.claude.com/docs/en/env-vars.md",
       "category": "claude-code"
     },
     {
@@ -24141,11 +24249,12 @@
       "type": "env_var",
       "first_seen": "2.1.326",
       "removed_in": null,
-      "status": "needs_review",
-      "provenance": "binary",
-      "confidence": "medium",
-      "description": "",
-      "source_url": null,
+      "status": "active",
+      "provenance": "docs",
+      "confidence": "high",
+      "description": "Set to `0` to opt out of the rewritten terminal renderer that is rolling out, for example to check whether it causes a display problem. Set to `1` to opt in. Requires Claude Code v2.1.326 or later",
+      "description_source": "docs",
+      "source_url": "https://code.claude.com/docs/en/env-vars.md",
       "category": "claude-code"
     },
     {
@@ -24153,11 +24262,12 @@
       "type": "env_var",
       "first_seen": "2.1.341",
       "removed_in": null,
-      "status": "needs_review",
-      "provenance": "binary",
-      "confidence": "medium",
-      "description": "",
-      "source_url": null,
+      "status": "active",
+      "provenance": "docs",
+      "confidence": "high",
+      "description": "Set to `0` to scroll the conversation in fullscreen rendering with the earlier code, or `1` to use the rewritten code. Requires Claude Code v2.1.341 or later",
+      "description_source": "docs",
+      "source_url": "https://code.claude.com/docs/en/env-vars.md",
       "category": "claude-code"
     },
     {
@@ -25210,6 +25320,18 @@
       "category": "claude-code"
     },
     {
+      "symbol": "CLAUDE_CODE_PROJECT_STEERS_GIT",
+      "type": "env_var",
+      "first_seen": "2.1.348",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
       "symbol": "CLAUDE_CODE_PROMPT_CACHE_TTL",
       "type": "env_var",
       "first_seen": "2.1.242",
@@ -25968,6 +26090,19 @@
       "category": "claude-code"
     },
     {
+      "symbol": "CLAUDE_CODE_RESTORE_CONFIG_FROM_BACKUP",
+      "type": "env_var",
+      "first_seen": "2.1.348",
+      "removed_in": null,
+      "status": "active",
+      "provenance": "changelog",
+      "confidence": "high",
+      "description": "Set to `1` to have `claude -p` restore a damaged `~/.claude.json` from a backup and keep running. Changes made since that backup are lost. Claude Code ignores this variable in a settings file's `env` block. Requires Claude Code v2.1.348 or later",
+      "description_source": "docs",
+      "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
+      "category": "claude-code"
+    },
+    {
       "symbol": "CLAUDE_CODE_RESTRICTED",
       "type": "env_var",
       "first_seen": "2.1.248",
@@ -26074,7 +26209,7 @@
       "status": "active",
       "provenance": "changelog",
       "confidence": "high",
-      "description": "Maximum age in milliseconds of the last transcript message for a session that ended mid-turn to continue automatically on resume. When the last message is older than this bound, Claude Code skips the `CLAUDE_CODE_RESUME_INTERRUPTED_TURN` automatic resume and its `CLAUDE_CODE_RESUME_PROMPT` continuation message, and the session starts idle so you continue explicitly. Unset or `0` sets no bound, except that some turns resume only within six hours of their last message, such as one that ended with an API error. A positive value bounds every turn, including those; a negative or non-numeric value applies a one-hour bound. Spawn scripts for long-running agents can set this so a restart against an old transcript doesn't re-run a stale prompt. Claude Code sets a one-hour bound itself when it restarts a crashed agent view session that inherited its conversation from an interactive session. Requires Claude Code v2.1.211 or later",
+      "description": "Maximum age in milliseconds of the last transcript message for `CLAUDE_CODE_RESUME_INTERRUPTED_TURN` to continue a turn on resume. Set it when scripts restart long-running agents, so Claude doesn't act on a stale prompt. When unset or `0`, most turns have no age limit, but a turn that ended in an API error has a six-hour limit. A negative or non-numeric value applies a one-hour limit. Requires Claude Code v2.1.211 or later",
       "description_source": "docs",
       "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "claude-code"
@@ -27024,7 +27159,7 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "Skip Azure authentication for Microsoft Foundry, for a proxy or gateway that injects its own `Authorization` header. Claude Code sends requests without an Azure credential and preserves the `Authorization` header you supply, for example through `ANTHROPIC_CUSTOM_HEADERS`. Ignored when `ANTHROPIC_FOUNDRY_API_KEY` or `ANTHROPIC_FOUNDRY_AUTH_TOKEN` is set. Before v2.1.203, this variable left the Microsoft Foundry client unable to send requests unless an API key was also set",
+      "description": "Skip Azure authentication for Microsoft Foundry, for a proxy or gateway that injects its own `Authorization` header. Claude Code sends requests without an Azure credential and preserves the `Authorization` header you supply, for example through `ANTHROPIC_CUSTOM_HEADERS`. Ignored when `ANTHROPIC_FOUNDRY_API_KEY` or `ANTHROPIC_FOUNDRY_AUTH_TOKEN` is set",
       "description_source": "docs",
       "source_url": "https://code.claude.com/docs/en/env-vars.md",
       "category": "claude-code"
@@ -29176,6 +29311,18 @@
       "category": "claude-code"
     },
     {
+      "symbol": "CLAUDE_DESKTOP_RESOLVING_ENVIRONMENT",
+      "type": "env_var",
+      "first_seen": "2.1.348",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
       "symbol": "CLAUDE_DISABLE_ADOPT",
       "type": "env_var",
       "first_seen": "2.1.195",
@@ -29208,7 +29355,7 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "Set to `1` to force-enable the byte-level streaming idle watchdog, or set to `0` to force-disable it. `0` also turns off the first-byte deadline on the connections where that deadline runs. When unset, the watchdog is enabled by default for direct Anthropic API and Claude Platform on AWS connections, and for streaming responses on gateway connections reached through `ANTHROPIC_BASE_URL` or `ANTHROPIC_AWS_BASE_URL`; before v2.1.222 it didn't run on those gateway connections, so the event-level watchdog could report a stall there even while keep-alive pings were arriving. For timeouts and how the timers interact, see Streaming idle watchdogs",
+      "description": "Set to `1` to force-enable the byte-level streaming idle watchdog, or set to `0` to force-disable it. `0` also turns off the first-byte deadline on the connections where that deadline runs. When unset, the watchdog is enabled by default for direct Anthropic API and Claude Platform on AWS connections, and for streaming responses on gateway connections reached through `ANTHROPIC_BASE_URL` or `ANTHROPIC_AWS_BASE_URL`",
       "description_source": "docs",
       "source_url": "https://code.claude.com/docs/en/env-vars.md",
       "category": "claude-code"
@@ -29234,7 +29381,7 @@
       "status": "active",
       "provenance": "changelog",
       "confidence": "high",
-      "description": "Set to `0` to force-disable the event-level streaming idle watchdog, or set to `1` to force-enable it. When unset, the watchdog is on by default for all providers. Before v2.1.196, the unset default was server-controlled on the direct Anthropic API and off on other providers. Configure the timeout with `CLAUDE_STREAM_IDLE_TIMEOUT_MS`; for the other stall timers that run alongside this one, see Streaming idle watchdogs",
+      "description": "Set to `0` to force-disable the event-level streaming idle watchdog, or set to `1` to force-enable it. When unset, the watchdog is on by default for all providers. Configure the timeout with `CLAUDE_STREAM_IDLE_TIMEOUT_MS`; for the other stall timers that run alongside this one, see Streaming idle watchdogs",
       "description_source": "docs",
       "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "claude-code"
@@ -29299,6 +29446,19 @@
       "description": "Added `CLAUDE_GATEWAY_IDP_CONNECT_BY_HOSTNAME=1` for Claude apps gateways: with `oidc.use_proxy: true`, sign-in requests hand the proxy an `https` IdP's hostname even with `NO_PROXY` set",
       "description_source": "changelog",
       "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
+      "category": "claude-code"
+    },
+    {
+      "symbol": "CLAUDE_GATEWAY_KEY_EXCHANGES",
+      "type": "env_var",
+      "first_seen": "2.1.348",
+      "removed_in": null,
+      "status": "active",
+      "provenance": "docs",
+      "confidence": "high",
+      "description": "On a Claude apps gateway host, a colon-separated list of TLS key exchanges the gateway offers when it connects out, preferred first, such as `X25519MLKEM768:P-384:P-256:X25519`. A server that accepts none of them refuses the connection, and an unknown name stops the gateway from starting. Postgres connections use the list only with `sslmode=verify-ca` or `sslmode=verify-full`. Requires Claude Code v2.1.348 or later",
+      "description_source": "docs",
+      "source_url": "https://code.claude.com/docs/en/env-vars.md",
       "category": "claude-code"
     },
     {
@@ -30604,7 +30764,7 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "Set to `1` to hide the `/doctor` setup checkup skill and its `/checkup` alias. Useful for managed deployments where users shouldn't run setup diagnostics from a session. The `claude doctor` terminal command still runs. Before v2.1.205, this variable hid the `/doctor` diagnostics screen command",
+      "description": "Set to `1` to hide the `/doctor` setup checkup skill and its `/checkup` alias. Useful for managed deployments where users shouldn't run setup diagnostics from a session. The `claude doctor` terminal command still runs",
       "description_source": "docs",
       "source_url": "https://code.claude.com/docs/en/env-vars.md",
       "category": "other"
@@ -31280,7 +31440,7 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "Seconds for which Claude Code uses a discovery-cache entry without refreshing it (default: 900). At a start where the entry is older than that, Claude Code still uses it but refreshes it in the background. Once the entry is older than `MCP_DISCOVERY_CACHE_MAX_STALE_S`, Claude Code discards it instead. Claude Code caps the value at `MCP_DISCOVERY_CACHE_MAX_STALE_S`, which is 4 hours by default. Before v2.1.238, Claude Code didn't cap the value",
+      "description": "Seconds for which Claude Code uses a discovery-cache entry without refreshing it (default: 900). At a start where the entry is older than that, Claude Code still uses it but refreshes it in the background. Once the entry is older than `MCP_DISCOVERY_CACHE_MAX_STALE_S`, Claude Code discards it instead. Claude Code caps the value at `MCP_DISCOVERY_CACHE_MAX_STALE_S`, which is 4 hours by default",
       "description_source": "docs",
       "source_url": "https://code.claude.com/docs/en/env-vars.md",
       "category": "other"
@@ -32252,6 +32412,45 @@
       "category": "other"
     },
     {
+      "symbol": "SELF_HOSTED_RUNNER_NESTED_MODEL_ACCESS",
+      "type": "env_var",
+      "first_seen": "2.1.327",
+      "removed_in": null,
+      "status": "active",
+      "provenance": "docs",
+      "confidence": "high",
+      "description": "Let commands in a session run `claude -p` and call the model as the session's owner. The calls can bill usage credits without asking, and they stay out of the session's record. To keep people's access apart, run their sessions as separate Unix users. When the runner doesn't open access for a session, it logs `nested model access NOT OPENED` with the reason. Requires Claude Code v2.1.327 or later.",
+      "description_source": "docs",
+      "source_url": "https://code.claude.com/docs/en/self-hosted-environments-reference.md",
+      "category": "other"
+    },
+    {
+      "symbol": "SELF_HOSTED_RUNNER_NESTED_MODEL_ALLOW",
+      "type": "env_var",
+      "first_seen": "2.1.327",
+      "removed_in": null,
+      "status": "active",
+      "provenance": "docs",
+      "confidence": "high",
+      "description": "Comma-separated model IDs that `--nested-model-access` forwards calls to. The runner checks each call's model against this list, not the host's `availableModels` setting. An ID ending in `*` matches a prefix. Repeatable, and required with `--nested-model-access`.",
+      "description_source": "docs",
+      "source_url": "https://code.claude.com/docs/en/self-hosted-environments-reference.md",
+      "category": "other"
+    },
+    {
+      "symbol": "SELF_HOSTED_RUNNER_NESTED_MODEL_CALL_BUDGET",
+      "type": "env_var",
+      "first_seen": "2.1.327",
+      "removed_in": null,
+      "status": "active",
+      "provenance": "docs",
+      "confidence": "high",
+      "description": "Maximum model calls per session through `--nested-model-access`. The limit counts calls and doesn't cap spend. The count restarts with the runner, and when the session moves to another runner.",
+      "description_source": "docs",
+      "source_url": "https://code.claude.com/docs/en/self-hosted-environments-reference.md",
+      "category": "other"
+    },
+    {
       "symbol": "SELF_HOSTED_RUNNER_POST_SESSION_HOOK_TIMEOUT_MS",
       "type": "env_var",
       "first_seen": "2.1.224",
@@ -32440,7 +32639,7 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "Seed persisted trust for each session's repository paths so repo-committed `permissions.allow` and `additionalDirectories` are honored. Set `false` to drop repo-committed permission grants and configure allow rules in the host config's `settings.json` instead; repository-committed `sandbox.*` settings still apply either way, which is why the repo-settings guard scans them regardless of this flag.",
+      "description": "Honor a repository's `permissions.allow` and `additionalDirectories`. Set `false` to ignore both, its hooks, `model`, and access-granting `sandbox.*` keys, such as `sandbox.network.allowedDomains`. Then put settings that sessions need in the host config directory's `settings.json`, with absolute paths in `additionalDirectories`. A wrapper script or runner `command` hook must pass on `CLAUDE_CODE_IGNORE_PERSISTED_TRUST`, or it can undo `false`. Ignoring hooks requires v2.1.319 or later. Ignoring `model` and those keys requires v2.1.339 or later.",
       "description_source": "docs",
       "source_url": "https://code.claude.com/docs/en/self-hosted-environments-reference.md",
       "category": "other"
