@@ -21,9 +21,10 @@ change instead. Check this file, not `schema-version.json`, to find out what is 
 ### Fixed
 
 - **Removed names that the changelog announced.** If nobody confirmed the removal of
-  a changelog record, the record stayed active. That happened to these three:
+  a changelog record, the record stayed active. That happened to these four:
   - `/design-login`, removed in 2.1.349
   - `--sandbox` and `--no-sandbox` of `claude remote-control`, removed in 2.1.300
+  - `CLAUDE_CODE_OPUS_4_6_FAST_MODE_OVERRIDE`, removed in 2.1.160
 
   Each one now has `removed_in` and is absent from the snapshots of its removal
   release and later. If the binary agrees with an announced removal, the removal now

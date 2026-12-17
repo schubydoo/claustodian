@@ -163,6 +163,18 @@ describe('find-removals main()', () => {
     expect(logSpy.mock.calls.map((c: unknown[]) => String(c[0]))).toEqual(['/legacy-cmd@2.1.92']);
   });
 
+  it('--names leaves out deprecations', async () => {
+    tmpDir = await mkdtemp(join(tmpdir(), 'claustodian-removals-'));
+    const clPath = join(tmpDir, 'CHANGELOG.md');
+    const dsPath = join(tmpDir, 'latest.json');
+    await writeFile(clPath, '# Changelog\n\n## 2.1.99\n\n- Deprecated `/legacy-cmd`\n', 'utf-8');
+    await writeFile(dsPath, DATASET, 'utf-8');
+    logSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
+
+    expect(await main(['--changelog', clPath, '--dataset', dsPath, '--names'])).toBe(0);
+    expect(logSpy.mock.calls.map((c: unknown[]) => String(c[0]))).toEqual(['']);
+  });
+
   it('--names prints an empty line when nothing is open', async () => {
     tmpDir = await mkdtemp(join(tmpdir(), 'claustodian-removals-'));
     const clPath = join(tmpDir, 'CHANGELOG.md');

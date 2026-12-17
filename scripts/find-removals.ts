@@ -11,7 +11,7 @@
  * listed. Confirm or decline each listed one in `scripts/removals.ts`. It only
  * reports — it never writes data.
  *
- * `--names` prints the open candidates on one line instead (`symbol@version`,
+ * `--names` prints the open removal candidates on one line instead (`symbol@version`,
  * space-separated, empty when none). The release bot withholds auto-merge on a
  * non-empty line (see check-auto-merge.ts).
  *
@@ -20,11 +20,12 @@
 import { readFile } from 'node:fs/promises';
 
 import { runCli, loadChangelog } from './lib.js';
+import { parseChangelog } from './scrape-changelog.js';
 import {
   CONFIRMED_DEPRECATIONS,
   CONFIRMED_REMOVALS,
-  extractRemovalCandidates,
   isDeclinedRemoval,
+  removalCandidatesFromBlocks,
 } from './removals.js';
 
 const DEFAULT_DATASET = 'data/latest.json';
@@ -71,7 +72,8 @@ export async function main(argv: string[]): Promise<number> {
   // (that removal isn't in CONFIRMED_REMOVALS yet), and vice-versa.
   const confirmedRemovals = new Set(CONFIRMED_REMOVALS.map((r) => r.symbol));
   const confirmedDeprecations = new Set(CONFIRMED_DEPRECATIONS.map((d) => d.symbol));
-  const candidates = extractRemovalCandidates(markdown).filter(
+  // The scrape's own parser, so this lists exactly the candidates the scrape sees.
+  const candidates = removalCandidatesFromBlocks(parseChangelog(markdown)).filter(
     (c) =>
       known.has(c.symbol) &&
       !(c.verb === 'Removed' ? confirmedRemovals : confirmedDeprecations).has(c.symbol) &&
@@ -79,7 +81,10 @@ export async function main(argv: string[]): Promise<number> {
   );
 
   if (options.names) {
-    console.log(candidates.map((c) => `${c.symbol}@${c.version}`).join(' '));
+    // Removals only: a deprecation has no decline list, so a "no" would block the
+    // bot for good, and a missed deprecation leaves the record present anyway.
+    const open = candidates.filter((c) => c.verb === 'Removed');
+    console.log(open.map((c) => `${c.symbol}@${c.version}`).join(' '));
     return 0;
   }
 

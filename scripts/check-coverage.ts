@@ -39,7 +39,7 @@ import { compareVersionsAsc, runCli, loadChangelog } from './lib.js';
 import {
   CONFIRMED_REMOVALS,
   changelogRemovals,
-  extractRemovalCandidates,
+  removalCandidatesFromBlocks,
   type ConfirmedRemoval,
 } from './removals.js';
 import {
@@ -215,7 +215,7 @@ export async function main(argv: string[]): Promise<number> {
     const binary = await loadBinaryObservations(options.binaryPath);
     assertBinaryObservations(binary, options.binaryPath);
     uncorroborated = uncorroboratedBy(docs, binary);
-    removals = changelogRemovals(extractRemovalCandidates(md), binary);
+    removals = changelogRemovals(removalCandidatesFromBlocks(parseChangelog(md)), binary);
   } catch (err) {
     console.error(
       `Failed to load changelog/dataset: ${err instanceof Error ? err.message : String(err)}`

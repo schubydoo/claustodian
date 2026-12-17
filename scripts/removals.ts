@@ -47,8 +47,12 @@ export interface ConfirmedRemoval {
  * `remote-control`, and from 2.1.300 passing either one exits with an error. The
  * binary lane cannot corroborate them: a hand-written argv loop parses them, and
  * the extractor does not read that loop. An announced removal that the binary DOES
- * corroborate needs no entry here (see corroboratedRemovals). Announced removals
- * that are not applied are in DECLINED_REMOVALS.
+ * corroborate needs no entry here (see corroboratedRemovals).
+ * `CLAUDE_CODE_OPUS_4_6_FAST_MODE_OVERRIDE` is announced at 2.1.160 ("Removed …; the
+ * environment variable is now a no-op"). The binary read it up to 2.1.211, so the two
+ * dates do not agree and the binary cannot corroborate it. As with `--sandbox`, the
+ * announcing release is the date. Announced removals that are not applied are in
+ * DECLINED_REMOVALS.
  */
 export const CONFIRMED_REMOVALS: readonly ConfirmedRemoval[] = [
   { type: 'command', symbol: '/vim', removed_in: '2.1.92' },
@@ -56,6 +60,7 @@ export const CONFIRMED_REMOVALS: readonly ConfirmedRemoval[] = [
   { type: 'command', symbol: '/less-permission-prompts', removed_in: '2.1.113' },
   { type: 'cli_flag', symbol: '--sandbox', removed_in: '2.1.300' },
   { type: 'cli_flag', symbol: '--no-sandbox', removed_in: '2.1.300' },
+  { type: 'env_var', symbol: 'CLAUDE_CODE_OPUS_4_6_FAST_MODE_OVERRIDE', removed_in: '2.1.160' },
 ];
 
 /** A changelog "Removed" bullet that a maintainer decided not to apply, and why. */
@@ -72,11 +77,6 @@ export interface DeclinedRemoval {
  * binary still carries the name and something still reads it.
  */
 export const DECLINED_REMOVALS: readonly DeclinedRemoval[] = [
-  {
-    symbol: 'CLAUDE_CODE_OPUS_4_6_FAST_MODE_OVERRIDE',
-    version: '2.1.160',
-    reason: 'a no-op stub that the binary still carries; it stays deprecated',
-  },
   {
     symbol: '/agents',
     version: '2.1.198',
@@ -143,7 +143,8 @@ export function corroboratedRemovals(
 
 /**
  * Every removal to apply: the confirmed list plus the corroborated candidates. The
- * scrape and the coverage gate both call this, so they agree on what was removed.
+ * scrape and the coverage gate both call this with candidates from parseChangelog,
+ * so they agree on what was removed.
  */
 export function changelogRemovals(
   candidates: readonly RemovalCandidate[],
@@ -195,11 +196,11 @@ export interface ConfirmedDeprecation {
  * it is discouraged, not gone — so it stays present in snapshots and its `status`
  * flips to `deprecated` at/after `deprecated_in` (handled per-version in
  * assembleSnapshots; see applyChangelogDeprecations). Both current entries are
- * verbatim "Deprecated `X`" changelog bullets. Whether either was later *removed*
- * is a separate, parked call (scratch/removal-judgment-calls.md): the no-op
- * `CLAUDE_CODE_OPUS_4_6_FAST_MODE_OVERRIDE` (changelog "Removed" at 2.1.160) and
- * `/output-style` (gone from the binary ~2.1.91) — a `removed_in` there would
- * compose with the deprecation (active → deprecated → absent).
+ * verbatim "Deprecated `X`" changelog bullets. A later removal composes with the
+ * deprecation (active → deprecated → absent): `CLAUDE_CODE_OPUS_4_6_FAST_MODE_OVERRIDE`
+ * is removed at 2.1.160 (CONFIRMED_REMOVALS). Whether `/output-style` (gone from the
+ * binary ~2.1.91) was later removed is a separate, parked call
+ * (scratch/removal-judgment-calls.md).
  */
 export const CONFIRMED_DEPRECATIONS: readonly ConfirmedDeprecation[] = [
   { type: 'command', symbol: '/output-style', deprecated_in: '2.1.73' },
