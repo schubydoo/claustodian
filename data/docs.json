@@ -186,7 +186,7 @@
     {
       "symbol": "--available",
       "type": "cli_flag",
-      "description": "Also list plugins your marketplaces offer that you haven't installed. Has no effect without `--json`",
+      "description": "Also list marketplace plugins that aren't installed, or are installed only for other projects. Has no effect without `--json`",
       "doc_min_version": null,
       "doc_page": "plugins/cli-reference"
     },
@@ -896,7 +896,7 @@
     {
       "symbol": "--mcp-config",
       "type": "cli_flag",
-      "description": "Load MCP servers from JSON files or strings (space-separated). When you pass this flag with `-p`, Claude Code waits for still-pending servers to connect before running the first turn, up to the `MCP_TIMEOUT` startup timeout, 30 seconds by default; a server with a cached tool list skips the wait and connects on first use. In a self-hosted environment, a shorter wait applies instead. The wait requires Claude Code v2.1.221 or later",
+      "description": "Load MCP servers from JSON files or strings (space-separated). When you pass this flag with `-p`, Claude Code waits for still-pending servers to connect before running the first turn, up to the `MCP_TIMEOUT` startup timeout, 30 seconds by default. A server with a cached tool list skips the wait. In a self-hosted environment, a shorter wait applies instead. The wait requires Claude Code v2.1.221 or later",
       "doc_min_version": null,
       "doc_page": "cli-reference"
     },
@@ -1688,7 +1688,7 @@
     {
       "symbol": "/btw",
       "type": "command",
-      "description": "Ask a side question about the current session without adding to the conversation. If you run `/btw` without a question, Claude Code shows your most recent side question so you can browse earlier answers; if you haven't asked one yet, Claude Code prints a usage line",
+      "description": "Ask a side question about the current session without adding to the conversation",
       "doc_min_version": null,
       "doc_page": "commands"
     },
@@ -1835,7 +1835,7 @@
     {
       "symbol": "/design-login",
       "type": "command",
-      "description": "Authorize design-system access for `/design-sync` with your claude.ai account. Sign in with `/design-login` whenever `/design-sync` or `/design consent` tells you to. This sign-in is for the standalone Claude Design site at claude.ai/design, which has closed. Claude can still ask for it while you sync to a design system that moved",
+      "description": "Removed in v2.1.349, because standalone Claude Design at claude.ai/design has closed. `/design-sync` no longer needs them. On earlier versions, run `/design-login` if `/design-sync` asks for it",
       "doc_min_version": null,
       "doc_page": "commands"
     },
@@ -2071,6 +2071,13 @@
       "doc_page": "commands"
     },
     {
+      "symbol": "/notifications",
+      "type": "command",
+      "description": "List this session's notifications, such as an expiring login or an MCP server that needs sign-in. Rolling out gradually, so check whether your `/` menu lists it. Requires Claude Code v2.1.348 or later",
+      "doc_min_version": "2.1.348",
+      "doc_page": "commands"
+    },
+    {
       "symbol": "/output-style",
       "type": "command",
       "description": "List output styles or switch to one, for example `/output-style concise`. See Change your output style. Requires Claude Code v2.1.269 or later",
@@ -2094,7 +2101,7 @@
     {
       "symbol": "/plan",
       "type": "command",
-      "description": "Have Claude write a plan before it starts the work, in plan mode or a sidebar. Pass an optional description to start with that task, for example `/plan fix the auth bug`",
+      "description": "Have Claude write a plan before it starts the work, in plan mode or a sidebar. Pass an optional description to start with that task, for example `/plan fix the auth bug`. To open the session's plan in the sidebar or your editor, run `/plan open` in a local terminal session. Opening the plan in your editor also turns on plan mode",
       "doc_min_version": null,
       "doc_page": "commands"
     },
@@ -2185,7 +2192,7 @@
     {
       "symbol": "/rename",
       "type": "command",
-      "description": "Rename the current session and show the name on the prompt bar. Without a name, auto-generates one from conversation history. Also available in non-interactive mode (`-p`). From every rename surface, including claude.ai and the desktop app, Claude Code replaces control and invisible characters in the new name with spaces and caps the name at 200 characters. If the name is empty once invisible characters are removed, Claude Code rejects it and shows `That name is empty once invisible characters are removed. Usage: /rename <name>`. The character replacement and length cap require Claude Code v2.1.221 or later",
+      "description": "Rename the current session and show the name on the prompt bar. Without a name, auto-generates one from conversation history. Also available in non-interactive mode (`-p`). Claude Code caps the name at 200 characters and replaces its control characters and most invisible characters with spaces. If that leaves the name empty, you see `That name is empty once invisible characters are removed. Usage: /rename <name>`",
       "doc_min_version": null,
       "doc_page": "commands"
     },
@@ -2276,7 +2283,7 @@
     {
       "symbol": "/ship",
       "type": "command",
-      "description": "**Skill.** Commit and push your work where `/ship` can, open a GitHub pull request for your branch if it has none, then review the change. Claude then watches the pull request in this session and pushes fixes for review feedback and failing checks. `/ship stop` ends the watch. See Get a pull request ready with `/ship`. If the command is missing, see Troubleshooting",
+      "description": "**Skill.** Commit and push your work where `/ship` can, open a GitHub, GitLab, Bitbucket, or Azure DevOps pull request if your branch has none, then review the change. Claude then watches the pull request in this session and pushes fixes for review feedback and failing checks. `/ship stop` ends the watch. See Get a pull request ready with `/ship`. If the command is missing, see Troubleshooting",
       "doc_min_version": null,
       "doc_page": "commands"
     },
@@ -2332,7 +2339,7 @@
     {
       "symbol": "/steward",
       "type": "command",
-      "description": "**Skill.** Watch your open GitHub pull request in this session and push fixes for review feedback and failing checks, without the review that `/ship` runs first. `/steward stop` ends the watch. See Watch without a review using `/steward`. If the command is missing, see Troubleshooting. Alias: `/ship:steward`",
+      "description": "**Skill.** Watch your open pull request on GitHub, GitLab, Bitbucket, or Azure DevOps in this session and push fixes for review feedback and failing checks. Skips the review that `/ship` runs first. `/steward stop` ends the watch. See Watch without a review using `/steward`. If the command is missing, see Troubleshooting. Alias: `/ship:steward`",
       "doc_min_version": null,
       "doc_page": "commands"
     },
@@ -2374,7 +2381,7 @@
     {
       "symbol": "/team-onboarding",
       "type": "command",
-      "description": "Generate a team onboarding guide from your Claude Code usage history. Claude analyzes your sessions, commands, and MCP server usage from the past 30 days. It produces a markdown guide a teammate can paste as a first message to get set up quickly. For claude.ai subscribers on Team and Enterprise plans, also returns a share link teammates can open directly in Claude Code",
+      "description": "Generate a team onboarding guide from your Claude Code usage history. Claude analyzes your sessions, commands, and MCP server usage from the past 30 days. It produces a markdown guide a teammate can paste as a first message to get set up quickly. For claude.ai subscribers on Team and Enterprise plans, it can also return a share link teammates can open directly in Claude Code",
       "doc_min_version": null,
       "doc_page": "commands"
     },
@@ -2876,7 +2883,7 @@
     {
       "symbol": "crossSessionInbound",
       "type": "config_key",
-      "description": "Choose what this session does with messages arriving from your other Claude Code sessions. When no value applies, Claude Code decides per message from the two sessions' permission-mode classes.",
+      "description": "Choose what this session does with messages arriving from your other Claude Code sessions.",
       "doc_min_version": null,
       "doc_page": "settings-reference"
     },
@@ -3972,6 +3979,14 @@
       "doc_page": "settings-reference"
     },
     {
+      "symbol": "showNotificationPreviews",
+      "type": "config_key",
+      "description": "Choose whether desktop notifications from your terminal preview the conversation. Previews are rolling out gradually. When the rollout reaches you, `/config` lists the **Show previews in local notifications** row. Requires Claude Code v2.1.348 or later.",
+      "doc_min_version": "2.1.348",
+      "doc_page": "settings-reference",
+      "category": "global-config"
+    },
+    {
       "symbol": "showThinkingSummaries",
       "type": "config_key",
       "description": "See summaries of Claude's extended thinking in interactive sessions. Set it if you want the full summaries when you expand thinking with `Ctrl+O`. When unset or `false`, the Anthropic API redacts thinking blocks and Claude Code shows a collapsed stub.",
@@ -4037,7 +4052,7 @@
     {
       "symbol": "spinnerTipsEnabled",
       "type": "config_key",
-      "description": "While Claude works, the spinner line rotates through short tips about Claude Code features, such as \"Use Plan Mode to prepare for a complex request before making changes. Press Shift+Tab twice to enable.\" Set this key to `false` to hide them. Appears in `/config` as **Show tips**.",
+      "description": "While Claude works, the spinner line rotates through short tips about Claude Code features, such as \"Use plan mode to prepare for a complex request before making changes.\" Set this key to `false` to hide them. Appears in `/config` as **Show tips**.",
       "doc_min_version": null,
       "doc_page": "settings-reference"
     },
@@ -4416,7 +4431,14 @@
     {
       "symbol": "ANTHROPIC_BETAS",
       "type": "env_var",
-      "description": "Comma-separated list of additional `anthropic-beta` header values to include in API requests. Claude Code already sends the beta headers it needs; use this to opt into an Anthropic API beta before Claude Code adds native support. Unlike the `--betas` flag, which requires API key authentication, this variable works with all auth methods including Claude.ai subscription",
+      "description": "Comma-separated list of additional `anthropic-beta` header values to include in API requests. Claude Code already sends the beta headers it needs; use this to opt into an Anthropic API beta before Claude Code adds native support. Unlike the `--betas` flag, which requires API key authentication, this variable also works with a claude.ai subscription",
+      "doc_min_version": null,
+      "doc_page": "env-vars"
+    },
+    {
+      "symbol": "ANTHROPIC_CONFIG_DIR",
+      "type": "env_var",
+      "description": "Override the path of the Anthropic configuration directory that contains your Anthropic profiles",
       "doc_min_version": null,
       "doc_page": "env-vars"
     },
@@ -4911,6 +4933,13 @@
       "doc_page": "env-vars"
     },
     {
+      "symbol": "CLAUDE_CODE_AUTO_BACKGROUND_TIMEOUT_MS",
+      "type": "env_var",
+      "description": "Milliseconds after which a foreground Bash or PowerShell command in the main conversation moves to the background, if that's sooner than the command's timeout. Unset by default. The minimum is `2000`",
+      "doc_min_version": null,
+      "doc_page": "env-vars"
+    },
+    {
       "symbol": "CLAUDE_CODE_AUTO_BACKGROUND_WORKER_CHECKIN_SECONDS",
       "type": "env_var",
       "description": "Removed in v2.1.283. Use `CLAUDE_CODE_WORKER_CHECKIN_SCHEDULE` instead",
@@ -5055,6 +5084,13 @@
       "type": "env_var",
       "description": "Override the debug log file path. Requires debug mode to be enabled separately via `--debug`, `/debug`, or the `DEBUG` environment variable. The `--debug-file` flag does both at once. Defaults to `~/.claude/debug/<session-id>.txt`",
       "doc_min_version": null,
+      "doc_page": "env-vars"
+    },
+    {
+      "symbol": "CLAUDE_CODE_DIM_BEHIND_DIALOGS",
+      "type": "env_var",
+      "description": "Set to `0` to keep the conversation at full brightness behind command dialogs such as `/model` in fullscreen rendering, or `1` to dim it unless `CLAUDE_CODE_ACCESSIBILITY` is `1`. Requires Claude Code v2.1.346 or later",
+      "doc_min_version": "2.1.346",
       "doc_page": "env-vars"
     },
     {
@@ -5219,6 +5255,13 @@
       "doc_page": "env-vars"
     },
     {
+      "symbol": "CLAUDE_CODE_DISABLE_EARLY_KEY_GUARD",
+      "type": "env_var",
+      "description": "When a mod's pane fills the terminal, a prompt that asks you a question over it ignores most keys until you pause typing, except in screen reader mode. Set to `1` to turn off that wait. Ignored in project and local settings. Requires Claude Code v2.1.334 or later",
+      "doc_min_version": "2.1.334",
+      "doc_page": "env-vars"
+    },
+    {
       "symbol": "CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS",
       "type": "env_var",
       "description": "Set to `1` to strip pre-release `anthropic-beta` request headers, the body fields that pair with them, and beta tool-schema fields such as `defer_loading` and `eager_input_streaming` from API requests. Use this when a proxy gateway rejects requests with an `Unexpected value(s)` error for the `anthropic-beta` header or an `Extra inputs are not permitted` error. Disable pre-release capabilities lists what the variable removes, including MCP tool search, and what Claude Code keeps sending",
@@ -5289,6 +5332,13 @@
       "doc_page": "env-vars"
     },
     {
+      "symbol": "CLAUDE_CODE_DISABLE_LOOPED_CROSS_CERT_DROP",
+      "type": "env_var",
+      "description": "Set to `1` to stop Claude Code from dropping system store cross-certificates that certify each other in a loop, for a server whose private CA needs one of them. Requires Claude Code v2.1.316 or later",
+      "doc_min_version": "2.1.316",
+      "doc_page": "env-vars"
+    },
+    {
       "symbol": "CLAUDE_CODE_DISABLE_MCP_TASK_BACKGROUND",
       "type": "env_var",
       "description": "Set to `1` so that Claude waits for the result of an MCP task in an interactive terminal session. While automatic backgrounding is on, it still moves the call to the background after two minutes by default. Requires Claude Code v2.1.304 or later",
@@ -5331,6 +5381,13 @@
       "doc_page": "env-vars"
     },
     {
+      "symbol": "CLAUDE_CODE_DISABLE_NESTED_SESSION_ID",
+      "type": "env_var",
+      "description": "Set to `1` in a self-hosted runner's environment so that a `claude -p` run started inside a session uses that session's ID and transcript instead of its own. Requires Claude Code v2.1.317 or later",
+      "doc_min_version": "2.1.317",
+      "doc_page": "env-vars"
+    },
+    {
       "symbol": "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC",
       "type": "env_var",
       "description": "Set to any non-empty value, such as `1`, to disable nonessential network traffic: auto-updates, telemetry, error reporting, the `/feedback` command, Claude-drafted feedback, release notes, the PR and MR status badge checks, and availability checks such as the fast mode check. It also stops the background runs of plugin `command` sources, which are local commands rather than network traffic, because they can trigger dependency installs. **Setting it to `0` or `false` still disables this traffic**, unlike most on/off variables; unset the variable to allow it again. Also disables feature-flag fetching, which makes Remote Control and the other features that need feature-flag fetching unavailable. Official plugin marketplace auto-install isn't covered; disable it with `CLAUDE_CODE_DISABLE_OFFICIAL_MARKETPLACE_AUTOINSTALL`. Doesn't affect gateway model discovery, which has its own opt-in",
@@ -5354,7 +5411,7 @@
     {
       "symbol": "CLAUDE_CODE_DISABLE_OFFICIAL_MARKETPLACE_AUTOINSTALL",
       "type": "env_var",
-      "description": "Set to `1` to disable automatic registration of the official plugin marketplace. Claude Code reads the variable when it is about to register the marketplace, usually during a machine's first interactive launch. If the variable is set at that point, Claude Code skips the registration permanently. Unsetting the variable later doesn't undo the skip. Run `claude plugin marketplace add anthropics/claude-plugins-official` to register the marketplace at any time",
+      "description": "Set to `1` to disable automatic registration of the official plugin marketplace. If an interactive session skipped the registration because the variable was set, Claude Code doesn't retry that step after you unset the variable. Run `claude plugin marketplace add anthropics/claude-plugins-official` to register the marketplace at any time",
       "doc_min_version": null,
       "doc_page": "env-vars"
     },
@@ -5676,7 +5733,7 @@
     {
       "symbol": "CLAUDE_CODE_FILE_READ_MAX_OUTPUT_TOKENS",
       "type": "env_var",
-      "description": "Override the default token limit for file reads, which is 25,000 tokens. Useful when you need to read larger files in full. A read that Claude makes with the `allow_large` parameter can go past this limit when the context window has room",
+      "description": "Override the default token limit for file reads, which is at least 25,000 tokens. Useful when you need to read larger files in full. A read that Claude makes with the `allow_large` parameter can go past this limit when the context window has room",
       "doc_min_version": null,
       "doc_page": "env-vars"
     },
@@ -5844,7 +5901,7 @@
     {
       "symbol": "CLAUDE_CODE_MAX_CONTEXT_TOKENS",
       "type": "env_var",
-      "description": "Override the context window size Claude Code assumes for the active model. As of v2.1.193, how it applies depends on how Claude Code resolves the model ID; see Correct the window for a gateway or custom model ID. Use this when routing to a model through `ANTHROPIC_BASE_URL` whose context window does not match the built-in size for its name",
+      "description": "Override the context window size Claude Code assumes for the active model. As of v2.1.193, how it applies depends on how Claude Code resolves the model ID; see Correct the window for a gateway or custom model ID",
       "doc_min_version": null,
       "doc_page": "env-vars"
     },
@@ -6117,7 +6174,7 @@
     {
       "symbol": "CLAUDE_CODE_PLUGIN_DIR_WATCH",
       "type": "env_var",
-      "description": "Controls whether a mod reloads when its code changes. By default, mods in skills directories reload in any session that takes more than one prompt, non-interactive included. Mods in `--plugin-dir` directories reload only in interactive terminal sessions. Set to `1` to reload them as skills-directory mods do, or `0` to turn reloading off everywhere. Requires Claude Code v2.1.287 or later",
+      "description": "Controls whether a mod reloads when its code changes. By default, mods in skills directories reload in sessions that take more than one prompt, non-interactive included. Mods in `--plugin-dir` directories reload only in interactive terminal sessions. Set to `1` to reload them as skills-directory mods do, or `0` to turn reloading off everywhere. Requires Claude Code v2.1.287 or later",
       "doc_min_version": "2.1.287",
       "doc_page": "env-vars"
     },
@@ -6306,7 +6363,7 @@
     {
       "symbol": "CLAUDE_CODE_RESUME_SHOWS_CUT_OFF_CALLS",
       "type": "env_var",
-      "description": "Set to `1` to keep interrupted tool calls, marked as cut off, in a turn that `CLAUDE_CODE_RESUME_INTERRUPTED_TURN` continues. When unset, those calls are dropped before the turn continues. Some calls stay dropped, such as calls to subagents, skills, workflows, and tools that wait on a person. For the VS Code chat panel, see Continue conversations after a reload. Requires Claude Code v2.1.309 or later",
+      "description": "Set to `1` to keep interrupted tool calls, marked as cut off, in a turn that `CLAUDE_CODE_RESUME_INTERRUPTED_TURN` continues. When unset, those calls can be dropped before the turn continues. With `1`, some calls can still be dropped, such as calls to subagents, skills, workflows, and tools that wait on a person. For the VS Code chat panel, see Continue conversations after a reload. Requires Claude Code v2.1.309 or later",
       "doc_min_version": "2.1.309",
       "doc_page": "env-vars"
     },
@@ -6399,6 +6456,13 @@
       "type": "env_var",
       "description": "Command prefix that wraps shell commands Claude Code spawns: Bash tool calls, hook commands, status line commands, and stdio MCP server startup commands. PowerShell hooks and exec-form hooks run without the prefix. Useful for logging or auditing. Setting a bare executable path such as `/path/to/logger.sh` runs each command as `/path/to/logger.sh '<command>'`. The wrapper receives the command line as a single shell-quoted argument in `$1`, so the wrapper must re-evaluate `$1` with a shell, for example `exec bash -c \"$1\"`. Treating `$1` as a bare executable path breaks stdio MCP servers that pass arguments such as `npx -y <package>`. For Bash tool calls, `$1` contains the full shell invocation Claude Code assembles, including environment setup, not only the command Claude ran",
       "doc_min_version": null,
+      "doc_page": "env-vars"
+    },
+    {
+      "symbol": "CLAUDE_CODE_SHOW_HIDDEN_CHARACTERS",
+      "type": "env_var",
+      "description": "Set to `1` to show invisible characters in Claude's replies and command output as codes such as `<U+200B>`, or `0` to leave them invisible. Requires Claude Code v2.1.326 or later",
+      "doc_min_version": "2.1.326",
       "doc_page": "env-vars"
     },
     {
@@ -6572,7 +6636,7 @@
     {
       "symbol": "CLAUDE_CODE_SYNC_SKILLS",
       "type": "env_var",
-      "description": "Set to `1` to make Claude Code download the skills enabled for your claude.ai account. In non-interactive mode with the `-p` flag, Claude Code also waits up to `CLAUDE_CODE_SYNC_SKILLS_WAIT_TIMEOUT_MS` for the list of skills before it runs the first query. Requires claude.ai authentication. Terminal sessions where you sign in with your claude.ai account sync these skills without this variable. In an interactive session, the variable requires v2.1.323 or later",
+      "description": "Set to `1` to make Claude Code download the skills enabled for your claude.ai account. A `-p` run on a machine that hasn't synced skills before also waits up to `CLAUDE_CODE_SYNC_SKILLS_WAIT_TIMEOUT_MS` for the skill list. Requires claude.ai authentication. Terminal sessions where you sign in with your claude.ai account sync these skills without this variable. In an interactive session, the variable requires v2.1.323 or later",
       "doc_min_version": null,
       "doc_page": "env-vars"
     },
@@ -6586,7 +6650,7 @@
     {
       "symbol": "CLAUDE_CODE_SYNC_SKILLS_WAIT_TIMEOUT_MS",
       "type": "env_var",
-      "description": "Timeout in milliseconds for the first query to wait for the initial skill list when `CLAUDE_CODE_SYNC_SKILLS` is set (default: 5000). When exceeded, the first query runs with whichever skills have arrived. The downloads finish in the background either way, and Claude waits for a skill's download when it invokes that skill",
+      "description": "Timeout in milliseconds for the skill list wait that `CLAUDE_CODE_SYNC_SKILLS` describes (default: 5000). When exceeded, the first query runs with whichever skills have arrived",
       "doc_min_version": null,
       "doc_page": "env-vars"
     },
@@ -6707,6 +6771,13 @@
       "type": "env_var",
       "description": "On Linux and WSL, set to a whole number of GiB such as `4` to have Claude Code warn Claude when available memory falls below that amount. The warning is a system reminder saying how much is available. The reminder is off when the variable is unset, `0`, or not plain digits. Set it in the environment that launches Claude Code, since Claude Code ignores a copy delivered through a settings `env` block. Requires Claude Code v2.1.304 or later",
       "doc_min_version": "2.1.304",
+      "doc_page": "env-vars"
+    },
+    {
+      "symbol": "CLAUDE_CODE_WEB_SEARCH_MODEL",
+      "type": "env_var",
+      "description": "Model that runs WebSearch searches and summarizes the results in local sessions: an alias such as `sonnet`, a full model ID, or `inherit` for the model that requested the search. Claude Code ignores a model that `availableModels` blocks. Requires Claude Code v2.1.349 or later",
+      "doc_min_version": "2.1.349",
       "doc_page": "env-vars"
     },
     {
@@ -7391,7 +7462,7 @@
     {
       "symbol": "MCP_DISCOVERY_CACHE",
       "type": "env_var",
-      "description": "Turns the MCP discovery cache on or off. With the cache on, a remote HTTP or SSE server you've used before can show the `cached` status, and Claude Code connects it on its first tool call instead of at startup. The cache is off by default unless a gradual rollout has enabled it for your account. Set to `1` to turn it on, or `0` to keep it off even when the rollout has enabled it. Before v2.1.238, the cache was on by default. The `cached` status requires Claude Code v2.1.221 or later",
+      "description": "Turns the MCP discovery cache on or off. With the cache on, a remote HTTP or SSE server you've used before can show the `cached` status. The cache is off by default unless a gradual rollout has enabled it for your account. Set to `1` to turn it on, or `0` to keep it off. The `cached` status requires Claude Code v2.1.221 or later",
       "doc_min_version": null,
       "doc_page": "env-vars"
     },
@@ -7601,7 +7672,7 @@
     {
       "symbol": "OTEL_LOG_TOOL_DETAILS",
       "type": "env_var",
-      "description": "Set to `1` to include tool input arguments; MCP server names; user-authored workflow names; raw error strings on tool failures; the refusal `category` on `api_refusal` events; real agent, skill, plugin, and MCP server names on cost and token metrics; and other tool details in OpenTelemetry metrics, traces, and logs. Disabled by default to protect PII. Set it in your shell, user settings, or managed settings. Ignored in project and local settings, apart from the off values that section describes. See Monitoring",
+      "description": "Set to `1` to include tool input arguments, MCP server names, user-authored workflow names, and raw tool error strings in OpenTelemetry traces and logs. Some span attributes, such as `tool_name`, carry MCP server and tool names either way. See other details it adds. Set to `0` to hide third-party plugin and skill names that can appear when unset. Ignored in project and local settings, except off values.",
       "doc_min_version": null,
       "doc_page": "env-vars"
     },
@@ -8931,7 +9002,7 @@
     {
       "symbol": "vcs.diff",
       "type": "mod_event",
-      "description": "Fires when a mod asks what changed in a working copy, as `/diff` does where `vcs.detect` names a system other than Git; match it on `vcs`.",
+      "description": "Fires when a mod asks what changed in a working copy, as `/diff` does of any but the Git repository the session started in; match it on `vcs`.",
       "doc_min_version": null,
       "doc_page": "mods/types/claude-code.d.ts"
     },

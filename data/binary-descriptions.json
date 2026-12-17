@@ -1121,6 +1121,12 @@
         "description": "Sent by a host on a spare that names a --project-config-root. This build keeps that checkout's own MCP servers, the plugins made from its .claude/skills folders or enabled from a marketplace its settings declare, its main agent's servers, every stdio server, the settings hook handlers for session and tool events, and the credential helpers its settings name waiting until the claim. An older build that would not exits on this unknown option instead of starting. Changes nothing else (SDK-internal; requires --await-claim)"
       }
     ],
+    "cli_flag:--hooks": [
+      {
+        "from": "2.1.349",
+        "description": "Say why a session here would not run each plugin's hooks (requires --json)"
+      }
+    ],
     "cli_flag:--host": [
       {
         "from": "2.1.64",
@@ -4245,6 +4251,10 @@
       {
         "from": "2.1.327",
         "description": "@internal Read from the flag settings only, in Claude Desktop's Code tab: true lets a conversation compact at twice what is still in each request after a summary (system prompt, tools, instruction files), where that is above its auto-compact threshold."
+      },
+      {
+        "from": "2.1.349",
+        "description": "@internal Deprecated and ignored. Claude Desktop may still send it."
       }
     ],
     "config_key:autoCompactWindow": [
@@ -4339,6 +4349,10 @@
       {
         "from": "2.1.136",
         "description": "Rules for the auto mode classifier SOFT BLOCK section — destructive/irreversible actions that user intent can clear. Include the literal string \"$defaults\" to inherit the built-in rules at that position."
+      },
+      {
+        "from": "2.1.349",
+        "description": "Rules for the auto mode classifier SOFT BLOCK section — destructive/irreversible actions that user intent can clear. Include the literal string \"$defaults\" to inherit the built-in rules at that position. With permissions.blockReadsOutsideWorkingDirectories on, the classifier may decide the shell commands that setting asks about, and Claude Code then adds a rule about them here."
       }
     ],
     "config_key:autoScrollEnabled": [
@@ -4545,6 +4559,10 @@
       {
         "from": "2.1.224",
         "description": "Inbound cross-session peer messages (SendMessage from your other sessions): 'accept' delivers them, 'hold' parks them for your review without letting Claude act, 'refuse' opts this session out. An explicit value always wins. Unset (mode parity): a message auto-delivers only when the sending session's permission-mode class matches yours (bypass↔bypass or prompting↔prompting); a mismatched sender's message is held for your approval; a sender that asserts no class is held only while this session bypasses permission prompts."
+      },
+      {
+        "from": "2.1.349",
+        "description": "Inbound cross-session peer messages (SendMessage from your other sessions): 'accept' delivers them, 'hold' parks them for your review without letting Claude act, 'refuse' opts this session out. An explicit value always wins. Unset (mode parity): a message auto-delivers only when the sending session's permission-mode class matches yours (bypass↔bypass or prompting↔prompting); a mismatched sender's message is held for your approval; a sender that asserts no class is held only while this session bypasses permission prompts. Unset in an Agent SDK session that has CLAUDE_CONFIG_DIR set and loads no user settings: messages from sessions of another config directory are refused."
       }
     ],
     "config_key:customHeadersHelper": [
@@ -5343,6 +5361,10 @@
       {
         "from": "2.1.315",
         "description": "For the program that starts Claude Code: read only from --settings and from settings that program sends while the session runs; ignored in user, project, local and managed settings. Absolute paths, each a folder with all below it or one file, that blockReadsOutsideWorkingDirectories lets through beside the working directories. It allows nothing: an allow rule, the permission mode or the user still decides each read, as with that setting off, and a shell command that hands such a path to a program is still asked about unless a Read allow rule covers it. The paths do not become working directories, so blockWritesOutsideWorkingDirectories refuses writes to them, and they are not told to MCP servers or to the model. Each path counts as written: a link in it is not followed and a pattern is not expanded, so list every spelling that a read may arrive by. Ignored: an entry that starts with ~, has a \"..\" segment or has white space at either end (as written or once normalized), a relative or network path, and the root of a filesystem. Does not change what sandboxed commands may read (sandbox.filesystem.allowRead does)."
+      },
+      {
+        "from": "2.1.349",
+        "description": "For the program that starts Claude Code: read only from --settings and from settings that program sends while the session runs; ignored in user, project, local and managed settings. Absolute paths, each a folder with all below it or one file, that blockReadsOutsideWorkingDirectories lets through beside the working directories. It allows nothing: an allow rule, the permission mode or the user still decides each read, as with that setting off, and a shell command that hands such a path to a program is still asked about (in auto mode, the classifier may decide instead) unless a Read allow rule covers it. The paths do not become working directories, so blockWritesOutsideWorkingDirectories refuses writes to them, and they are not told to MCP servers or to the model. Each path counts as written: a link in it is not followed and a pattern is not expanded, so list every spelling that a read may arrive by. Ignored: an entry that starts with ~, has a \"..\" segment or has white space at either end (as written or once normalized), a relative or network path, and the root of a filesystem. Does not change what sandboxed commands may read (sandbox.filesystem.allowRead does)."
       }
     ],
     "config_key:permissions.blockReadsOutsideWorkingDirectories": [
