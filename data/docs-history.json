@@ -227,6 +227,10 @@
       {
         "from": "2.1.282",
         "description": "Also list plugins your marketplaces offer that you haven't installed. Has no effect without `--json`"
+      },
+      {
+        "from": "2.1.351",
+        "description": "Also list marketplace plugins that aren't installed, or are installed only for other projects. Has no effect without `--json`"
       }
     ],
     "cli_flag:--ax-screen-reader": [
@@ -1019,6 +1023,10 @@
       {
         "from": "2.1.296",
         "description": "Load MCP servers from JSON files or strings (space-separated). When you pass this flag with `-p`, Claude Code waits for still-pending servers to connect before running the first turn, up to the `MCP_TIMEOUT` startup timeout, 30 seconds by default; a server with a cached tool list skips the wait and connects on first use. In a self-hosted environment, a shorter wait applies instead. The wait requires Claude Code v2.1.221 or later"
+      },
+      {
+        "from": "2.1.351",
+        "description": "Load MCP servers from JSON files or strings (space-separated). When you pass this flag with `-p`, Claude Code waits for still-pending servers to connect before running the first turn, up to the `MCP_TIMEOUT` startup timeout, 30 seconds by default. A server with a cached tool list skips the wait. In a self-hosted environment, a shorter wait applies instead. The wait requires Claude Code v2.1.221 or later"
       }
     ],
     "cli_flag:--message": [
@@ -1973,6 +1981,10 @@
       {
         "from": "2.1.304",
         "description": "Ask a side question about the current session without adding to the conversation. If you run `/btw` without a question, Claude Code shows your most recent side question so you can browse earlier answers; if you haven't asked one yet, Claude Code prints a usage line"
+      },
+      {
+        "from": "2.1.351",
+        "description": "Ask a side question about the current session without adding to the conversation"
       }
     ],
     "command:/buddy": [
@@ -2261,6 +2273,10 @@
       {
         "from": "2.1.347",
         "description": "Authorize design-system access for `/design-sync` with your claude.ai account. Sign in with `/design-login` whenever `/design-sync` or `/design consent` tells you to. This sign-in is for the standalone Claude Design site at claude.ai/design, which has closed. Claude can still ask for it while you sync to a design system that moved"
+      },
+      {
+        "from": "2.1.351",
+        "description": "Removed in v2.1.349, because standalone Claude Design at claude.ai/design has closed. `/design-sync` no longer needs them. On earlier versions, run `/design-login` if `/design-sync` asks for it"
       }
     ],
     "command:/design-sync": [
@@ -2735,6 +2751,12 @@
         "description": "**Skill.** Make a new animation from your brief as a Claude Motion artifact, for example `/motion an explainer of how our deploy pipeline works`. Available in local sessions in the Desktop app and in Anthropic-hosted cloud sessions, not in the terminal or IDE extensions. Requires Claude Code v2.1.323 or later and a Team or Enterprise account where the Motion template is available"
       }
     ],
+    "command:/notifications": [
+      {
+        "from": "2.1.351",
+        "description": "List this session's notifications, such as an expiring login or an MCP server that needs sign-in. Rolling out gradually, so check whether your `/` menu lists it. Requires Claude Code v2.1.348 or later"
+      }
+    ],
     "command:/output-style": [
       {
         "from": "2.1.276",
@@ -2777,6 +2799,10 @@
       {
         "from": "2.1.348",
         "description": "Have Claude write a plan before it starts the work, in plan mode or a sidebar. Pass an optional description to start with that task, for example `/plan fix the auth bug`"
+      },
+      {
+        "from": "2.1.351",
+        "description": "Have Claude write a plan before it starts the work, in plan mode or a sidebar. Pass an optional description to start with that task, for example `/plan fix the auth bug`. To open the session's plan in the sidebar or your editor, run `/plan open` in a local terminal session. Opening the plan in your editor also turns on plan mode"
       }
     ],
     "command:/plugin": [
@@ -2937,6 +2963,10 @@
       {
         "from": "2.1.299",
         "description": "Rename the current session and show the name on the prompt bar. Without a name, auto-generates one from conversation history. Also available in non-interactive mode (`-p`). From every rename surface, including claude.ai and the desktop app, Claude Code replaces control and invisible characters in the new name with spaces and caps the name at 200 characters. If the name is empty once invisible characters are removed, Claude Code rejects it and shows `That name is empty once invisible characters are removed. Usage: /rename <name>`. The character replacement and length cap require Claude Code v2.1.221 or later"
+      },
+      {
+        "from": "2.1.351",
+        "description": "Rename the current session and show the name on the prompt bar. Without a name, auto-generates one from conversation history. Also available in non-interactive mode (`-p`). Claude Code caps the name at 200 characters and replaces its control characters and most invisible characters with spaces. If that leaves the name empty, you see `That name is empty once invisible characters are removed. Usage: /rename <name>`"
       }
     ],
     "command:/restart": [
@@ -3115,6 +3145,10 @@
       {
         "from": "2.1.332",
         "description": "**Skill.** Commit and push your work where `/ship` can, open a GitHub pull request for your branch if it has none, then review the change. Claude then watches the pull request in this session and pushes fixes for review feedback and failing checks. `/ship stop` ends the watch. See Get a pull request ready with `/ship`. If the command is missing, see Troubleshooting"
+      },
+      {
+        "from": "2.1.351",
+        "description": "**Skill.** Commit and push your work where `/ship` can, open a GitHub, GitLab, Bitbucket, or Azure DevOps pull request if your branch has none, then review the change. Claude then watches the pull request in this session and pushes fixes for review feedback and failing checks. `/ship stop` ends the watch. See Get a pull request ready with `/ship`. If the command is missing, see Troubleshooting"
       }
     ],
     "command:/simplify": [
@@ -3197,6 +3231,10 @@
       {
         "from": "2.1.331",
         "description": "**Skill.** Watch your open GitHub pull request in this session and push fixes for review feedback and failing checks, without the review that `/ship` runs first. `/steward stop` ends the watch. See Watch without a review using `/steward`. If the command is missing, see Troubleshooting. Alias: `/ship:steward`"
+      },
+      {
+        "from": "2.1.351",
+        "description": "**Skill.** Watch your open pull request on GitHub, GitLab, Bitbucket, or Azure DevOps in this session and push fixes for review feedback and failing checks. Skips the review that `/ship` runs first. `/steward stop` ends the watch. See Watch without a review using `/steward`. If the command is missing, see Troubleshooting. Alias: `/ship:steward`"
       }
     ],
     "command:/stickers": [
@@ -3257,6 +3295,10 @@
       {
         "from": "2.1.304",
         "description": "Generate a team onboarding guide from your Claude Code usage history. Claude analyzes your sessions, commands, and MCP server usage from the past 30 days. It produces a markdown guide a teammate can paste as a first message to get set up quickly. For claude.ai subscribers on Team and Enterprise plans, also returns a share link teammates can open directly in Claude Code"
+      },
+      {
+        "from": "2.1.351",
+        "description": "Generate a team onboarding guide from your Claude Code usage history. Claude analyzes your sessions, commands, and MCP server usage from the past 30 days. It produces a markdown guide a teammate can paste as a first message to get set up quickly. For claude.ai subscribers on Team and Enterprise plans, it can also return a share link teammates can open directly in Claude Code"
       }
     ],
     "command:/teleport": [
@@ -4107,6 +4149,10 @@
       {
         "from": "2.1.322",
         "description": "Choose what this session does with messages arriving from your other Claude Code sessions. When no value applies, Claude Code decides per message from the two sessions' permission-mode classes."
+      },
+      {
+        "from": "2.1.351",
+        "description": "Choose what this session does with messages arriving from your other Claude Code sessions."
       }
     ],
     "config_key:customHeadersHelper": [
@@ -6137,6 +6183,12 @@
         "description": "When Claude finishes a plan in plan mode, it shows an approval menu. Planning can use a lot of context, so this key adds a first option to that menu, **Yes, clear context and …**, that approves the plan, clears the conversation context, and starts implementing from the plan alone. The rest of the label names the permission mode the session continues in, and shows how much of your context the planning used."
       }
     ],
+    "config_key:showNotificationPreviews": [
+      {
+        "from": "2.1.351",
+        "description": "Choose whether desktop notifications from your terminal preview the conversation. Previews are rolling out gradually. When the rollout reaches you, `/config` lists the **Show previews in local notifications** row. Requires Claude Code v2.1.348 or later."
+      }
+    ],
     "config_key:showThinkingSummaries": [
       {
         "from": "2.1.226",
@@ -6243,6 +6295,10 @@
       {
         "from": "2.1.239",
         "description": "While Claude works, the spinner line rotates through short tips about Claude Code features, such as \"Use Plan Mode to prepare for a complex request before making changes. Press Shift+Tab twice to enable.\" Set this key to `false` to hide them. Appears in `/config` as **Show tips**."
+      },
+      {
+        "from": "2.1.351",
+        "description": "While Claude works, the spinner line rotates through short tips about Claude Code features, such as \"Use plan mode to prepare for a complex request before making changes.\" Set this key to `false` to hide them. Appears in `/config` as **Show tips**."
       }
     ],
     "config_key:spinnerTipsOverride": [
@@ -6885,6 +6941,16 @@
       {
         "from": "2.1.201",
         "description": "Comma-separated list of additional `anthropic-beta` header values to include in API requests. Claude Code already sends the beta headers it needs; use this to opt into an Anthropic API beta before Claude Code adds native support. Unlike the `--betas` flag, which requires API key authentication, this variable works with all auth methods including Claude.ai subscription"
+      },
+      {
+        "from": "2.1.351",
+        "description": "Comma-separated list of additional `anthropic-beta` header values to include in API requests. Claude Code already sends the beta headers it needs; use this to opt into an Anthropic API beta before Claude Code adds native support. Unlike the `--betas` flag, which requires API key authentication, this variable also works with a claude.ai subscription"
+      }
+    ],
+    "env_var:ANTHROPIC_CONFIG_DIR": [
+      {
+        "from": "2.1.351",
+        "description": "Override the path of the Anthropic configuration directory that contains your Anthropic profiles"
       }
     ],
     "env_var:ANTHROPIC_CUSTOM_HEADERS": [
@@ -7647,6 +7713,12 @@
         "description": "Automount root folders for Claude Code to skip when it looks in the folders above your working directory for files such as `CLAUDE.md`, skills, and `.mcp.json`. Set it when those lookups wait on your automounter. Separate multiple paths with `:` on Unix or `;` on Windows, and give each as an absolute path with no symlink in it. Requires Claude Code v2.1.323 or later"
       }
     ],
+    "env_var:CLAUDE_CODE_AUTO_BACKGROUND_TIMEOUT_MS": [
+      {
+        "from": "2.1.351",
+        "description": "Milliseconds after which a foreground Bash or PowerShell command in the main conversation moves to the background, if that's sooner than the command's timeout. Unset by default. The minimum is `2000`"
+      }
+    ],
     "env_var:CLAUDE_CODE_AUTO_BACKGROUND_WORKER_CHECKIN_SECONDS": [
       {
         "from": "2.1.251",
@@ -7825,6 +7897,12 @@
       {
         "from": "2.1.201",
         "description": "Minimum log level written to the debug log file. Values: `verbose`, `debug` (default), `info`, `warn`, `error`. Set to `verbose` to include high-volume diagnostics like full status line command output, or raise to `error` to reduce noise"
+      }
+    ],
+    "env_var:CLAUDE_CODE_DIM_BEHIND_DIALOGS": [
+      {
+        "from": "2.1.351",
+        "description": "Set to `0` to keep the conversation at full brightness behind command dialogs such as `/model` in fullscreen rendering, or `1` to dim it unless `CLAUDE_CODE_ACCESSIBILITY` is `1`. Requires Claude Code v2.1.346 or later"
       }
     ],
     "env_var:CLAUDE_CODE_DISABLE_1M_CONTEXT": [
@@ -8091,6 +8169,12 @@
         "description": "Set to `1` to skip a deferred tool call when you resume or continue with `-p`. Claude can still repeat the call. Ignored in a settings `env` block. Requires Claude Code v2.1.328 or later"
       }
     ],
+    "env_var:CLAUDE_CODE_DISABLE_EARLY_KEY_GUARD": [
+      {
+        "from": "2.1.351",
+        "description": "When a mod's pane fills the terminal, a prompt that asks you a question over it ignores most keys until you pause typing, except in screen reader mode. Set to `1` to turn off that wait. Ignored in project and local settings. Requires Claude Code v2.1.334 or later"
+      }
+    ],
     "env_var:CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS": [
       {
         "from": "2.1.201",
@@ -8179,6 +8263,12 @@
         "description": "Set to `1` to prevent automatic remapping of Opus 4 and Opus 4.1 to the current Opus version on the Anthropic API. The remap doesn't run on Amazon Bedrock, Google Cloud's Agent Platform, or Microsoft Foundry"
       }
     ],
+    "env_var:CLAUDE_CODE_DISABLE_LOOPED_CROSS_CERT_DROP": [
+      {
+        "from": "2.1.351",
+        "description": "Set to `1` to stop Claude Code from dropping system store cross-certificates that certify each other in a loop, for a server whose private CA needs one of them. Requires Claude Code v2.1.316 or later"
+      }
+    ],
     "env_var:CLAUDE_CODE_DISABLE_MCP_TASK_BACKGROUND": [
       {
         "from": "2.1.310",
@@ -8217,6 +8307,12 @@
       {
         "from": "2.1.233",
         "description": "Set to `1` to stop Claude Code from re-reading the mTLS client certificate and key when an API request fails with a connection-level error, such as a connection reset or a TLS handshake error. With the reload disabled, Claude Code loads rotated files only when it next applies settings or at the next startup. Requires Claude Code v2.1.232 or later"
+      }
+    ],
+    "env_var:CLAUDE_CODE_DISABLE_NESTED_SESSION_ID": [
+      {
+        "from": "2.1.351",
+        "description": "Set to `1` in a self-hosted runner's environment so that a `claude -p` run started inside a session uses that session's ID and transcript instead of its own. Requires Claude Code v2.1.317 or later"
       }
     ],
     "env_var:CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": [
@@ -8289,6 +8385,10 @@
       {
         "from": "2.1.220",
         "description": "Set to `1` to disable automatic registration of the official plugin marketplace. Claude Code reads the variable when it is about to register the marketplace, usually during a machine's first interactive launch. If the variable is set at that point, Claude Code skips the registration permanently. Unsetting the variable later doesn't undo the skip. Run `claude plugin marketplace add anthropics/claude-plugins-official` to register the marketplace at any time"
+      },
+      {
+        "from": "2.1.351",
+        "description": "Set to `1` to disable automatic registration of the official plugin marketplace. If an interactive session skipped the registration because the variable was set, Claude Code doesn't retry that step after you unset the variable. Run `claude plugin marketplace add anthropics/claude-plugins-official` to register the marketplace at any time"
       }
     ],
     "env_var:CLAUDE_CODE_DISABLE_PERMISSION_PROMPT_NOTIFY_HOOKS": [
@@ -8691,6 +8791,10 @@
       {
         "from": "2.1.296",
         "description": "Override the default token limit for file reads, which is 25,000 tokens. Useful when you need to read larger files in full. A read that Claude makes with the `allow_large` parameter can go past this limit when the context window has room"
+      },
+      {
+        "from": "2.1.351",
+        "description": "Override the default token limit for file reads, which is at least 25,000 tokens. Useful when you need to read larger files in full. A read that Claude makes with the `allow_large` parameter can go past this limit when the context window has room"
       }
     ],
     "env_var:CLAUDE_CODE_FORCE_SESSION_PERSISTENCE": [
@@ -8903,6 +9007,10 @@
       {
         "from": "2.1.229",
         "description": "Override the context window size Claude Code assumes for the active model. As of v2.1.193, how it applies depends on how Claude Code resolves the model ID; see Correct the window for a gateway or custom model ID. Use this when routing to a model through `ANTHROPIC_BASE_URL` whose context window does not match the built-in size for its name"
+      },
+      {
+        "from": "2.1.351",
+        "description": "Override the context window size Claude Code assumes for the active model. As of v2.1.193, how it applies depends on how Claude Code resolves the model ID; see Correct the window for a gateway or custom model ID"
       }
     ],
     "env_var:CLAUDE_CODE_MAX_MCP_DESCRIPTION_LENGTH": [
@@ -9291,6 +9399,10 @@
       {
         "from": "2.1.333",
         "description": "Controls whether a mod reloads when its code changes. By default, mods in skills directories reload in any session that takes more than one prompt, non-interactive included. Mods in `--plugin-dir` directories reload only in interactive terminal sessions. Set to `1` to reload them as skills-directory mods do, or `0` to turn reloading off everywhere. Requires Claude Code v2.1.287 or later"
+      },
+      {
+        "from": "2.1.351",
+        "description": "Controls whether a mod reloads when its code changes. By default, mods in skills directories reload in sessions that take more than one prompt, non-interactive included. Mods in `--plugin-dir` directories reload only in interactive terminal sessions. Set to `1` to reload them as skills-directory mods do, or `0` to turn reloading off everywhere. Requires Claude Code v2.1.287 or later"
       }
     ],
     "env_var:CLAUDE_CODE_PLUGIN_GIT_TIMEOUT_MS": [
@@ -9539,6 +9651,10 @@
       {
         "from": "2.1.312",
         "description": "Set to `1` to keep interrupted tool calls, marked as cut off, in a turn that `CLAUDE_CODE_RESUME_INTERRUPTED_TURN` continues. When unset, those calls are dropped before the turn continues. Some calls stay dropped, such as calls to subagents, skills, workflows, and tools that wait on a person. For the VS Code chat panel, see Continue conversations after a reload. Requires Claude Code v2.1.309 or later"
+      },
+      {
+        "from": "2.1.351",
+        "description": "Set to `1` to keep interrupted tool calls, marked as cut off, in a turn that `CLAUDE_CODE_RESUME_INTERRUPTED_TURN` continues. When unset, those calls can be dropped before the turn continues. With `1`, some calls can still be dropped, such as calls to subagents, skills, workflows, and tools that wait on a person. For the VS Code chat panel, see Continue conversations after a reload. Requires Claude Code v2.1.309 or later"
       }
     ],
     "env_var:CLAUDE_CODE_RETRY_WATCHDOG": [
@@ -9645,6 +9761,12 @@
       {
         "from": "2.1.201",
         "description": "Command prefix that wraps shell commands Claude Code spawns: Bash tool calls, hook commands, status line commands, and stdio MCP server startup commands. PowerShell hooks and exec-form hooks run without the prefix. Useful for logging or auditing. Setting a bare executable path such as `/path/to/logger.sh` runs each command as `/path/to/logger.sh '<command>'`. The wrapper receives the command line as a single shell-quoted argument in `$1`, so the wrapper must re-evaluate `$1` with a shell, for example `exec bash -c \"$1\"`. Treating `$1` as a bare executable path breaks stdio MCP servers that pass arguments such as `npx -y <package>`. For Bash tool calls, `$1` contains the full shell invocation Claude Code assembles, including environment setup, not only the command Claude ran"
+      }
+    ],
+    "env_var:CLAUDE_CODE_SHOW_HIDDEN_CHARACTERS": [
+      {
+        "from": "2.1.351",
+        "description": "Set to `1` to show invisible characters in Claude's replies and command output as codes such as `<U+200B>`, or `0` to leave them invisible. Requires Claude Code v2.1.326 or later"
       }
     ],
     "env_var:CLAUDE_CODE_SIMPLE": [
@@ -9891,6 +10013,10 @@
       {
         "from": "2.1.325",
         "description": "Set to `1` to make Claude Code download the skills enabled for your claude.ai account. In non-interactive mode with the `-p` flag, Claude Code also waits up to `CLAUDE_CODE_SYNC_SKILLS_WAIT_TIMEOUT_MS` for the list of skills before it runs the first query. Requires claude.ai authentication. Terminal sessions where you sign in with your claude.ai account sync these skills without this variable. In an interactive session, the variable requires v2.1.323 or later"
+      },
+      {
+        "from": "2.1.351",
+        "description": "Set to `1` to make Claude Code download the skills enabled for your claude.ai account. A `-p` run on a machine that hasn't synced skills before also waits up to `CLAUDE_CODE_SYNC_SKILLS_WAIT_TIMEOUT_MS` for the skill list. Requires claude.ai authentication. Terminal sessions where you sign in with your claude.ai account sync these skills without this variable. In an interactive session, the variable requires v2.1.323 or later"
       }
     ],
     "env_var:CLAUDE_CODE_SYNC_SKILLS_INSTALL_TIMEOUT_MS": [
@@ -9911,6 +10037,10 @@
       {
         "from": "2.1.229",
         "description": "Timeout in milliseconds for the first query to wait for the initial skill list when `CLAUDE_CODE_SYNC_SKILLS` is set (default: 5000). When exceeded, the first query runs with whichever skills have arrived. The downloads finish in the background either way, and Claude waits for a skill's download when it invokes that skill"
+      },
+      {
+        "from": "2.1.351",
+        "description": "Timeout in milliseconds for the skill list wait that `CLAUDE_CODE_SYNC_SKILLS` describes (default: 5000). When exceeded, the first query runs with whichever skills have arrived"
       }
     ],
     "env_var:CLAUDE_CODE_SYNTAX_HIGHLIGHT": [
@@ -10145,6 +10275,12 @@
       {
         "from": "2.1.337",
         "description": "Upper bound in milliseconds on how long WebFetch waits with no data arriving before the fetch fails with a message such as `No data for 30s`. The default is `30000` on v2.1.336 or later. Set to `0` to turn this limit off. With `0` or a value above `60000`, a fetch can still time out after 60 seconds with no data. Requires Claude Code v2.1.333 or later"
+      }
+    ],
+    "env_var:CLAUDE_CODE_WEB_SEARCH_MODEL": [
+      {
+        "from": "2.1.351",
+        "description": "Model that runs WebSearch searches and summarizes the results in local sessions: an alias such as `sonnet`, a full model ID, or `inherit` for the model that requested the search. Claude Code ignores a model that `availableModels` blocks. Requires Claude Code v2.1.349 or later"
       }
     ],
     "env_var:CLAUDE_CODE_WEB_SEARCH_REFILLS_PER_HOUR": [
@@ -11113,6 +11249,10 @@
       {
         "from": "2.1.239",
         "description": "Turns the MCP discovery cache on or off. With the cache on, a remote HTTP or SSE server you've used before can show the `cached` status, and Claude Code connects it on its first tool call instead of at startup. The cache is off by default unless a gradual rollout has enabled it for your account. Set to `1` to turn it on, or `0` to keep it off even when the rollout has enabled it. Before v2.1.238, the cache was on by default. The `cached` status requires Claude Code v2.1.221 or later"
+      },
+      {
+        "from": "2.1.351",
+        "description": "Turns the MCP discovery cache on or off. With the cache on, a remote HTTP or SSE server you've used before can show the `cached` status. The cache is off by default unless a gradual rollout has enabled it for your account. Set to `1` to turn it on, or `0` to keep it off. The `cached` status requires Claude Code v2.1.221 or later"
       }
     ],
     "env_var:MCP_DISCOVERY_CACHE_MAX_STALE_S": [
@@ -11381,6 +11521,10 @@
       {
         "from": "2.1.285",
         "description": "Set to `1` to include tool input arguments; MCP server names; user-authored workflow names; raw error strings on tool failures; the refusal `category` on `api_refusal` events; real agent, skill, plugin, and MCP server names on cost and token metrics; and other tool details in OpenTelemetry metrics, traces, and logs. Disabled by default to protect PII. Set it in your shell, user settings, or managed settings. Ignored in project and local settings, apart from the off values that section describes. See Monitoring"
+      },
+      {
+        "from": "2.1.351",
+        "description": "Set to `1` to include tool input arguments, MCP server names, user-authored workflow names, and raw tool error strings in OpenTelemetry traces and logs. Some span attributes, such as `tool_name`, carry MCP server and tool names either way. See other details it adds. Set to `0` to hide third-party plugin and skill names that can appear when unset. Ignored in project and local settings, except off values."
       }
     ],
     "env_var:OTEL_LOG_USER_PROMPTS": [
@@ -12833,6 +12977,10 @@
       {
         "from": "2.1.333",
         "description": "Fires when a mod asks what changed in a working copy, as `/diff` does where `vcs.detect` names a system other than Git; match it on `vcs`."
+      },
+      {
+        "from": "2.1.351",
+        "description": "Fires when a mod asks what changed in a working copy, as `/diff` does of any but the Git repository the session started in; match it on `vcs`."
       }
     ],
     "mod_event:vcs.isolate": [

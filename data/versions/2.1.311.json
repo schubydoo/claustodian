@@ -2966,22 +2966,6 @@
       ]
     },
     {
-      "symbol": "--no-sandbox",
-      "type": "cli_flag",
-      "first_seen": "2.1.51",
-      "removed_in": null,
-      "status": "active",
-      "provenance": "changelog",
-      "confidence": "high",
-      "description": "Removed in v2.1.300. If you pass either flag, the server exits with an error instead of starting.",
-      "description_source": "docs",
-      "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
-      "category": "cli",
-      "scopes": [
-        "remote-control"
-      ]
-    },
-    {
       "symbol": "--no-scaffold",
       "type": "cli_flag",
       "first_seen": "2.1.198",
@@ -3777,22 +3761,6 @@
       "category": "cli"
     },
     {
-      "symbol": "--sandbox",
-      "type": "cli_flag",
-      "first_seen": "2.1.51",
-      "removed_in": null,
-      "status": "active",
-      "provenance": "changelog",
-      "confidence": "high",
-      "description": "Removed in v2.1.300. If you pass either flag, the server exits with an error instead of starting.",
-      "description_source": "docs",
-      "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
-      "category": "cli",
-      "scopes": [
-        "remote-control"
-      ]
-    },
-    {
       "symbol": "--scaffold",
       "type": "cli_flag",
       "first_seen": "2.1.198",
@@ -4137,7 +4105,7 @@
       "symbol": "--status",
       "type": "cli_flag",
       "first_seen": "2.1.277",
-      "removed_in": null,
+      "removed_in": "2.1.349",
       "status": "needs_review",
       "provenance": "binary",
       "confidence": "medium",
@@ -5272,7 +5240,7 @@
       "symbol": "/design-consent",
       "type": "command",
       "first_seen": "2.1.199",
-      "removed_in": null,
+      "removed_in": "2.1.349",
       "status": "active",
       "provenance": "binary",
       "confidence": "high",
@@ -5285,7 +5253,7 @@
       "symbol": "/design-login",
       "type": "command",
       "first_seen": "2.1.178",
-      "removed_in": null,
+      "removed_in": "2.1.349",
       "status": "active",
       "provenance": "changelog",
       "confidence": "high",
@@ -5298,7 +5266,7 @@
       "symbol": "/design-revoke",
       "type": "command",
       "first_seen": "2.1.199",
-      "removed_in": null,
+      "removed_in": "2.1.349",
       "status": "active",
       "provenance": "binary",
       "confidence": "high",
@@ -13168,11 +13136,12 @@
       "type": "env_var",
       "first_seen": "2.1.116",
       "removed_in": null,
-      "status": "needs_review",
-      "provenance": "binary",
-      "confidence": "medium",
-      "description": "",
-      "source_url": null,
+      "status": "active",
+      "provenance": "docs",
+      "confidence": "high",
+      "description": "Override the path of the Anthropic configuration directory that contains your Anthropic profiles",
+      "description_source": "docs",
+      "source_url": "https://code.claude.com/docs/en/env-vars.md",
       "category": "claude-code"
     },
     {
@@ -15753,11 +15722,12 @@
       "type": "env_var",
       "first_seen": "2.1.198",
       "removed_in": null,
-      "status": "needs_review",
-      "provenance": "binary",
-      "confidence": "medium",
-      "description": "",
-      "source_url": null,
+      "status": "active",
+      "provenance": "docs",
+      "confidence": "high",
+      "description": "Milliseconds after which a foreground Bash or PowerShell command in the main conversation moves to the background, if that's sooner than the command's timeout. Unset by default. The minimum is `2000`",
+      "description_source": "docs",
+      "source_url": "https://code.claude.com/docs/en/env-vars.md",
       "category": "claude-code"
     },
     {
@@ -20384,20 +20354,6 @@
       "description": "",
       "source_url": null,
       "category": "claude-code"
-    },
-    {
-      "symbol": "CLAUDE_CODE_OPUS_4_6_FAST_MODE_OVERRIDE",
-      "type": "env_var",
-      "first_seen": "2.1.140",
-      "removed_in": null,
-      "status": "deprecated",
-      "provenance": "changelog",
-      "confidence": "high",
-      "description": "Removed in v2.1.160 and now a no-op. Previously pinned fast mode to Claude Opus 4.6 instead of the current default. Opus 4.6 no longer supports fast mode",
-      "description_source": "docs",
-      "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
-      "category": "claude-code",
-      "deprecated_in": "2.1.154"
     },
     {
       "symbol": "CLAUDE_CODE_ORGANIZATION_UUID",

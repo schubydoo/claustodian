@@ -3291,22 +3291,6 @@
       ]
     },
     {
-      "symbol": "--no-sandbox",
-      "type": "cli_flag",
-      "first_seen": "2.1.51",
-      "removed_in": null,
-      "status": "active",
-      "provenance": "changelog",
-      "confidence": "high",
-      "description": "Removed in v2.1.300. If you pass either flag, the server exits with an error instead of starting.",
-      "description_source": "docs",
-      "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
-      "category": "cli",
-      "scopes": [
-        "remote-control"
-      ]
-    },
-    {
       "symbol": "--no-scaffold",
       "type": "cli_flag",
       "first_seen": "2.1.198",
@@ -4149,22 +4133,6 @@
       "category": "cli"
     },
     {
-      "symbol": "--sandbox",
-      "type": "cli_flag",
-      "first_seen": "2.1.51",
-      "removed_in": null,
-      "status": "active",
-      "provenance": "changelog",
-      "confidence": "high",
-      "description": "Removed in v2.1.300. If you pass either flag, the server exits with an error instead of starting.",
-      "description_source": "docs",
-      "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
-      "category": "cli",
-      "scopes": [
-        "remote-control"
-      ]
-    },
-    {
       "symbol": "--scaffold",
       "type": "cli_flag",
       "first_seen": "2.1.198",
@@ -4522,7 +4490,7 @@
       "symbol": "--status",
       "type": "cli_flag",
       "first_seen": "2.1.277",
-      "removed_in": null,
+      "removed_in": "2.1.349",
       "status": "needs_review",
       "provenance": "binary",
       "confidence": "medium",
@@ -5332,7 +5300,7 @@
       "status": "active",
       "provenance": "changelog",
       "confidence": "high",
-      "description": "Ask a side question about the current session without adding to the conversation. If you run `/btw` without a question, Claude Code shows your most recent side question so you can browse earlier answers; if you haven't asked one yet, Claude Code prints a usage line",
+      "description": "Ask a side question about the current session without adding to the conversation",
       "description_source": "docs",
       "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "command"
@@ -5678,7 +5646,7 @@
       "symbol": "/design-consent",
       "type": "command",
       "first_seen": "2.1.199",
-      "removed_in": null,
+      "removed_in": "2.1.349",
       "status": "active",
       "provenance": "binary",
       "confidence": "high",
@@ -5691,7 +5659,7 @@
       "symbol": "/design-login",
       "type": "command",
       "first_seen": "2.1.178",
-      "removed_in": null,
+      "removed_in": "2.1.349",
       "status": "active",
       "provenance": "changelog",
       "confidence": "high",
@@ -5704,7 +5672,7 @@
       "symbol": "/design-revoke",
       "type": "command",
       "first_seen": "2.1.199",
-      "removed_in": null,
+      "removed_in": "2.1.349",
       "status": "active",
       "provenance": "binary",
       "confidence": "high",
@@ -6404,7 +6372,7 @@
       "status": "active",
       "provenance": "changelog",
       "confidence": "high",
-      "description": "Have Claude write a plan before it starts the work, in plan mode or a sidebar. Pass an optional description to start with that task, for example `/plan fix the auth bug`",
+      "description": "Have Claude write a plan before it starts the work, in plan mode or a sidebar. Pass an optional description to start with that task, for example `/plan fix the auth bug`. To open the session's plan in the sidebar or your editor, run `/plan open` in a local terminal session. Opening the plan in your editor also turns on plan mode",
       "description_source": "docs",
       "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "command"
@@ -14016,11 +13984,12 @@
       "type": "env_var",
       "first_seen": "2.1.116",
       "removed_in": null,
-      "status": "needs_review",
-      "provenance": "binary",
-      "confidence": "medium",
-      "description": "",
-      "source_url": null,
+      "status": "active",
+      "provenance": "docs",
+      "confidence": "high",
+      "description": "Override the path of the Anthropic configuration directory that contains your Anthropic profiles",
+      "description_source": "docs",
+      "source_url": "https://code.claude.com/docs/en/env-vars.md",
       "category": "claude-code"
     },
     {
@@ -16674,11 +16643,12 @@
       "type": "env_var",
       "first_seen": "2.1.198",
       "removed_in": null,
-      "status": "needs_review",
-      "provenance": "binary",
-      "confidence": "medium",
-      "description": "",
-      "source_url": null,
+      "status": "active",
+      "provenance": "docs",
+      "confidence": "high",
+      "description": "Milliseconds after which a foreground Bash or PowerShell command in the main conversation moves to the background, if that's sooner than the command's timeout. Unset by default. The minimum is `2000`",
+      "description_source": "docs",
+      "source_url": "https://code.claude.com/docs/en/env-vars.md",
       "category": "claude-code"
     },
     {
@@ -17674,7 +17644,7 @@
       "symbol": "CLAUDE_CODE_CRYPTIC_HORIZON",
       "type": "env_var",
       "first_seen": "2.1.319",
-      "removed_in": null,
+      "removed_in": "2.1.347",
       "status": "needs_review",
       "provenance": "binary",
       "confidence": "medium",
@@ -18335,11 +18305,12 @@
       "type": "env_var",
       "first_seen": "2.1.326",
       "removed_in": null,
-      "status": "needs_review",
-      "provenance": "binary",
-      "confidence": "medium",
-      "description": "",
-      "source_url": null,
+      "status": "active",
+      "provenance": "docs",
+      "confidence": "high",
+      "description": "When a mod's pane fills the terminal, a prompt that asks you a question over it ignores most keys until you pause typing, except in screen reader mode. Set to `1` to turn off that wait. Ignored in project and local settings.",
+      "description_source": "docs",
+      "source_url": "https://code.claude.com/docs/en/env-vars.md",
       "category": "claude-code"
     },
     {
@@ -18600,8 +18571,8 @@
       "status": "active",
       "provenance": "changelog",
       "confidence": "high",
-      "description": "Added `CLAUDE_CODE_DISABLE_LOOPED_CROSS_CERT_DROP` to keep system cross-certificates that certify each other in a loop, for servers whose private CA needs one",
-      "description_source": "changelog",
+      "description": "Set to `1` to stop Claude Code from dropping system store cross-certificates that certify each other in a loop, for a server whose private CA needs one of them. Requires Claude Code v2.1.316 or later",
+      "description_source": "docs",
       "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "claude-code"
     },
@@ -18787,8 +18758,8 @@
       "status": "active",
       "provenance": "changelog",
       "confidence": "high",
-      "description": "Added `CLAUDE_CODE_DISABLE_NESTED_SESSION_ID`: set it to `1` on a self-hosted runner to have `claude -p` run inside a session use that session's ID and transcript, as in earlier versions",
-      "description_source": "changelog",
+      "description": "Set to `1` in a self-hosted runner's environment so that a `claude -p` run started inside a session uses that session's ID and transcript instead of its own. Requires Claude Code v2.1.317 or later",
+      "description_source": "docs",
       "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "claude-code"
     },
@@ -22219,20 +22190,6 @@
       "category": "claude-code"
     },
     {
-      "symbol": "CLAUDE_CODE_OPUS_4_6_FAST_MODE_OVERRIDE",
-      "type": "env_var",
-      "first_seen": "2.1.140",
-      "removed_in": null,
-      "status": "deprecated",
-      "provenance": "changelog",
-      "confidence": "high",
-      "description": "Removed in v2.1.160 and now a no-op. Previously pinned fast mode to Claude Opus 4.6 instead of the current default. Opus 4.6 no longer supports fast mode",
-      "description_source": "docs",
-      "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
-      "category": "claude-code",
-      "deprecated_in": "2.1.154"
-    },
-    {
       "symbol": "CLAUDE_CODE_ORGANIZATION_UUID",
       "type": "env_var",
       "first_seen": "2.1.47",
@@ -24247,11 +24204,12 @@
       "type": "env_var",
       "first_seen": "2.1.326",
       "removed_in": null,
-      "status": "needs_review",
-      "provenance": "binary",
-      "confidence": "medium",
-      "description": "",
-      "source_url": null,
+      "status": "active",
+      "provenance": "docs",
+      "confidence": "high",
+      "description": "Set to `1` to show invisible characters in Claude's replies and command output as codes such as `<U+200B>`, or `0` to leave them invisible. Requires Claude Code v2.1.326 or later",
+      "description_source": "docs",
+      "source_url": "https://code.claude.com/docs/en/env-vars.md",
       "category": "claude-code"
     },
     {
