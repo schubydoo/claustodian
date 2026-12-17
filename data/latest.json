@@ -1,5 +1,5 @@
 {
-  "claudeCodeVersion": "2.1.351",
+  "claudeCodeVersion": "2.1.352",
   "schemaVersion": "1.0.0",
   "symbols": [
     {
@@ -1454,7 +1454,7 @@
       "status": "needs_review",
       "provenance": "binary",
       "confidence": "medium",
-      "description": "URL for a signed configuration document. Claude Code exits if it cannot load it, or if it has no entry for the selected model and --allow-other-models is not set. Setting CLAUDE_CODE_CLIENT_DATA_URL instead keeps the URL out of the process list",
+      "description": "URL or path of a signed configuration document. Claude Code exits if it cannot load it, or if it has no entry for the selected model and --allow-other-models is not set. Setting CLAUDE_CODE_CLIENT_DATA_URL instead keeps the URL out of the process list",
       "source_url": null,
       "category": "cli-internal",
       "description_source": "binary"
@@ -2544,7 +2544,10 @@
       "scopes": [
         "self-hosted-runner",
         "self-hosted-runner orchestrator"
-      ]
+      ],
+      "scope_descriptions": {
+        "self-hosted-runner": "Serve `/healthz` and `/metrics` on `127.0.0.1` only. Requires Claude Code v2.1.341 or later."
+      }
     },
     {
       "symbol": "--health-port",
@@ -5539,11 +5542,11 @@
       "type": "cli_flag",
       "first_seen": "2.1.86",
       "removed_in": null,
-      "status": "needs_review",
-      "provenance": "binary",
-      "confidence": "medium",
+      "status": "active",
+      "provenance": "changelog",
+      "confidence": "high",
       "description": "Enable XAA (SEP-990) for this server. Requires 'claude mcp xaa setup' first. Also requires --client-id and --client-secret (for the MCP server's AS).",
-      "source_url": null,
+      "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "cli",
       "description_source": "binary",
       "scopes": [
@@ -6413,7 +6416,7 @@
       "status": "active",
       "provenance": "changelog",
       "confidence": "high",
-      "description": "Send product feedback about Claude Code. Opens the same dialog as `/bug`, with the same consent step, sending rules, and mid-turn behavior. In sessions with Claude-drafted feedback, `/feedback` with no argument opens the drafts queue instead, where you review, edit, send, or discard the drafts Claude queued; the queue includes an option to write a new report in the dialog. With an argument, and for `/bug` always, the dialog opens directly",
+      "description": "Send product feedback about Claude Code. Opens the same dialog as `/bug`, with the same consent step, sending rules, and mid-turn behavior. For feedback drafts that Claude saved earlier, see SendFeedback tool behavior",
       "description_source": "docs",
       "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "command"
@@ -6953,7 +6956,7 @@
       "status": "active",
       "provenance": "changelog",
       "confidence": "high",
-      "description": "Have Claude write a plan before it starts the work, in plan mode or a sidebar. Pass an optional description to start with that task, for example `/plan fix the auth bug`. To open the session's plan in the sidebar or your editor, run `/plan open` in a local terminal session. Opening the plan in your editor also turns on plan mode",
+      "description": "Have Claude write a plan before it starts the work, in plan mode or a sidebar. Pass an optional description to start with that task, for example `/plan fix the auth bug`. To open the session's plan in the sidebar or your editor, run `/plan open` in a local terminal session. When `/plan open` uses your editor, Claude Code also turns on plan mode",
       "description_source": "docs",
       "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "command"
@@ -7091,13 +7094,13 @@
       "type": "command",
       "first_seen": "2.1.318",
       "removed_in": null,
-      "status": "needs_review",
-      "provenance": "binary",
-      "confidence": "medium",
-      "description": "Set the claude.ai Project for this session's usage reports",
-      "source_url": null,
-      "category": "command",
-      "description_source": "binary"
+      "status": "active",
+      "provenance": "docs",
+      "confidence": "high",
+      "description": "Set the claude.ai Project for this session's usage reports. Requires Claude Code v2.1.345 or later and feature-flag fetching. Available in beta on Enterprise plans, depending on your organization's data and compliance setup. See Set the claude.ai Project for a session",
+      "description_source": "docs",
+      "source_url": "https://code.claude.com/docs/en/commands.md",
+      "category": "command"
     },
     {
       "symbol": "/prototype",
@@ -7963,6 +7966,19 @@
       "description_source": "binary"
     },
     {
+      "symbol": "/vivid-sundae",
+      "type": "command",
+      "first_seen": "2.1.352",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "Open",
+      "source_url": null,
+      "category": "command",
+      "description_source": "binary"
+    },
+    {
       "symbol": "/voice",
       "type": "command",
       "first_seen": "2.1.59",
@@ -8205,6 +8221,20 @@
       "provenance": "docs",
       "confidence": "high",
       "description": "Make managed settings the only settings source of permission rules. Claude Code then ignores `allow`, `ask`, and `deny` rules in user, project, local, and `--settings` files, ignores `--allowedTools`, hides the always-allow choices in permission prompts, and stops saving new rules.",
+      "description_source": "docs",
+      "source_url": "https://code.claude.com/docs/en/settings-reference.md",
+      "category": "settings"
+    },
+    {
+      "symbol": "allowMobileSimulatorToolsOutsideSandbox",
+      "type": "config_key",
+      "first_seen": "2.1.352",
+      "first_seen_estimated": true,
+      "removed_in": null,
+      "status": "active",
+      "provenance": "docs",
+      "confidence": "medium",
+      "description": "Let Claude use its tools for the desktop app's iOS Simulator pane where you require the sandbox in managed settings, with `sandbox.enabled` set to `true` and `sandbox.allowUnsandboxedCommands` set to `false`. The desktop app reads this key; the terminal CLI ignores it. Requires Claude Desktop v5.1231.0 or later.",
       "description_source": "docs",
       "source_url": "https://code.claude.com/docs/en/settings-reference.md",
       "category": "settings"
@@ -9721,7 +9751,7 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "Name backup models for Claude Code to try, in order, when your primary model is overloaded or unavailable. Claude Code switches to the next available model in the chain for the rest of the turn and shows a notice. Without a chain, Claude Code retries the same model and then surfaces the server's error, and you retry or switch models yourself.",
+      "description": "Name backup models for Claude Code to try, in order, when your primary model is overloaded or unavailable. Claude Code switches to the next available backup model for the rest of the turn and shows a notice.",
       "description_source": "docs",
       "source_url": "https://code.claude.com/docs/en/settings-reference.md",
       "category": "settings"
@@ -9760,7 +9790,7 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "Control Claude-drafted feedback: whether Claude can queue feedback drafts for you to review, and whether Claude Code shows a card when Claude queues one.",
+      "description": "> [!WARNING] > > Removed on December 7, 2026, together with Claude-drafted feedback.",
       "description_source": "docs",
       "source_url": "https://code.claude.com/docs/en/settings-reference.md",
       "category": "settings"
@@ -10609,6 +10639,19 @@
       "category": "settings"
     },
     {
+      "symbol": "pluginRedirects",
+      "type": "config_key",
+      "first_seen": "2.1.352",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "Moves users from one plugin id to another: { \"<plugin>@<old-marketplace>\": \"<plugin>@<new-marketplace>\" }. A user who has the old id enabled (or turned off) is treated as having done so to the new one: the enabledPlugins entry and plugin options in the user's own settings files move to the new id once it is on this machine (a repository's files are left alone), the old copy is no longer loaded, and, where the user's own or managed settings enabled the old id, the new id is fetched and the move made at the next session start, by the next full plugin load (/reload-plugins), or, in a running session whose old copy no longer loads, by that session's next plugin reload; until then the old id keeps loading where its marketplace is still allowed and still lists it (a full load whose fetch of the new id fails loads neither id that time, every start under CLAUDE_CODE_SYNC_PLUGIN_INSTALL too while it keeps failing; one where only a repository's settings turn the old id on keeps the old id until the user installs the new one, unless the new marketplace is a folder on this machine that holds it). The new marketplace must be registered from the source managed settings declare under that name in extraKnownMarketplaces (or be an official Anthropic marketplace), be allowed by strictKnownMarketplaces and blockedMarketplaces when those are set, and list the plugin; until then the entry is left as it is. Where both ids are set, the one set at the higher scope decides, so a user's false on the new id does not undo a managed true on the old one (a managed false on the old id stays there, as a block). Set the new id in managed enabledPlugins too. Until then, in a session where only managed plugins' hooks may run (allowManagedHooksOnly, --safe-mode, --bare, a disableAllHooks set outside managed settings, or a host that runs hooks elsewhere), a plugin that managed enabledPlugins enables keeps its old id, loading and updating from its old marketplace as before with its hooks running, while its old copy is on this machine and that marketplace is one managed settings declare, allow and that still lists it. Other plugins redirected out of that marketplace whose old copies are on this machine stay with it, and where a user also enabled the new id both ids load and what its hooks save meanwhile stays under the old id. If any of these is not so, the plugin is moved and its hooks do not run in such a session, since they count as the user's own. Blocking the old marketplace makes it move. Without the new id in managed enabledPlugins the plugin also would not stay on once the redirect is removed. Managed pluginConfigs are not rewritten: an entry under the old id also applies to the new id only while a settings file still names the old id, so set them for the new id too. An id listed in managed prependPlugins or appendPlugins is not redirected: to move such a plugin, put the new id in place of the old one in those keys and in enabledPlugins. Write the final id: an entry whose target is itself redirected is ignored. Redirect a plugin together with its dependencies and the plugins that depend on it; the new marketplace must list each dependency under the name the plugin declares. A plugin left depending on the old id does not load (a dependency error). Secrets and the plugin's data folder stay under the old id; what the plugin's hooks saved with $.store is copied to the new id the first time a load serves the new id, unless the new id already has saved data. Only honored from managed settings (server-managed, MDM / OS policy, or managed-settings.json); ignored in user, project and local settings and in a settings document a launching application passes with --managed-settings.",
+      "source_url": null,
+      "category": "settings",
+      "description_source": "binary"
+    },
+    {
       "symbol": "pluginSuggestionMarketplaces",
       "type": "config_key",
       "first_seen": "2.1.152",
@@ -11273,6 +11316,18 @@
       "category": "settings"
     },
     {
+      "symbol": "sandbox.default",
+      "type": "config_key",
+      "first_seen": "2.1.352",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "settings"
+    },
+    {
       "symbol": "sandbox.enableWeakerNestedSandbox",
       "type": "config_key",
       "first_seen": "2.0.8",
@@ -11310,6 +11365,19 @@
       "description_source": "docs",
       "source_url": "https://code.claude.com/docs/en/settings-reference.md",
       "category": "settings"
+    },
+    {
+      "symbol": "sandbox.enabled.backend",
+      "type": "config_key",
+      "first_seen": "2.1.352",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "Windows only: how sandboxed commands are confined. There is no default: until it is set, sandboxed commands are refused. \"sandboxuser\" runs them as the dedicated sandbox account that the sandbox set-up creates. \"mxc\" runs them in a Microsoft eXecution Container (BaseContainer) through the MXC SDK, with no install step; experimental. Managed settings decide over --settings, and --settings over user settings. On \"mxc\" only the PowerShell tool is enabled and Bash commands are refused (MXC cannot run Git Bash yet); network.allowLocalBinding does not apply, and sandboxed commands are refused while network.tlsTerminate is set, or while managed settings lock reads (filesystem.allowManagedReadPathsOnly) without picking \"mxc\" themselves. Read from user, managed/policy or --settings settings only; a value in project settings (.claude/settings.json and .claude/settings.local.json) is ignored.",
+      "source_url": null,
+      "category": "settings",
+      "description_source": "binary"
     },
     {
       "symbol": "sandbox.excludedCommands",
@@ -11387,6 +11455,18 @@
       "description": "Add paths where sandboxed commands can write, beyond the working directory, the per-user temp directory, and the directories you've added with `--add-dir`, `/add-dir`, or `permissions.additionalDirectories`. Use it when a subprocess such as `kubectl` or a build tool needs to write outside the project.",
       "description_source": "docs",
       "source_url": "https://code.claude.com/docs/en/settings-reference.md",
+      "category": "settings"
+    },
+    {
+      "symbol": "sandbox.filesystem.default",
+      "type": "config_key",
+      "first_seen": "2.1.352",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
       "category": "settings"
     },
     {
@@ -11481,6 +11561,19 @@
       "category": "settings"
     },
     {
+      "symbol": "sandbox.network.allowLocalPorts",
+      "type": "config_key",
+      "first_seen": "2.1.352",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "macOS only: localhost TCP ports that sandboxed commands can connect to directly. The sandbox does not filter what the program on that port does for them. A local address in network.deniedDomains closes the port. Read from user, managed/policy or --settings settings only, and from managed settings alone under strictAllowlist, allowManagedDomainsOnly or a managed allowLocalBinding of false; a value in project settings (.claude/settings.json and .claude/settings.local.json) is ignored.",
+      "source_url": null,
+      "category": "settings",
+      "description_source": "binary"
+    },
+    {
       "symbol": "sandbox.network.allowMachLookup",
       "type": "config_key",
       "first_seen": "2.1.97",
@@ -11507,6 +11600,18 @@
       "category": "settings"
     },
     {
+      "symbol": "sandbox.network.allowRead",
+      "type": "config_key",
+      "first_seen": "2.1.352",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "settings"
+    },
+    {
       "symbol": "sandbox.network.allowUnixSockets",
       "type": "config_key",
       "first_seen": "2.1.63",
@@ -11517,6 +11622,18 @@
       "description": "List the Unix socket paths sandboxed commands can connect to on macOS. Claude Code ignores this list on Linux and WSL2, where the seccomp filter can't inspect socket paths; use `allowAllUnixSockets` there instead.",
       "description_source": "docs",
       "source_url": "https://code.claude.com/docs/en/settings-reference.md",
+      "category": "settings"
+    },
+    {
+      "symbol": "sandbox.network.allowWrite",
+      "type": "config_key",
+      "first_seen": "2.1.352",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
       "category": "settings"
     },
     {
@@ -11533,6 +11650,55 @@
       "category": "settings"
     },
     {
+      "symbol": "sandbox.network.appliesTo",
+      "type": "config_key",
+      "first_seen": "2.1.352",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "settings"
+    },
+    {
+      "symbol": "sandbox.network.askRead",
+      "type": "config_key",
+      "first_seen": "2.1.352",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "settings"
+    },
+    {
+      "symbol": "sandbox.network.askWrite",
+      "type": "config_key",
+      "first_seen": "2.1.352",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "settings"
+    },
+    {
+      "symbol": "sandbox.network.default",
+      "type": "config_key",
+      "first_seen": "2.1.352",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "A host that no list names is never allowed by default. Needed beside sandbox.default: \"allow\".",
+      "source_url": null,
+      "category": "settings",
+      "description_source": "binary"
+    },
+    {
       "symbol": "sandbox.network.deniedDomains",
       "type": "config_key",
       "first_seen": "2.1.113",
@@ -11543,6 +11709,30 @@
       "description": "Block domains for outbound traffic from sandboxed commands, using the same wildcard, port, and IPv6 syntax as `allowedDomains`. A denied domain stays blocked even when an `allowedDomains` entry matches it too. A domain entry without a wildcard blocks only the exact host it names, so `bitbucket.org` doesn't block `ssh.bitbucket.org`, Bitbucket Cloud's SSH host. To block both and every other subdomain, list `bitbucket.org` and `*.bitbucket.org`.",
       "description_source": "docs",
       "source_url": "https://code.claude.com/docs/en/settings-reference.md",
+      "category": "settings"
+    },
+    {
+      "symbol": "sandbox.network.denyRead",
+      "type": "config_key",
+      "first_seen": "2.1.352",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "settings"
+    },
+    {
+      "symbol": "sandbox.network.denyWrite",
+      "type": "config_key",
+      "first_seen": "2.1.352",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
       "category": "settings"
     },
     {
@@ -11620,6 +11810,58 @@
       "description": "",
       "source_url": null,
       "category": "settings"
+    },
+    {
+      "symbol": "sandbox.network.tlsTerminate.excludeDomains",
+      "type": "config_key",
+      "first_seen": "2.1.352",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "Hosts whose HTTPS is left as it is, for programs that pin certificates or present their own. Ignored on native Windows.",
+      "source_url": null,
+      "category": "settings",
+      "description_source": "binary"
+    },
+    {
+      "symbol": "sandbox.network.tlsTerminate.extraCaCertPaths",
+      "type": "config_key",
+      "first_seen": "2.1.352",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "PEM files of certificate authorities that sandboxed commands trust too. Ignored on native Windows.",
+      "source_url": null,
+      "category": "settings",
+      "description_source": "binary"
+    },
+    {
+      "symbol": "sandbox.network.tlsTerminate.onlyWhereNeeded",
+      "type": "config_key",
+      "first_seen": "2.1.352",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "Inspect HTTPS only where a network rule has to read or ask about requests (denyWrite on a whole host too), or a masked credential can be sent (with no injectHosts, all of allowedDomains). Other allowed hosts pass through, so WebSockets and programs with their own certificate authorities work there. Their Host header is not checked, so a command can reach another host on the same servers, even one with rules. Programs that use the sandbox certificate bundle need any private certificate authority of those hosts in extraCaCertPaths. On macOS this setting has programs built with Go 1.27 or later use that bundle in place of the keychain. Where managed settings set sandbox.network, only they can turn this on. Default: false. Ignored on native Windows.",
+      "source_url": null,
+      "category": "settings",
+      "description_source": "binary"
+    },
+    {
+      "symbol": "sandbox.network.trustGitOverSsh",
+      "type": "config_key",
+      "first_seen": "2.1.352",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "macOS only: git hosts, each an exact host and port such as \"github.com:22\", where the network rules judge git over SSH by repository. It allows no host by itself. A fetch counts as one POST to git-upload-pack under the repository's path, and a push or a Git LFS upload as one to git-receive-pack. The sandbox runs ssh itself, with only the git command that it checked. Where it cannot, such as behind another proxy or for a rule that reads headers, the connection is asked about. A deny rule on the host and port still refuses all SSH there. List only a host where a repository has the same path over SSH, with or without a leading slash, as over HTTPS: GitHub and GitLab.com do, and Bitbucket Data Center and a plain SSH server don't. An entry counts only if each settings source with rules on that host lists it too, or is overridden by one that does. Values from project settings (.claude/settings.json and .claude/settings.local.json) are ignored.",
+      "source_url": null,
+      "category": "settings",
+      "description_source": "binary"
     },
     {
       "symbol": "sandbox.ripgrep",
@@ -12866,6 +13108,21 @@
       "direction": "host_to_cli"
     },
     {
+      "symbol": "ask_about_blocked_call",
+      "type": "control_message",
+      "first_seen": "2.1.352",
+      "removed_in": null,
+      "status": "active",
+      "provenance": "binary",
+      "confidence": "high",
+      "description": "@internal Brings back the permission prompt about a call in `list_permission_rules`' `blockedCalls`, at the end of a turn that runs. Only for a person who asked for it.",
+      "description_source": "binary",
+      "source_url": null,
+      "category": "control-protocol",
+      "family": "control_request",
+      "direction": "host_to_cli"
+    },
+    {
       "symbol": "ask_remote_control",
       "type": "control_message",
       "first_seen": "2.1.349",
@@ -13760,6 +14017,21 @@
       "direction": "host_to_cli"
     },
     {
+      "symbol": "notify_remote_control",
+      "type": "control_message",
+      "first_seen": "2.1.352",
+      "removed_in": null,
+      "status": "active",
+      "provenance": "binary",
+      "confidence": "high",
+      "description": "@internal Sends a plain-text notice that the host shows to Remote Control's clients too, as an informational message of level warning. It reaches neither the model, the local transcript nor the host. Acknowledged with an empty success, or an error while Remote Control is off; an older CLI answers an unknown-subtype error.",
+      "description_source": "binary",
+      "source_url": null,
+      "category": "control-protocol",
+      "family": "control_request",
+      "direction": "host_to_cli"
+    },
+    {
       "symbol": "oauth_token_refresh",
       "type": "control_message",
       "first_seen": "2.1.101",
@@ -13840,7 +14112,7 @@
       "status": "active",
       "provenance": "binary",
       "confidence": "high",
-      "description": "Read a file from the session filesystem for the remote sidebar viewer. Path is resolved against cwd by default and gated by the same read-permission rules as the Read tool.",
+      "description": "Read a file from the session filesystem for the remote sidebar viewer. Path is resolved against cwd by default and gated by the same read-permission rules as the Read tool. Over Remote Control, a relative path with no readable file under cwd is then tried against the session folder and the project root.",
       "description_source": "binary",
       "source_url": null,
       "category": "control-protocol",
@@ -17833,6 +18105,18 @@
       "category": "claude-code"
     },
     {
+      "symbol": "CLAUDE_CODE_ASK_BEFORE_CLOUD_UPLOAD",
+      "type": "env_var",
+      "first_seen": "2.1.352",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
       "symbol": "CLAUDE_CODE_ATTACHMENTS_BY_PATH",
       "type": "env_var",
       "first_seen": "2.1.300",
@@ -17889,7 +18173,7 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "Name the claude.ai Project your usage is reported under: its UUID or ID. Set it in the launch environment. Takes precedence over `attributionProject` and your organization's default, and is sent under the same conditions. Requires Claude Code v2.1.305 or later",
+      "description": "Name the claude.ai Project your usage is reported under: its UUID or ID. Set it in the launch environment. Takes precedence over `/project`, `attributionProject` and your organization's default, and is sent under the same conditions as the `attributionProject` setting. Requires Claude Code v2.1.305 or later",
       "description_source": "docs",
       "source_url": "https://code.claude.com/docs/en/env-vars.md",
       "category": "claude-code"
@@ -19030,6 +19314,18 @@
       "category": "claude-code"
     },
     {
+      "symbol": "CLAUDE_CODE_COWORK_LABELS_TYPED_WORDS",
+      "type": "env_var",
+      "first_seen": "2.1.352",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
       "symbol": "CLAUDE_CODE_COWORK_MARKS_DISPATCH_SENDS",
       "type": "env_var",
       "first_seen": "2.1.337",
@@ -19533,6 +19829,18 @@
       "category": "claude-code"
     },
     {
+      "symbol": "CLAUDE_CODE_DISABLE_ALT_HOSTS",
+      "type": "env_var",
+      "first_seen": "2.1.352",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
       "symbol": "CLAUDE_CODE_DISABLE_ARTIFACT",
       "type": "env_var",
       "first_seen": "2.1.172",
@@ -19601,11 +19909,11 @@
       "first_seen": "2.1.31",
       "removed_in": null,
       "status": "active",
-      "provenance": "docs",
+      "provenance": "changelog",
       "confidence": "high",
       "description": "Set to `1` to disable auto memory. Set to `0` to force auto memory on even when `autoMemoryEnabled: false` would otherwise disable it. When disabled, Claude does not create or load auto memory files",
       "description_source": "docs",
-      "source_url": "https://code.claude.com/docs/en/env-vars.md",
+      "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "claude-code"
     },
     {
@@ -20242,7 +20550,7 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "Set to `1` to stop Claude Code on Amazon Bedrock and Google Cloud's Agent Platform from switching to an older model when your account loses access to a session's model mid-session; the refused request fails at once instead. A fallback model chain you configure still switches on that refusal, and the startup model checks still fall back at launch. Requires Claude Code v2.1.285 or later",
+      "description": "Set to `1` to stop Claude Code from switching to a model that it picks when your provider refuses the session's model. Claude Code still falls back during the startup model checks on Amazon Bedrock and Google Cloud's Agent Platform. Requires Claude Code v2.1.285 or later",
       "description_source": "docs",
       "source_url": "https://code.claude.com/docs/en/env-vars.md",
       "category": "claude-code"
@@ -21476,11 +21784,11 @@
       "type": "env_var",
       "first_seen": "2.1.83",
       "removed_in": null,
-      "status": "needs_review",
-      "provenance": "binary",
-      "confidence": "medium",
+      "status": "active",
+      "provenance": "changelog",
+      "confidence": "high",
       "description": "",
-      "source_url": null,
+      "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "claude-code"
     },
     {
@@ -22358,6 +22666,19 @@
       "category": "claude-code"
     },
     {
+      "symbol": "CLAUDE_CODE_GOOGLE_CREDENTIAL_HOSTS",
+      "type": "env_var",
+      "first_seen": "2.1.341",
+      "removed_in": null,
+      "status": "active",
+      "provenance": "changelog",
+      "confidence": "high",
+      "description": "Comma-separated hosts besides Google's that Claude Code accepts in your Google Cloud credential file, each as `host` or `host:port`. Add a host only when it's your company's token service. Set it in the environment that starts Claude Code or in endpoint-managed settings. Requires Claude Code v2.1.341 or later",
+      "description_source": "docs",
+      "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
+      "category": "claude-code"
+    },
+    {
       "symbol": "CLAUDE_CODE_GROWTHBOOK_KICK_FROM_INIT",
       "type": "env_var",
       "first_seen": "2.1.287",
@@ -22624,6 +22945,18 @@
       "category": "claude-code"
     },
     {
+      "symbol": "CLAUDE_CODE_HOST_ALLOWS_CLOUD_PLATFORM_FLAGS",
+      "type": "env_var",
+      "first_seen": "2.1.352",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
       "symbol": "CLAUDE_CODE_HOST_ALLOW_RESETS_DENIAL_STREAK",
       "type": "env_var",
       "first_seen": "2.1.330",
@@ -22675,6 +23008,18 @@
       "symbol": "CLAUDE_CODE_HOST_AUTH_REFRESH_TIMEOUT_MS",
       "type": "env_var",
       "first_seen": "2.1.145",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
+      "symbol": "CLAUDE_CODE_HOST_AUTH_WAIT",
+      "type": "env_var",
+      "first_seen": "2.1.352",
       "removed_in": null,
       "status": "needs_review",
       "provenance": "binary",
@@ -23280,6 +23625,18 @@
       "symbol": "CLAUDE_CODE_INPUT_WAITS_FOR_AUTO_MODE",
       "type": "env_var",
       "first_seen": "2.1.345",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
+      "symbol": "CLAUDE_CODE_INTERACTIVE_INIT",
+      "type": "env_var",
+      "first_seen": "2.1.352",
       "removed_in": null,
       "status": "needs_review",
       "provenance": "binary",
@@ -24077,11 +24434,12 @@
       "type": "env_var",
       "first_seen": "2.1.333",
       "removed_in": null,
-      "status": "needs_review",
-      "provenance": "binary",
-      "confidence": "medium",
-      "description": "",
-      "source_url": null,
+      "status": "active",
+      "provenance": "docs",
+      "confidence": "high",
+      "description": "Set to `1` to tell most MCP servers when tool search or Code Mode is on, with `com.anthropic/tool-search` and `com.anthropic/code-mode` keys in the `_meta` of `tools/list` requests. Set to `0` to omit the keys, which Claude Code can send by default. Ignored in project and local settings. Requires Claude Code v2.1.333 or later",
+      "description_source": "docs",
+      "source_url": "https://code.claude.com/docs/en/env-vars.md",
       "category": "claude-code"
     },
     {
@@ -24465,7 +24823,7 @@
       "status": "active",
       "provenance": "changelog",
       "confidence": "high",
-      "description": "OAuth access token for claude.ai authentication. Alternative to `/login` for SDK and automated environments. Ignored in project and local settings. Takes precedence over keychain-stored credentials. Generate one with `claude setup-token`. Unless you run `/login`, Claude Code uses the token you set for the whole session. To replace an expired token, generate a new one and restart",
+      "description": "OAuth access token for claude.ai authentication. Alternative to `/login` for SDK and automated environments. Ignored in project and local settings. Takes precedence over keychain-stored credentials. Generate one with `claude setup-token`. Unless you run `/login`, Claude Code uses the token you set for the whole session. To replace an expired token, generate a new one and restart. To run `claude -p` from a subprocess, see What the subprocess environment scrub removes",
       "description_source": "docs",
       "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "claude-code"
@@ -24681,6 +25039,18 @@
       "description": "Set to `1` to let Claude Code run your package manager's upgrade command in the background when a new version is available. Applies to Homebrew and WinGet installations. Other package managers continue to show the upgrade command without running it. See Auto updates",
       "description_source": "docs",
       "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
+      "category": "claude-code"
+    },
+    {
+      "symbol": "CLAUDE_CODE_PAINTER_V2",
+      "type": "env_var",
+      "first_seen": "2.1.352",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
       "category": "claude-code"
     },
     {
@@ -25400,7 +25770,7 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "Set to `1` to propagate W3C trace context when `ANTHROPIC_BASE_URL` points at a custom proxy. Propagation covers the `traceparent` header on model and HTTP MCP requests and the `TRACEPARENT` environment variable for Bash, PowerShell, and hook subprocesses. By default, propagation is enabled only when connected directly to the Anthropic API. Added in v2.1.152. See Traces (beta)",
+      "description": "Set to `1` to propagate W3C trace context when `ANTHROPIC_BASE_URL` points at a custom proxy. While tracing is active, Claude Code then adds the `traceparent` header to model requests from your conversation and subagents and to `http` and `sse` MCP requests. Under the same conditions, it sets the `TRACEPARENT` environment variable for some local commands, such as Bash, PowerShell, and hook commands. See Traces (beta)",
       "description_source": "docs",
       "source_url": "https://code.claude.com/docs/en/env-vars.md",
       "category": "claude-code"
@@ -26042,6 +26412,18 @@
       "category": "claude-code"
     },
     {
+      "symbol": "CLAUDE_CODE_RENDERER_V2",
+      "type": "env_var",
+      "first_seen": "2.1.352",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
       "symbol": "CLAUDE_CODE_REPL",
       "type": "env_var",
       "first_seen": "2.1.89",
@@ -26511,6 +26893,18 @@
       "category": "claude-code"
     },
     {
+      "symbol": "CLAUDE_CODE_RUNNER_MODEL_BETAS",
+      "type": "env_var",
+      "first_seen": "2.1.352",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
       "symbol": "CLAUDE_CODE_RUNNER_MODEL_SOCKET",
       "type": "env_var",
       "first_seen": "2.1.327",
@@ -26749,7 +27143,7 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "Set to `0` to turn off Claude-drafted feedback for a session. Set to `1` to turn it on where your account already has access; the variable can't grant access itself, and the other switches that turn feedback off, such as `DISABLE_FEEDBACK_COMMAND` and the `feedbackDrafts` setting's `off` value, still apply",
+      "description": "Removed on December 7, 2026, together with the Claude-drafted feedback it controlled",
       "description_source": "docs",
       "source_url": "https://code.claude.com/docs/en/env-vars.md",
       "category": "claude-code"
@@ -28314,6 +28708,18 @@
       "category": "claude-code"
     },
     {
+      "symbol": "CLAUDE_CODE_TIMED_MODEL",
+      "type": "env_var",
+      "first_seen": "2.1.352",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
       "symbol": "CLAUDE_CODE_TMPDIR",
       "type": "env_var",
       "first_seen": "2.1.5",
@@ -28919,6 +29325,18 @@
       "symbol": "CLAUDE_CODE_VERSION",
       "type": "env_var",
       "first_seen": "2.1.136",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
+      "symbol": "CLAUDE_CODE_VIRTUAL_LIST_V2",
+      "type": "env_var",
+      "first_seen": "2.1.352",
       "removed_in": null,
       "status": "needs_review",
       "provenance": "binary",
@@ -31719,6 +32137,18 @@
       "category": "runtime"
     },
     {
+      "symbol": "NODE_USE_ENV_PROXY",
+      "type": "env_var",
+      "first_seen": "2.1.191",
+      "removed_in": null,
+      "status": "active",
+      "provenance": "changelog",
+      "confidence": "high",
+      "description": "",
+      "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
+      "category": "runtime"
+    },
+    {
       "symbol": "NO_COLOR",
       "type": "env_var",
       "first_seen": "2.1.98",
@@ -32039,6 +32469,19 @@
       "confidence": "high",
       "description": "Set to `1` to include tool input arguments, MCP server names, user-authored workflow names, and raw tool error strings in OpenTelemetry traces and logs. Some span attributes, such as `tool_name`, carry MCP server and tool names either way. See other details it adds. Set to `0` to hide third-party plugin and skill names that can appear when unset. Ignored in project and local settings, except off values.",
       "description_source": "docs",
+      "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
+      "category": "telemetry"
+    },
+    {
+      "symbol": "OTEL_LOG_TOOL_NAMES",
+      "type": "env_var",
+      "first_seen": "2.1.352",
+      "removed_in": null,
+      "status": "active",
+      "provenance": "changelog",
+      "confidence": "high",
+      "description": "Added `OTEL_LOG_TOOL_NAMES` to log MCP, skill and plugin names, without tool inputs, in OpenTelemetry's tool, `skill_activated` and `plugin_loaded` events",
+      "description_source": "changelog",
       "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "telemetry"
     },
@@ -32871,11 +33314,11 @@
       "first_seen": "0.2.9",
       "removed_in": null,
       "status": "active",
-      "provenance": "docs",
+      "provenance": "changelog",
       "confidence": "high",
       "description": "Set to `0` to use system-installed `rg` instead of `rg` included with Claude Code",
       "description_source": "docs",
-      "source_url": "https://code.claude.com/docs/en/env-vars.md",
+      "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "other"
     },
     {

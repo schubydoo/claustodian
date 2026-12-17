@@ -763,6 +763,12 @@
         "description": "Rewrite `https://<host>/...` source URLs to `git@<host>:...` before cloning, for SSH-only git hosts. Repeatable; flag only. For Bitbucket Cloud, see Rewrite git URLs for private networks."
       }
     ],
+    "cli_flag:--health-host": [
+      {
+        "from": "2.1.352",
+        "description": "Serve `/healthz` and `/metrics` on `127.0.0.1` only. Requires Claude Code v2.1.341 or later."
+      }
+    ],
     "cli_flag:--health-port": [
       {
         "from": "2.1.306",
@@ -2461,6 +2467,10 @@
       {
         "from": "2.1.247",
         "description": "Send product feedback about Claude Code. Opens the same dialog as `/bug`, with the same consent step, sending rules, and mid-turn behavior. In sessions with Claude-drafted feedback, `/feedback` with no argument opens the drafts queue instead, where you review, edit, send, or discard the drafts Claude queued; the queue includes an option to write a new report in the dialog. With an argument, and for `/bug` always, the dialog opens directly"
+      },
+      {
+        "from": "2.1.352",
+        "description": "Send product feedback about Claude Code. Opens the same dialog as `/bug`, with the same consent step, sending rules, and mid-turn behavior. For feedback drafts that Claude saved earlier, see SendFeedback tool behavior"
       }
     ],
     "command:/fewer-permission-prompts": [
@@ -2803,6 +2813,10 @@
       {
         "from": "2.1.351",
         "description": "Have Claude write a plan before it starts the work, in plan mode or a sidebar. Pass an optional description to start with that task, for example `/plan fix the auth bug`. To open the session's plan in the sidebar or your editor, run `/plan open` in a local terminal session. Opening the plan in your editor also turns on plan mode"
+      },
+      {
+        "from": "2.1.352",
+        "description": "Have Claude write a plan before it starts the work, in plan mode or a sidebar. Pass an optional description to start with that task, for example `/plan fix the auth bug`. To open the session's plan in the sidebar or your editor, run `/plan open` in a local terminal session. When `/plan open` uses your editor, Claude Code also turns on plan mode"
       }
     ],
     "command:/plugin": [
@@ -2845,6 +2859,12 @@
       {
         "from": "2.1.332",
         "description": "View and update your privacy settings or get a link to them on claude.ai. Only available for Pro, Max, and Ultra plan subscribers"
+      }
+    ],
+    "command:/project": [
+      {
+        "from": "2.1.352",
+        "description": "Set the claude.ai Project for this session's usage reports. Requires Claude Code v2.1.345 or later and feature-flag fetching. Available in beta on Enterprise plans, depending on your organization's data and compliance setup. See Set the claude.ai Project for a session"
       }
     ],
     "command:/radio": [
@@ -3625,6 +3645,12 @@
       {
         "from": "2.1.259",
         "description": "Make managed settings the only settings source of permission rules. Claude Code then ignores `allow`, `ask`, and `deny` rules in user, project, local, and `--settings` files, ignores `--allowedTools`, hides the always-allow choices in permission prompts, and stops saving new rules."
+      }
+    ],
+    "config_key:allowMobileSimulatorToolsOutsideSandbox": [
+      {
+        "from": "2.1.352",
+        "description": "Let Claude use its tools for the desktop app's iOS Simulator pane where you require the sandbox in managed settings, with `sandbox.enabled` set to `true` and `sandbox.allowUnsandboxedCommands` set to `false`. The desktop app reads this key; the terminal CLI ignores it. Requires Claude Desktop v5.1231.0 or later."
       }
     ],
     "config_key:allowNestedModelAccessUnderForceLogin": [
@@ -4697,6 +4723,10 @@
       {
         "from": "2.1.239",
         "description": "Name backup models for Claude Code to try, in order, when your primary model is overloaded or unavailable. Claude Code switches to the next available model in the chain for the rest of the turn and shows a notice. Without a chain, Claude Code retries the same model and then surfaces the server's error, and you retry or switch models yourself."
+      },
+      {
+        "from": "2.1.352",
+        "description": "Name backup models for Claude Code to try, in order, when your primary model is overloaded or unavailable. Claude Code switches to the next available backup model for the rest of the turn and shows a notice."
       }
     ],
     "config_key:fastMode": [
@@ -4743,6 +4773,10 @@
       {
         "from": "2.1.247",
         "description": "Control Claude-drafted feedback: whether Claude can queue feedback drafts for you to review, and whether Claude Code shows a card when Claude queues one."
+      },
+      {
+        "from": "2.1.352",
+        "description": "> [!WARNING] > > Removed on December 7, 2026, together with Claude-drafted feedback."
       }
     ],
     "config_key:feedbackSurveyRate": [
@@ -7705,6 +7739,10 @@
       {
         "from": "2.1.334",
         "description": "Name the claude.ai Project your usage is reported under: its UUID or ID. Set it in the launch environment. Takes precedence over `attributionProject` and your organization's default, and is sent under the same conditions. Requires Claude Code v2.1.305 or later"
+      },
+      {
+        "from": "2.1.352",
+        "description": "Name the claude.ai Project your usage is reported under: its UUID or ID. Set it in the launch environment. Takes precedence over `/project`, `attributionProject` and your organization's default, and is sent under the same conditions as the `attributionProject` setting. Requires Claude Code v2.1.305 or later"
       }
     ],
     "env_var:CLAUDE_CODE_AUTOMOUNT_ROOTS": [
@@ -8283,6 +8321,10 @@
       {
         "from": "2.1.287",
         "description": "Set to `1` to stop Claude Code on Amazon Bedrock and Google Cloud's Agent Platform from switching to an older model when your account loses access to a session's model mid-session; the refused request fails at once instead. A fallback model chain you configure still switches on that refusal, and the startup model checks still fall back at launch. Requires Claude Code v2.1.285 or later"
+      },
+      {
+        "from": "2.1.352",
+        "description": "Set to `1` to stop Claude Code from switching to a model that it picks when your provider refuses the session's model. Claude Code still falls back during the startup model checks on Amazon Bedrock and Google Cloud's Agent Platform. Requires Claude Code v2.1.285 or later"
       }
     ],
     "env_var:CLAUDE_CODE_DISABLE_MOUNTED_DRIVE_RM_PROMPT": [
@@ -8933,6 +8975,12 @@
         "description": "How many minutes background work can keep an active goal waiting before Claude Code asks Claude to check on it. Default `30`. Set `0` to turn check-ins off. Give whole minutes in plain digits, at most `10080`, which is one week. Claude Code treats any other value as unset and uses the default. Requires Claude Code v2.1.234 or later"
       }
     ],
+    "env_var:CLAUDE_CODE_GOOGLE_CREDENTIAL_HOSTS": [
+      {
+        "from": "2.1.352",
+        "description": "Comma-separated hosts besides Google's that Claude Code accepts in your Google Cloud credential file, each as `host` or `host:port`. Add a host only when it's your company's token service. Set it in the environment that starts Claude Code or in endpoint-managed settings. Requires Claude Code v2.1.341 or later"
+      }
+    ],
     "env_var:CLAUDE_CODE_GZIP_REQUEST_BODIES": [
       {
         "from": "2.1.291",
@@ -9155,6 +9203,12 @@
         "description": "How long in milliseconds the first turn of a non-interactive session waits for MCP servers that are still connecting, in place of the default first-turn wait. In a self-hosted environment, it changes only how long the wait lasts. Some servers keep a wait of their own regardless of the value; Connection timing lists them. Set to `0` to skip the wait for every other server. Requires Claude Code v2.1.274 or later"
       }
     ],
+    "env_var:CLAUDE_CODE_MCP_TOOL_DISCOVERY": [
+      {
+        "from": "2.1.352",
+        "description": "Set to `1` to tell most MCP servers when tool search or Code Mode is on, with `com.anthropic/tool-search` and `com.anthropic/code-mode` keys in the `_meta` of `tools/list` requests. Set to `0` to omit the keys, which Claude Code can send by default. Ignored in project and local settings. Requires Claude Code v2.1.333 or later"
+      }
+    ],
     "env_var:CLAUDE_CODE_MCP_TOOL_IDLE_TIMEOUT": [
       {
         "from": "2.1.201",
@@ -9293,6 +9347,10 @@
       {
         "from": "2.1.317",
         "description": "OAuth access token for claude.ai authentication. Alternative to `/login` for SDK and automated environments. Ignored in project and local settings. Takes precedence over keychain-stored credentials. Generate one with `claude setup-token`. Unless you run `/login`, Claude Code uses the token you set for the whole session. To replace an expired token, generate a new one and restart"
+      },
+      {
+        "from": "2.1.352",
+        "description": "OAuth access token for claude.ai authentication. Alternative to `/login` for SDK and automated environments. Ignored in project and local settings. Takes precedence over keychain-stored credentials. Generate one with `claude setup-token`. Unless you run `/login`, Claude Code uses the token you set for the whole session. To replace an expired token, generate a new one and restart. To run `claude -p` from a subprocess, see What the subprocess environment scrub removes"
       }
     ],
     "env_var:CLAUDE_CODE_OPUS_4_6_FAST_MODE_OVERRIDE": [
@@ -9499,6 +9557,10 @@
       {
         "from": "2.1.201",
         "description": "Set to `1` to propagate W3C trace context when `ANTHROPIC_BASE_URL` points at a custom proxy. Propagation covers the `traceparent` header on model and HTTP MCP requests and the `TRACEPARENT` environment variable for Bash, PowerShell, and hook subprocesses. By default, propagation is enabled only when connected directly to the Anthropic API. Added in v2.1.152. See Traces (beta)"
+      },
+      {
+        "from": "2.1.352",
+        "description": "Set to `1` to propagate W3C trace context when `ANTHROPIC_BASE_URL` points at a custom proxy. While tracing is active, Claude Code then adds the `traceparent` header to model requests from your conversation and subagents and to `http` and `sse` MCP requests. Under the same conditions, it sets the `TRACEPARENT` environment variable for some local commands, such as Bash, PowerShell, and hook commands. See Traces (beta)"
       }
     ],
     "env_var:CLAUDE_CODE_PROVIDER_MANAGED_BY_HOST": [
@@ -9727,6 +9789,10 @@
       {
         "from": "2.1.247",
         "description": "Set to `0` to turn off Claude-drafted feedback for a session. Set to `1` to turn it on where your account already has access; the variable can't grant access itself, and the other switches that turn feedback off, such as `DISABLE_FEEDBACK_COMMAND` and the `feedbackDrafts` setting's `off` value, still apply"
+      },
+      {
+        "from": "2.1.352",
+        "description": "Removed on December 7, 2026, together with the Claude-drafted feedback it controlled"
       }
     ],
     "env_var:CLAUDE_CODE_SESSIONEND_HOOKS_TIMEOUT_MS": [

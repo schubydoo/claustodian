@@ -707,6 +707,10 @@
       {
         "from": "2.1.302",
         "description": "URL for a signed configuration document. Claude Code exits if it cannot load it, or if it has no entry for the selected model and --allow-other-models is not set. Setting CLAUDE_CODE_CLIENT_DATA_URL instead keeps the URL out of the process list"
+      },
+      {
+        "from": "2.1.352",
+        "description": "URL or path of a signed configuration document. Claude Code exits if it cannot load it, or if it has no entry for the selected model and --allow-other-models is not set. Setting CLAUDE_CODE_CLIENT_DATA_URL instead keeps the URL out of the process list"
       }
     ],
     "cli_flag:--client-id": [
@@ -3879,6 +3883,12 @@
         "description": "Toggle between Vim and Normal editing modes"
       }
     ],
+    "command:/vivid-sundae": [
+      {
+        "from": "2.1.352",
+        "description": "Open"
+      }
+    ],
     "command:/voice": [
       {
         "from": "2.1.59",
@@ -4077,6 +4087,10 @@
       {
         "from": "2.1.337",
         "description": "@internal Organization UUID, or an array of UUIDs, whose admin console settings this computer takes when a person signs in to that organization. An organization sign-in to any other organization is refused, and an empty or invalid value names none. Unlike forceLoginOrgUUID, it refuses no API key, auth token or apiKeyHelper (forceLoginMethod still does) and does not limit claude.ai or Console logins. Signed server-managed settings from an organization outside the list supply no MCP servers in any session. Where there is nobody to ask they keep only their restrictions, unless an app such as Claude Desktop supplies the session's provider without a claude.ai sign-in, or the session reaches the API over a Unix socket. A terminal asks before it applies changes that need approval. So also list any claude.ai or Console organization of yours that has server-managed settings. It requires no sign-in and limits no address (allowedProviders does). Outside third-party Claude Desktop, a request that sends a Microsoft Foundry key or token from the env of this computer's managed settings to any resource but the ANTHROPIC_FOUNDRY_RESOURCE set there is refused, as under forceLoginOrgUUID. Ignored where forceLoginOrgUUID is set. Only honored from this computer's own managed settings (MDM or the managed-settings file, whichever has priority); ignored in server-managed, user, project and local settings."
+      },
+      {
+        "from": "2.1.352",
+        "description": "@internal Organization UUID, or an array of UUIDs, whose admin console settings this computer takes when a person signs in to that organization. An organization sign-in to any other organization is refused, and an empty or invalid value names none. Unlike forceLoginOrgUUID, it refuses no API key, auth token or apiKeyHelper (forceLoginMethod still does) and does not limit claude.ai or Console logins. Server-managed settings whose signature names an organization outside the list, or whose anthropic-organization-id response header does (a gateway's header is not read), supply no MCP servers in any session. Where there is nobody to ask they keep only their restrictions, unless an app such as Claude Desktop supplies the session's provider without a claude.ai sign-in, or the session reaches the API over a Unix socket. A terminal asks before it applies changes that need approval. So also list any claude.ai or Console organization of yours that has server-managed settings. It requires no sign-in and limits no address (allowedProviders does). Outside third-party Claude Desktop, a request that sends a Microsoft Foundry key or token from the env of this computer's managed settings to any resource but the ANTHROPIC_FOUNDRY_RESOURCE set there is refused, as under forceLoginOrgUUID. Ignored where forceLoginOrgUUID is set. Only honored from this computer's own managed settings (MDM or the managed-settings file, whichever has priority); ignored in server-managed, user, project and local settings."
       }
     ],
     "config_key:allowedChannelPlugins": [
@@ -4929,6 +4943,10 @@
       {
         "from": "2.1.322",
         "description": "When true, fast mode is enabled. When absent or false, fast mode is off. On Vertex a saved value is ignored: use /fast each session."
+      },
+      {
+        "from": "2.1.352",
+        "description": "When true, fast mode is enabled. When absent or false, fast mode is off. On Google Cloud a saved value is ignored: use /fast each session."
       }
     ],
     "config_key:fastModePerSessionOptIn": [
@@ -5383,6 +5401,10 @@
       {
         "from": "2.1.339",
         "description": "Refuse file-tool reads (Read, Grep, Glob, LSP) outside the working directories in every permission mode; true in any settings source wins. No allow rule lifts it. Also binds shell commands: one that names a path outside them is asked about in every mode, and the sandbox, where it is on, denies such reads."
+      },
+      {
+        "from": "2.1.352",
+        "description": "Refuse file-tool reads (Read, Grep, Glob, LSP) outside the working directories in every permission mode; true in any settings source wins. No allow rule lifts it. Also binds shell commands: one that names a path outside them is asked about (in auto mode, the classifier may decide instead), and the sandbox, where it is on, denies such reads."
       }
     ],
     "config_key:permissions.blockWritesOutsideWorkingDirectories": [
@@ -5469,6 +5491,12 @@
       {
         "from": "2.0.22",
         "description": "Per-plugin configuration including MCP server user configs, keyed by plugin ID (plugin@marketplace format)"
+      }
+    ],
+    "config_key:pluginRedirects": [
+      {
+        "from": "2.1.352",
+        "description": "Moves users from one plugin id to another: { \"<plugin>@<old-marketplace>\": \"<plugin>@<new-marketplace>\" }. A user who has the old id enabled (or turned off) is treated as having done so to the new one: the enabledPlugins entry and plugin options in the user's own settings files move to the new id once it is on this machine (a repository's files are left alone), the old copy is no longer loaded, and, where the user's own or managed settings enabled the old id, the new id is fetched and the move made at the next session start, by the next full plugin load (/reload-plugins), or, in a running session whose old copy no longer loads, by that session's next plugin reload; until then the old id keeps loading where its marketplace is still allowed and still lists it (a full load whose fetch of the new id fails loads neither id that time, every start under CLAUDE_CODE_SYNC_PLUGIN_INSTALL too while it keeps failing; one where only a repository's settings turn the old id on keeps the old id until the user installs the new one, unless the new marketplace is a folder on this machine that holds it). The new marketplace must be registered from the source managed settings declare under that name in extraKnownMarketplaces (or be an official Anthropic marketplace), be allowed by strictKnownMarketplaces and blockedMarketplaces when those are set, and list the plugin; until then the entry is left as it is. Where both ids are set, the one set at the higher scope decides, so a user's false on the new id does not undo a managed true on the old one (a managed false on the old id stays there, as a block). Set the new id in managed enabledPlugins too. Until then, in a session where only managed plugins' hooks may run (allowManagedHooksOnly, --safe-mode, --bare, a disableAllHooks set outside managed settings, or a host that runs hooks elsewhere), a plugin that managed enabledPlugins enables keeps its old id, loading and updating from its old marketplace as before with its hooks running, while its old copy is on this machine and that marketplace is one managed settings declare, allow and that still lists it. Other plugins redirected out of that marketplace whose old copies are on this machine stay with it, and where a user also enabled the new id both ids load and what its hooks save meanwhile stays under the old id. If any of these is not so, the plugin is moved and its hooks do not run in such a session, since they count as the user's own. Blocking the old marketplace makes it move. Without the new id in managed enabledPlugins the plugin also would not stay on once the redirect is removed. Managed pluginConfigs are not rewritten: an entry under the old id also applies to the new id only while a settings file still names the old id, so set them for the new id too. An id listed in managed prependPlugins or appendPlugins is not redirected: to move such a plugin, put the new id in place of the old one in those keys and in enabledPlugins. Write the final id: an entry whose target is itself redirected is ignored. Redirect a plugin together with its dependencies and the plugins that depend on it; the new marketplace must list each dependency under the name the plugin declares. A plugin left depending on the old id does not load (a dependency error). Secrets and the plugin's data folder stay under the old id; what the plugin's hooks saved with $.store is copied to the new id the first time a load serves the new id, unless the new id already has saved data. Only honored from managed settings (server-managed, MDM / OS policy, or managed-settings.json); ignored in user, project and local settings and in a settings document a launching application passes with --managed-settings."
       }
     ],
     "config_key:pluginSuggestionMarketplaces": [
@@ -5909,6 +5937,12 @@
         "description": "Run Bash commands inside the sandbox. Default: false. When managed settings or a --settings file set allowUnsandboxedCommands: false, or managed settings set network.allowManagedDomainsOnly: true, and managed, --settings or user settings set true, false from project settings (.claude/settings.json and .claude/settings.local.json) is ignored (true there still applies). In a non-interactive session whose host does not trust the folder, project settings cannot turn it off or loosen any other sandbox setting, and a sandbox that only they turn on lets no command skip a prompt."
       }
     ],
+    "config_key:sandbox.enabled.backend": [
+      {
+        "from": "2.1.352",
+        "description": "Windows only: how sandboxed commands are confined. There is no default: until it is set, sandboxed commands are refused. \"sandboxuser\" runs them as the dedicated sandbox account that the sandbox set-up creates. \"mxc\" runs them in a Microsoft eXecution Container (BaseContainer) through the MXC SDK, with no install step; experimental. Managed settings decide over --settings, and --settings over user settings. On \"mxc\" only the PowerShell tool is enabled and Bash commands are refused (MXC cannot run Git Bash yet); network.allowLocalBinding does not apply, and sandboxed commands are refused while network.tlsTerminate is set, or while managed settings lock reads (filesystem.allowManagedReadPathsOnly) without picking \"mxc\" themselves. Read from user, managed/policy or --settings settings only; a value in project settings (.claude/settings.json and .claude/settings.local.json) is ignored."
+      }
+    ],
     "config_key:sandbox.excludedCommands": [
       {
         "from": "2.0.11",
@@ -5925,6 +5959,10 @@
       {
         "from": "2.1.345",
         "description": "Command patterns (Bash permission-rule syntax) for commands to run outside the sandbox. An entry takes a call out of the sandbox only when every command in the call matches an entry: in a Bash pipe or a chain such as `a && b`, each part needs its own match. Some calls stay sandboxed whatever the entries, such as one with a `cd`, a command substitution, or a redirect other than a file-descriptor duplication like `2>&1`, a heredoc included. A convenience, not a security boundary: excluded commands still go through the permission flow. Merged across settings sources. When managed settings or a --settings file set allowUnsandboxedCommands: false, or managed settings set network.allowManagedDomainsOnly: true, values from project settings (.claude/settings.json and .claude/settings.local.json) are ignored. With allowManagedExcludedCommandsOnly, only managed settings supply it."
+      },
+      {
+        "from": "2.1.352",
+        "description": "Command patterns (Bash permission-rule syntax) for commands to run outside the sandbox. An entry takes a call out of the sandbox only when every command in the call matches an entry: in a Bash pipe or a chain such as `a && b`, each part needs its own match. Some calls stay sandboxed whatever the entries, such as one with a `cd`, a command substitution, or a redirect other than a file-descriptor duplication like `2>&1`, a heredoc included. A convenience, not a security boundary: excluded commands still go through the permission flow. Merged across settings sources. When managed settings or a --settings file set allowUnsandboxedCommands: false, or managed settings set network.allowManagedDomainsOnly: true, values from project settings (.claude/settings.json and .claude/settings.local.json) are ignored. With allowManagedExcludedCommandsOnly, only managed settings supply it. With network.appliesTo: \"everything\", an entry lifts only the file and credential limits of a Bash command, which stays behind the network filter."
       }
     ],
     "config_key:sandbox.failIfUnavailable": [
@@ -6081,6 +6119,12 @@
         "description": "macOS only: If true, sandboxed commands can bind to localhost ports. When managed settings or a --settings file set allowUnsandboxedCommands: false, or managed settings set network.allowManagedDomainsOnly: true, true from project settings (.claude/settings.json and .claude/settings.local.json) is ignored (false there still applies)."
       }
     ],
+    "config_key:sandbox.network.allowLocalPorts": [
+      {
+        "from": "2.1.352",
+        "description": "macOS only: localhost TCP ports that sandboxed commands can connect to directly. The sandbox does not filter what the program on that port does for them. A local address in network.deniedDomains closes the port. Read from user, managed/policy or --settings settings only, and from managed settings alone under strictAllowlist, allowManagedDomainsOnly or a managed allowLocalBinding of false; a value in project settings (.claude/settings.json and .claude/settings.local.json) is ignored."
+      }
+    ],
     "config_key:sandbox.network.allowMachLookup": [
       {
         "from": "2.1.97",
@@ -6113,12 +6157,22 @@
       {
         "from": "2.1.285",
         "description": "macOS only: Unix socket paths to allow. Ignored on Linux (seccomp cannot filter by path). Merged across settings sources. When managed settings or a --settings file set allowUnsandboxedCommands: false, or managed settings set network.allowManagedDomainsOnly: true, values from project settings (.claude/settings.json and .claude/settings.local.json) are ignored."
+      },
+      {
+        "from": "2.1.352",
+        "description": "macOS only: Unix socket paths to allow. Ignored on Linux (seccomp cannot filter by path). Where the sandbox limits only the network, the path of Listeners in the folder \"/var/run/com.apple.launchd.*\" (under /tmp on older macOS) names the system SSH agent. Commands can then use its keys and, where /usr/local/lib is writable, have it run code outside the sandbox. Merged across settings sources. When managed settings or a --settings file set allowUnsandboxedCommands: false, or managed settings set network.allowManagedDomainsOnly: true, values from project settings (.claude/settings.json and .claude/settings.local.json) are ignored."
       }
     ],
     "config_key:sandbox.network.allowedDomains": [
       {
         "from": "2.1.285",
         "description": "Domains sandboxed commands may reach without a prompt (wildcards such as *.example.com supported). Merged with WebFetch(domain:…) allow rules and across settings sources. When managed settings or a --settings file set allowUnsandboxedCommands: false, or managed settings set network.allowManagedDomainsOnly: true, values from project settings (.claude/settings.json and .claude/settings.local.json) are ignored. With network.allowManagedDomainsOnly, only managed settings supply it."
+      }
+    ],
+    "config_key:sandbox.network.default": [
+      {
+        "from": "2.1.352",
+        "description": "A host that no list names is never allowed by default. Needed beside sandbox.default: \"allow\"."
       }
     ],
     "config_key:sandbox.network.deniedDomains": [
@@ -6131,12 +6185,20 @@
       {
         "from": "2.1.285",
         "description": "Local TCP port of your own HTTP proxy for sandboxed traffic, used instead of the proxy Claude Code runs. When managed settings or a --settings file set allowUnsandboxedCommands: false, network.deniedDomains or a WebFetch(domain:…) deny rule, when managed settings set network.allowManagedDomainsOnly: true, or when managed, --settings or user settings set network.strictAllowlist: true, values from project settings (.claude/settings.json and .claude/settings.local.json) are ignored. With network.allowManagedDomainsOnly, only managed settings may set it."
+      },
+      {
+        "from": "2.1.352",
+        "description": "Local TCP port of your own HTTP proxy for sandboxed traffic, used instead of the proxy Claude Code runs. When managed settings or a --settings file set allowUnsandboxedCommands: false, network.deniedDomains, a network request rule or a WebFetch(domain:…) deny rule, when managed settings set network.allowManagedDomainsOnly: true, or when managed, --settings or user settings set network.strictAllowlist: true, values from project settings (.claude/settings.json and .claude/settings.local.json) are ignored. With network.allowManagedDomainsOnly, only managed settings may set it."
       }
     ],
     "config_key:sandbox.network.socksProxyPort": [
       {
         "from": "2.1.285",
         "description": "Local TCP port of your own SOCKS5 proxy for sandboxed traffic, used instead of the proxy Claude Code runs. When managed settings or a --settings file set allowUnsandboxedCommands: false, network.deniedDomains or a WebFetch(domain:…) deny rule, when managed settings set network.allowManagedDomainsOnly: true, or when managed, --settings or user settings set network.strictAllowlist: true, values from project settings (.claude/settings.json and .claude/settings.local.json) are ignored. With network.allowManagedDomainsOnly, only managed settings may set it."
+      },
+      {
+        "from": "2.1.352",
+        "description": "Local TCP port of your own SOCKS5 proxy for sandboxed traffic, used instead of the proxy Claude Code runs. When managed settings or a --settings file set allowUnsandboxedCommands: false, network.deniedDomains, a network request rule or a WebFetch(domain:…) deny rule, when managed settings set network.allowManagedDomainsOnly: true, or when managed, --settings or user settings set network.strictAllowlist: true, values from project settings (.claude/settings.json and .claude/settings.local.json) are ignored. With network.allowManagedDomainsOnly, only managed settings may set it."
       }
     ],
     "config_key:sandbox.network.strictAllowlist": [
@@ -6161,6 +6223,30 @@
       {
         "from": "2.1.221",
         "description": "[EXPERIMENTAL] Enable in-process TLS termination so the per-request filter can see HTTPS request bodies. Provide a CA cert+key, or omit both to have sandbox-runtime generate an ephemeral one for the session. On native Windows an ephemeral CA cannot pass the sandbox trust check, so omitting the paths uses a persistent CA managed by the sandbox runtime (set up and trusted via /sandbox install); configured paths are passed to the sandbox runtime verbatim, which rejects a bad or incomplete pair at sandbox initialization. Only honored from user, managed/policy, or CLI (`--settings`) settings — project settings (.claude/settings.json and .claude/settings.local.json) are ignored."
+      }
+    ],
+    "config_key:sandbox.network.tlsTerminate.excludeDomains": [
+      {
+        "from": "2.1.352",
+        "description": "Hosts whose HTTPS is left as it is, for programs that pin certificates or present their own. Ignored on native Windows."
+      }
+    ],
+    "config_key:sandbox.network.tlsTerminate.extraCaCertPaths": [
+      {
+        "from": "2.1.352",
+        "description": "PEM files of certificate authorities that sandboxed commands trust too. Ignored on native Windows."
+      }
+    ],
+    "config_key:sandbox.network.tlsTerminate.onlyWhereNeeded": [
+      {
+        "from": "2.1.352",
+        "description": "Inspect HTTPS only where a network rule has to read or ask about requests (denyWrite on a whole host too), or a masked credential can be sent (with no injectHosts, all of allowedDomains). Other allowed hosts pass through, so WebSockets and programs with their own certificate authorities work there. Their Host header is not checked, so a command can reach another host on the same servers, even one with rules. Programs that use the sandbox certificate bundle need any private certificate authority of those hosts in extraCaCertPaths. On macOS this setting has programs built with Go 1.27 or later use that bundle in place of the keychain. Where managed settings set sandbox.network, only they can turn this on. Default: false. Ignored on native Windows."
+      }
+    ],
+    "config_key:sandbox.network.trustGitOverSsh": [
+      {
+        "from": "2.1.352",
+        "description": "macOS only: git hosts, each an exact host and port such as \"github.com:22\", where the network rules judge git over SSH by repository. It allows no host by itself. A fetch counts as one POST to git-upload-pack under the repository's path, and a push or a Git LFS upload as one to git-receive-pack. The sandbox runs ssh itself, with only the git command that it checked. Where it cannot, such as behind another proxy or for a rule that reads headers, the connection is asked about. A deny rule on the host and port still refuses all SSH there. List only a host where a repository has the same path over SSH, with or without a leading slash, as over HTTPS: GitHub and GitLab.com do, and Bitbucket Data Center and a plain SSH server don't. An entry counts only if each settings source with rules on that host lists it too, or is overridden by one that does. Values from project settings (.claude/settings.json and .claude/settings.local.json) are ignored."
       }
     ],
     "config_key:sandbox.ripgrep": [
