@@ -4031,3 +4031,39 @@ describe('enrichWithBinary — an alias sighting and an anchored date', () => {
     expect(enrichWithBinary([restart(true)], aliasOnly)[0]?.first_seen).toBe('2.1.212');
   });
 });
+
+describe('buildEnrichedSnapshots: an announced removal the binary corroborates', () => {
+  const blocks = [
+    { version: '2.1.3', bullets: ['- Removed `/old-cmd`, now that it closed'] },
+    { version: '2.1.2', bullets: [] },
+    { version: '2.1.1', bullets: ['- Added `/old-cmd` to do old things'] },
+  ];
+  const binary = (lastSeen: string): BinaryObservations => ({
+    $generated_by: 'scripts/backfill-binary.ts',
+    source: 'binary',
+    note: '',
+    observedVersions: ['2.1.1', '2.1.2', '2.1.3'],
+    symbols: [
+      {
+        symbol: '/old-cmd',
+        type: 'command',
+        first_seen: '2.1.1',
+        last_seen: lastSeen,
+        removed_in: null,
+      },
+    ],
+  });
+  const names = (snaps: ReturnType<typeof buildEnrichedSnapshots>, v: string) =>
+    snaps.find((s) => s.version === v)?.symbols.map((x) => x.symbol) ?? [];
+
+  it('drops the record from the announcing release on', () => {
+    const snaps = buildEnrichedSnapshots(blocks, docsIndex([]), binary('2.1.2'));
+    expect(names(snaps, '2.1.2')).toContain('/old-cmd');
+    expect(names(snaps, '2.1.3')).not.toContain('/old-cmd');
+  });
+
+  it('keeps the record while the binary still has the name', () => {
+    const snaps = buildEnrichedSnapshots(blocks, docsIndex([]), binary('2.1.3'));
+    expect(names(snaps, '2.1.3')).toContain('/old-cmd');
+  });
+});

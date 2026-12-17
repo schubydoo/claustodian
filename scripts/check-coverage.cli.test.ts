@@ -56,6 +56,7 @@ async function evidenceArgs(
     JSON.stringify({
       $generated_by: 'scripts/backfill-binary.ts',
       source: 'binary',
+      observedVersions: [],
       symbols: [...symbols, filler],
     }),
     'utf-8'
@@ -424,5 +425,45 @@ describe('check-coverage main()', () => {
 
     expect(exitCode).toBe(0);
     expect(logSpy).toHaveBeenCalledWith('--safe-mode');
+  });
+
+  it('does not demand a removal that the binary corroborates', async () => {
+    tmpDir = await mkdtemp(join(tmpdir(), 'claustodian-coverage-'));
+    const changelogPath = join(tmpDir, 'CHANGELOG.md');
+    const datasetPath = join(tmpDir, 'dataset.json');
+    await writeFile(
+      changelogPath,
+      '# Changelog\n\n## 2.1.3\n\n- Removed `/old-cmd`\n\n## 2.1.1\n\n- Added `/old-cmd` to do old things\n',
+      'utf-8'
+    );
+    await writeFile(datasetPath, JSON.stringify({ symbols: [] }), 'utf-8');
+    const evidence = await evidenceArgs(tmpDir, []);
+    const writeBinary = (lastSeen: string) =>
+      writeFile(
+        join(tmpDir as string, 'binary-observations.json'),
+        JSON.stringify({
+          $generated_by: 'scripts/backfill-binary.ts',
+          source: 'binary',
+          observedVersions: ['2.1.1', '2.1.2', '2.1.3'],
+          symbols: [
+            {
+              symbol: '/old-cmd',
+              type: 'command',
+              first_seen: '2.1.1',
+              last_seen: lastSeen,
+              removed_in: null,
+            },
+          ],
+        }),
+        'utf-8'
+      );
+    logSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
+    const args = ['--changelog', changelogPath, '--dataset', datasetPath, ...evidence];
+
+    await writeBinary('2.1.2');
+    expect(await main(args)).toBe(0);
+    // Positive control: with the name still in 2.1.3, the gate demands it.
+    await writeBinary('2.1.3');
+    expect(await main(args)).toBe(1);
   });
 });

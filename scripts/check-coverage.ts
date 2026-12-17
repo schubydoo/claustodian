@@ -36,7 +36,12 @@ import { readFile } from 'node:fs/promises';
 
 import { assertBinaryObservations, loadBinaryObservations } from './binary-lane.js';
 import { compareVersionsAsc, runCli, loadChangelog } from './lib.js';
-import { CONFIRMED_REMOVALS } from './removals.js';
+import {
+  CONFIRMED_REMOVALS,
+  changelogRemovals,
+  removalCandidatesFromBlocks,
+  type ConfirmedRemoval,
+} from './removals.js';
 import {
   assertNonEmptyDocs,
   collectChangelogSymbols,
@@ -70,7 +75,8 @@ function compareKeys(a: string, b: string): number {
 export function findMissingCoverage(
   changelogMd: string,
   datasetSymbols: SymbolRecord[],
-  uncorroborated: (type: string, symbol: string) => boolean = () => false
+  uncorroborated: (type: string, symbol: string) => boolean = () => false,
+  removals: readonly ConfirmedRemoval[] = CONFIRMED_REMOVALS
 ): MissingSymbol[] {
   const known = new Set(datasetSymbols.map((record) => keyFor(record.symbol, record.type)));
   // A confirmed removal is mentioned in the changelog (in its own "Removed `X`"
@@ -78,7 +84,9 @@ export function findMissingCoverage(
   // it from post-removal snapshots. Excluding these keeps the gate from demanding a
   // symbol the dataset intentionally dropped. (Deprecations still appear, so they
   // are covered normally.)
-  const removed = new Set(CONFIRMED_REMOVALS.map((r) => keyFor(r.symbol, r.type)));
+  // `removals` is the scrape's own list, so an announced removal that the binary
+  // corroborates is excluded too.
+  const removed = new Set(removals.map((r) => keyFor(r.symbol, r.type)));
   // The scrape publishes no mod_method record until data/mod-observations.json exists
   // (see buildEnrichedSnapshots). Until the dataset carries the type, a changelog
   // mention of one is not a gap. Once it does, the scrape's own regression guard
@@ -196,6 +204,7 @@ export async function main(argv: string[]): Promise<number> {
   let md: string;
   let dataset: DatasetFile;
   let uncorroborated: (type: string, symbol: string) => boolean;
+  let removals: ConfirmedRemoval[];
   try {
     md = await loadChangelog(options.changelogPath);
     dataset = await loadDataset(options.datasetPath);
@@ -206,6 +215,12 @@ export async function main(argv: string[]): Promise<number> {
     const binary = await loadBinaryObservations(options.binaryPath);
     assertBinaryObservations(binary, options.binaryPath);
     uncorroborated = uncorroboratedBy(docs, binary);
+    const blocks = parseChangelog(md);
+    removals = changelogRemovals(
+      removalCandidatesFromBlocks(blocks),
+      binary,
+      blocks.map((block) => block.version)
+    );
   } catch (err) {
     console.error(
       `Failed to load changelog/dataset: ${err instanceof Error ? err.message : String(err)}`
@@ -220,7 +235,7 @@ export async function main(argv: string[]): Promise<number> {
     return 0;
   }
 
-  const missing = findMissingCoverage(md, dataset.symbols, uncorroborated);
+  const missing = findMissingCoverage(md, dataset.symbols, uncorroborated, removals);
 
   console.log(`${missing.length} changelog symbol(s) missing from ${options.datasetPath}`);
   if (missing.length > 0) {

@@ -189,6 +189,24 @@ describe('evaluateAutoMerge', () => {
   });
 });
 
+describe('evaluateAutoMerge: open changelog removals', () => {
+  it('withholds while a changelog removal waits for a decision', () => {
+    const symbols = [makeSymbol({ symbol: '--foo' })];
+    const verdict = evaluateAutoMerge({ symbols }, { symbols: [...symbols] }, [
+      '/design-login@2.1.349',
+    ]);
+    expect(verdict.safe).toBe(false);
+    expect(verdict.reasons).toEqual([
+      '1 changelog removal(s) wait for a decision in scripts/removals.ts: /design-login@2.1.349',
+    ]);
+  });
+
+  it('clears when none is open', () => {
+    const symbols = [makeSymbol({ symbol: '--foo' })];
+    expect(evaluateAutoMerge({ symbols }, { symbols: [...symbols] }, []).safe).toBe(true);
+  });
+});
+
 describe('summarize', () => {
   it('states the reasons on one line so the PR body can carry them', () => {
     const prev = {

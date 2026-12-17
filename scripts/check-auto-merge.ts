@@ -28,7 +28,7 @@
  * floors here are tuned for the one-new-version case.
  *
  * Usage:
- *   tsx scripts/check-auto-merge.ts <baseFile> <nextFile>
+ *   tsx scripts/check-auto-merge.ts <baseFile> <nextFile> [<pendingRemovals>]
  */
 import { appendFile, readFile } from 'node:fs/promises';
 
@@ -122,10 +122,16 @@ function floorDrops(prev: SymbolRecord[], next: SymbolRecord[], key: 'type'): st
  *    checks `claude --help` before the merge. Hidden flags (`cli-internal`) are
  *    left out: most new ones are top-level SDK flags, and including them would
  *    withhold most releases.
+ * 6. No changelog removal waiting for a decision. `pendingRemovals` is the line
+ *    `find-removals --names` prints: an announced removal that neither the
+ *    curated lists in removals.ts nor the binary settle. Nothing else would show
+ *    it, because the record simply stays active. `/design-login` (2.1.349) and
+ *    `--sandbox` (2.1.300) stayed active that way.
  */
 export function evaluateAutoMerge(
   prev: SymbolCollection,
-  next: SymbolCollection
+  next: SymbolCollection,
+  pendingRemovals: readonly string[] = []
 ): AutoMergeVerdict {
   const diff = diffSnapshots(prev, next);
   const reasons: string[] = [];
@@ -168,6 +174,13 @@ export function evaluateAutoMerge(
       `${unscoped.length} new flag(s) shown in help but with no scopes, so check ` +
         `whether bare claude accepts them (a subcommand flag needs a SYMBOL_SCOPES ` +
         `entry): ${names}`
+    );
+  }
+
+  if (pendingRemovals.length > 0) {
+    reasons.push(
+      `${pendingRemovals.length} changelog removal(s) wait for a decision in ` +
+        `scripts/removals.ts: ${sampleNames([...pendingRemovals])}`
     );
   }
 
@@ -241,16 +254,16 @@ async function writeGithubOutput(verdict: AutoMergeVerdict): Promise<void> {
 }
 
 export async function main(argv: string[]): Promise<number> {
-  const [basePath, nextPath] = argv;
+  const [basePath, nextPath, pending = ''] = argv;
   if (!basePath || !nextPath) {
-    console.error('Usage: check-auto-merge <baseFile> <nextFile>');
+    console.error('Usage: check-auto-merge <baseFile> <nextFile> [<pendingRemovals>]');
     return 1;
   }
 
   const base = await loadSnapshotFile(basePath);
   const next = await loadSnapshotFile(nextPath);
 
-  const verdict = evaluateAutoMerge(base, next);
+  const verdict = evaluateAutoMerge(base, next, pending.split(/\s+/).filter(Boolean));
   printVerdict(verdict);
   await writeGithubOutput(verdict);
 
