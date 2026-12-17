@@ -104,11 +104,14 @@ export interface RemovalEvidence {
 
 /**
  * The announced removals that the binary lane proves on its own, with no list entry.
- * A "Removed" candidate counts when the binary observed the same name up to the
- * release just before the announcing one, and not in the announcing release: the
- * next observed version after its `last_seen` must be the announced version. Two
- * sources then agree on the event and its date. A release missing from the
- * observations breaks that agreement, so the candidate stays for a human.
+ * A "Removed" candidate counts when the binary's last sighting of the name is the
+ * release just before the announcing one, and the binary read the announcing release.
+ * Two sources then agree on the event and its date.
+ *
+ * "Just before" is taken over every release that either source knows: the observed
+ * versions plus `releases` (the changelog headings). So a release that the changelog
+ * names but the binary lane did not read, such as a download that failed, sits between
+ * the two dates and breaks the agreement. The candidate then stays for a human.
  *
  * The binary's own text rule cannot do this for a changelog or docs record: the
  * changelog is the removal authority for those (see enrichWithBinary), and a dead
@@ -117,19 +120,24 @@ export interface RemovalEvidence {
  */
 export function corroboratedRemovals(
   candidates: readonly RemovalCandidate[],
-  binary: RemovalEvidence
+  binary: RemovalEvidence,
+  releases: readonly string[] = []
 ): ConfirmedRemoval[] {
-  const versions = [...binary.observedVersions].sort(compareVersionsAsc);
-  const nextAfter = (version: string) => versions.find((v) => compareVersionsAsc(v, version) > 0);
+  const observed = new Set(binary.observedVersions);
+  const known = [...new Set([...binary.observedVersions, ...releases])].sort(compareVersionsAsc);
+  const before = (version: string) => known[known.indexOf(version) - 1];
   const out = new Map<string, ConfirmedRemoval>();
   for (const candidate of candidates) {
     if (candidate.verb !== 'Removed' || isDeclinedRemoval(candidate)) continue;
+    if (!observed.has(candidate.version)) continue;
+    const previous = before(candidate.version);
+    if (previous === undefined || !observed.has(previous)) continue;
     for (const obs of binary.symbols) {
-      if (obs.symbol !== candidate.symbol) continue;
-      if (nextAfter(obs.last_seen) !== candidate.version) continue;
+      if (obs.symbol !== candidate.symbol || obs.last_seen !== previous) continue;
       const key = `${obs.type}:${obs.symbol}`;
-      const prior = out.get(key);
-      if (!prior || compareVersionsAsc(candidate.version, prior.removed_in) < 0) {
+      // Every accepted candidate for a key has the same date (the one after
+      // last_seen), so the first one is as good as any.
+      if (!out.has(key)) {
         out.set(key, {
           type: obs.type as ExtractedSymbolType,
           symbol: obs.symbol,
@@ -143,15 +151,16 @@ export function corroboratedRemovals(
 
 /**
  * Every removal to apply: the confirmed list plus the corroborated candidates. The
- * scrape and the coverage gate both call this with candidates from parseChangelog,
- * so they agree on what was removed.
+ * scrape and the coverage gate both call this with candidates and release versions
+ * from parseChangelog, so they agree on what was removed.
  */
 export function changelogRemovals(
   candidates: readonly RemovalCandidate[],
-  binary: RemovalEvidence | undefined
+  binary: RemovalEvidence | undefined,
+  releases: readonly string[] = []
 ): ConfirmedRemoval[] {
   return binary
-    ? [...CONFIRMED_REMOVALS, ...corroboratedRemovals(candidates, binary)]
+    ? [...CONFIRMED_REMOVALS, ...corroboratedRemovals(candidates, binary, releases)]
     : [...CONFIRMED_REMOVALS];
 }
 

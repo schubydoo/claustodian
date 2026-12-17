@@ -1990,7 +1990,11 @@ export function buildEnrichedSnapshots(
     : enriched;
   const withRemovals = applyChangelogRemovals(
     withBinary,
-    changelogRemovals(removalCandidatesFromBlocks(blocks), binary)
+    changelogRemovals(
+      removalCandidatesFromBlocks(blocks),
+      binary,
+      blocks.map((block) => block.version)
+    )
   );
   const withDeprecations = applyChangelogDeprecations(withRemovals);
   const frozen = freeze(withDeprecations);

@@ -215,7 +215,12 @@ export async function main(argv: string[]): Promise<number> {
     const binary = await loadBinaryObservations(options.binaryPath);
     assertBinaryObservations(binary, options.binaryPath);
     uncorroborated = uncorroboratedBy(docs, binary);
-    removals = changelogRemovals(removalCandidatesFromBlocks(parseChangelog(md)), binary);
+    const blocks = parseChangelog(md);
+    removals = changelogRemovals(
+      removalCandidatesFromBlocks(blocks),
+      binary,
+      blocks.map((block) => block.version)
+    );
   } catch (err) {
     console.error(
       `Failed to load changelog/dataset: ${err instanceof Error ? err.message : String(err)}`

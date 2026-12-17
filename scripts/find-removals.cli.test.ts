@@ -154,7 +154,9 @@ describe('find-removals main()', () => {
     );
     await writeFile(
       dsPath,
-      DATASET.replace('[', '[{"type":"command","symbol":"/agents"},'),
+      JSON.stringify({
+        symbols: [{ type: 'command', symbol: '/agents' }, ...JSON.parse(DATASET).symbols],
+      }),
       'utf-8'
     );
     logSpy = vi.spyOn(console, 'log').mockImplementation(() => {});

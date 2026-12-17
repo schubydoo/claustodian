@@ -256,6 +256,30 @@ describe('corroboratedRemovals', () => {
     expect(corroboratedRemovals([cand('/left-early', '2.1.349')], binary)).toEqual([]);
   });
 
+  it('does not remove when the changelog names a release the binary did not read', () => {
+    // 2.1.348 failed to download: the binary read 2.1.347 and 2.1.349 only, so
+    // nothing shows the name was still in 2.1.348.
+    const gap = {
+      observedVersions: ['2.1.347', '2.1.349'],
+      symbols: [{ type: 'command', symbol: '/design-login', last_seen: '2.1.347' }],
+    };
+    const releases = ['2.1.347', '2.1.348', '2.1.349'];
+    expect(corroboratedRemovals([cand('/design-login', '2.1.349')], gap, releases)).toEqual([]);
+    // Control: with no changelog heading for 2.1.348, the two dates are adjacent.
+    expect(corroboratedRemovals([cand('/design-login', '2.1.349')], gap, [])).toEqual([
+      { type: 'command', symbol: '/design-login', removed_in: '2.1.349' },
+    ]);
+  });
+
+  it('lists a name once when the changelog announces it twice', () => {
+    expect(
+      corroboratedRemovals(
+        [cand('/design-login', '2.1.349'), cand('/design-login', '2.1.349')],
+        binary
+      )
+    ).toEqual([{ type: 'command', symbol: '/design-login', removed_in: '2.1.349' }]);
+  });
+
   it('does not remove across a release missing from the observations', () => {
     const gap = { ...binary, observedVersions: ['2.1.348', '2.1.350'] };
     expect(corroboratedRemovals([cand('/design-login', '2.1.349')], gap)).toEqual([]);
@@ -287,6 +311,17 @@ describe('corroboratedRemovals', () => {
       ...CONFIRMED_REMOVALS,
       { type: 'command', symbol: '/design-login', removed_in: '2.1.349' },
     ]);
+  });
+
+  it('applyChangelogRemovals keeps the earliest entry in either order', () => {
+    const out = applyChangelogRemovals(
+      [rec({ symbol: '/x' })],
+      [
+        { type: 'command', symbol: '/x', removed_in: '2.1.5' },
+        { type: 'command', symbol: '/x', removed_in: '2.1.9' },
+      ]
+    );
+    expect(out[0]?.removed_in).toBe('2.1.5');
   });
 
   it('applyChangelogRemovals applies a given list, earliest entry first', () => {

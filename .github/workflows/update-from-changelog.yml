@@ -324,6 +324,24 @@ jobs:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
           PR: ${{ steps.cpr.outputs.pull-request-number }}
         run: gh pr merge "$PR" --repo "$GITHUB_REPOSITORY" --auto --squash
+      # Turn auto-merge OFF on every other run that leaves a PR. The bot reuses the
+      # bot/changelog-update branch, so an earlier cleared run may have enabled
+      # auto-merge on the same PR, and it stays on when this run pushes on top of it.
+      # A withheld verdict, or a manual run, would then still merge once the checks
+      # pass. Only an enabled auto-merge is turned off: gh fails on a PR that has none.
+      - name: Disable auto-merge unless this run cleared it
+        if: >-
+          steps.cpr.outputs.pull-request-number &&
+          !(github.event_name == 'repository_dispatch' &&
+            steps.guard.outputs.auto_merge == 'true')
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          PR: ${{ steps.cpr.outputs.pull-request-number }}
+        run: |
+          enabled=$(gh pr view "$PR" --repo "$GITHUB_REPOSITORY" --json autoMergeRequest --jq '.autoMergeRequest != null')
+          if [ "$enabled" = "true" ]; then
+            gh pr merge "$PR" --repo "$GITHUB_REPOSITORY" --disable-auto
+          fi
 
   # Announce a failed run as a deduplicated GitHub issue. Needs the update job and
   # runs only when it failed, so a broken hourly bot is visible without watching
