@@ -8,7 +8,12 @@ import {
   applyChangelogRemovals,
   CONFIRMED_DEPRECATIONS,
   CONFIRMED_REMOVALS,
+  changelogRemovals,
+  corroboratedRemovals,
+  DECLINED_REMOVALS,
   extractRemovalCandidates,
+  removalCandidatesFromBlocks,
+  type RemovalCandidate,
 } from './removals.js';
 
 type Rec = { type: string; symbol: string; removed_in: string | null };
@@ -186,5 +191,125 @@ describe('extractRemovalCandidates', () => {
       '## 2.1.5\n- Removed the confusing banner — run `/status` to see it\n'
     );
     expect(wide.some((c) => c.symbol === '/status')).toBe(false);
+  });
+});
+
+describe('extractRemovalCandidates: lists of objects', () => {
+  it('takes every object joined by a comma or "and"', () => {
+    const names = extractRemovalCandidates(
+      [
+        '## 2.1.349',
+        '- Removed `/design-login`, `/design consent` and `/design revoke`, now that it closed',
+        '## 2.1.300',
+        '- Removed the `--sandbox` and `--no-sandbox` flags from `claude remote-control`',
+      ].join('\n')
+    ).map((c) => `${c.version} ${c.symbol}`);
+    expect(names).toEqual([
+      '2.1.349 /design-login',
+      '2.1.349 /design consent',
+      '2.1.349 /design revoke',
+      '2.1.300 --sandbox',
+      '2.1.300 --no-sandbox',
+    ]);
+  });
+
+  it('stops at any other word between two backticked names', () => {
+    const names = extractRemovalCandidates(
+      '## 2.1.5\n- Removed `/old` — use `/new` instead\n- Removed `/a` from `/b`\n'
+    ).map((c) => c.symbol);
+    expect(names).toEqual(['/old', '/a']);
+  });
+
+  it('reads parsed blocks the same way as markdown', () => {
+    const blocks = [{ version: '2.1.5', bullets: ['- Removed `/a` and `/b`', '- Fixed `/c`'] }];
+    expect(removalCandidatesFromBlocks(blocks).map((c) => c.symbol)).toEqual(['/a', '/b']);
+  });
+});
+
+describe('corroboratedRemovals', () => {
+  const cand = (symbol: string, version: string, verb: RemovalCandidate['verb'] = 'Removed') => ({
+    symbol,
+    version,
+    verb,
+    text: `- ${verb} \`${symbol}\``,
+  });
+  const binary = {
+    observedVersions: ['2.1.351', '2.1.347', '2.1.348', '2.1.349', '2.1.350'],
+    symbols: [
+      { type: 'command', symbol: '/design-login', last_seen: '2.1.348' },
+      { type: 'command', symbol: '/still-here', last_seen: '2.1.351' },
+      { type: 'command', symbol: '/left-early', last_seen: '2.1.347' },
+    ],
+  };
+
+  it('removes a name whose last sighting is the release before the announcement', () => {
+    expect(corroboratedRemovals([cand('/design-login', '2.1.349')], binary)).toEqual([
+      { type: 'command', symbol: '/design-login', removed_in: '2.1.349' },
+    ]);
+  });
+
+  it('does not remove a name the binary still carries', () => {
+    expect(corroboratedRemovals([cand('/still-here', '2.1.349')], binary)).toEqual([]);
+  });
+
+  it('does not remove a name whose dates disagree with the changelog', () => {
+    expect(corroboratedRemovals([cand('/left-early', '2.1.349')], binary)).toEqual([]);
+  });
+
+  it('does not remove across a release missing from the observations', () => {
+    const gap = { ...binary, observedVersions: ['2.1.348', '2.1.350'] };
+    expect(corroboratedRemovals([cand('/design-login', '2.1.349')], gap)).toEqual([]);
+  });
+
+  it('ignores deprecations, unknown names and declined removals', () => {
+    const declined = DECLINED_REMOVALS[0];
+    if (!declined) throw new Error('DECLINED_REMOVALS is empty');
+    const withDeclined = {
+      observedVersions: ['2.1.1', declined.version],
+      symbols: [{ type: 'env_var', symbol: declined.symbol, last_seen: '2.1.1' }],
+    };
+    expect(corroboratedRemovals([cand(declined.symbol, declined.version)], withDeclined)).toEqual(
+      []
+    );
+    expect(
+      corroboratedRemovals(
+        [cand('/design-login', '2.1.349', 'Deprecated'), cand('/nobody', '2.1.349')],
+        binary
+      )
+    ).toEqual([]);
+  });
+
+  it('changelogRemovals adds the corroborated ones to the confirmed list', () => {
+    expect(changelogRemovals([cand('/design-login', '2.1.349')], undefined)).toEqual([
+      ...CONFIRMED_REMOVALS,
+    ]);
+    expect(changelogRemovals([cand('/design-login', '2.1.349')], binary)).toEqual([
+      ...CONFIRMED_REMOVALS,
+      { type: 'command', symbol: '/design-login', removed_in: '2.1.349' },
+    ]);
+  });
+
+  it('applyChangelogRemovals applies a given list, earliest entry first', () => {
+    const out = applyChangelogRemovals(
+      [rec({ symbol: '/x' })],
+      [
+        { type: 'command', symbol: '/x', removed_in: '2.1.9' },
+        { type: 'command', symbol: '/x', removed_in: '2.1.5' },
+      ]
+    );
+    expect(out[0]?.removed_in).toBe('2.1.5');
+  });
+});
+
+describe('DECLINED_REMOVALS', () => {
+  it('every entry is unique, dated and gives a reason', () => {
+    const keys = new Set<string>();
+    for (const d of DECLINED_REMOVALS) {
+      expect(d.version).toMatch(/^\d+\.\d+\.\d+$/);
+      expect(d.reason.length).toBeGreaterThan(0);
+      const key = `${d.symbol}@${d.version}`;
+      expect(keys.has(key)).toBe(false);
+      keys.add(key);
+    }
   });
 });

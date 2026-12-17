@@ -82,6 +82,18 @@ describe('findMissingCoverage', () => {
     expect(findMissingCoverage(changelog, [])).toEqual([]);
   });
 
+  it('excludes a removal from the list it is given (a corroborated one)', () => {
+    const changelog = '# Changelog\n\n## 2.1.349\n\n- Removed `/design-login`\n';
+    expect(findMissingCoverage(changelog, [])).toEqual([
+      { symbol: '/design-login', type: 'command' },
+    ]);
+    expect(
+      findMissingCoverage(changelog, [], undefined, [
+        { type: 'command', symbol: '/design-login', removed_in: '2.1.349' },
+      ])
+    ).toEqual([]);
+  });
+
   it('dedupes a symbol mentioned in multiple bullets/versions into a single missing entry', () => {
     const changelogWithRepeat = `## 2.1.11
 

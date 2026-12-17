@@ -188,12 +188,27 @@ jobs:
       # It is advisory: it exits 0 either way, so an unsafe verdict never fails the
       # job — it only withholds the auto-merge enabled below, and the summary says
       # why in the PR body. See scripts/check-auto-merge.ts for the floors
-      # (removals, per-type count drops, provenance demotion, first_seen re-dating).
+      # (removals, per-type count drops, provenance demotion, first_seen re-dating,
+      # unscoped help flags, open changelog removals).
+      # List the changelog removals that wait for a decision: announced, still in the
+      # dataset, and neither confirmed, declined nor corroborated by the binary (see
+      # scripts/removals.ts). The guard below withholds auto-merge on any of them.
+      # Advisory: a failed listing must not fail the run, and it must not read as
+      # "nothing pending" either, so it withholds.
+      - name: List open changelog removals
+        id: removals
+        run: |
+          if names=$(npm run --silent find-removals -- --names); then :; else
+            names="UNAVAILABLE(find-removals-exited-$?)"
+          fi
+          echo "names=$names" >> "$GITHUB_OUTPUT"
       - name: Evaluate auto-merge safety
         id: guard
+        env:
+          PENDING_REMOVALS: ${{ steps.removals.outputs.names }}
         run: |
           git show HEAD:data/latest.json > "$RUNNER_TEMP/base-latest.json"
-          npm run --silent check-auto-merge -- "$RUNNER_TEMP/base-latest.json" data/latest.json
+          npm run --silent check-auto-merge -- "$RUNNER_TEMP/base-latest.json" data/latest.json "$PENDING_REMOVALS"
       # Name the changelog symbols this run withheld because neither the binary lane
       # nor the docs supports them (see uncorroboratedBy). Most are another tool's
       # names. A real one means an extractor gap, and the PR body is where it shows.

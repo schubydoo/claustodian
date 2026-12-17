@@ -142,4 +142,36 @@ describe('find-removals main()', () => {
       '/output-style'
     );
   });
+
+  it('--names prints the open candidates on one line and skips declined ones', async () => {
+    tmpDir = await mkdtemp(join(tmpdir(), 'claustodian-removals-'));
+    const clPath = join(tmpDir, 'CHANGELOG.md');
+    const dsPath = join(tmpDir, 'latest.json');
+    await writeFile(
+      clPath,
+      '# Changelog\n\n## 2.1.198\n\n- Removed the `/agents` wizard\n\n## 2.1.92\n\n- Removed `/legacy-cmd` and `/vim`\n',
+      'utf-8'
+    );
+    await writeFile(
+      dsPath,
+      DATASET.replace('[', '[{"type":"command","symbol":"/agents"},'),
+      'utf-8'
+    );
+    logSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
+
+    expect(await main(['--changelog', clPath, '--dataset', dsPath, '--names'])).toBe(0);
+    expect(logSpy.mock.calls.map((c: unknown[]) => String(c[0]))).toEqual(['/legacy-cmd@2.1.92']);
+  });
+
+  it('--names prints an empty line when nothing is open', async () => {
+    tmpDir = await mkdtemp(join(tmpdir(), 'claustodian-removals-'));
+    const clPath = join(tmpDir, 'CHANGELOG.md');
+    const dsPath = join(tmpDir, 'latest.json');
+    await writeFile(clPath, '# Changelog\n\n## 2.1.92\n\n- Removed `/vim`\n', 'utf-8');
+    await writeFile(dsPath, DATASET, 'utf-8');
+    logSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
+
+    expect(await main(['--changelog', clPath, '--dataset', dsPath, '--names'])).toBe(0);
+    expect(logSpy.mock.calls.map((c: unknown[]) => String(c[0]))).toEqual(['']);
+  });
 });

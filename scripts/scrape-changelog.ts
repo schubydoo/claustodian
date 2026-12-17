@@ -67,7 +67,12 @@ import {
   type DocsText,
 } from './docs-history.js';
 import { assertOfficialDocs, docUrl, type DocsIndex } from './fetch-docs.js';
-import { applyChangelogDeprecations, applyChangelogRemovals } from './removals.js';
+import {
+  applyChangelogDeprecations,
+  applyChangelogRemovals,
+  changelogRemovals,
+  removalCandidatesFromBlocks,
+} from './removals.js';
 import { compareVersionsAsc, type ExtractedSymbolType, runCli, loadChangelog } from './lib.js';
 import { scopesFor } from './symbol-scopes.js';
 
@@ -1883,7 +1888,8 @@ export function freezeEstimatedFirstSeen(
 /**
  * Production snapshots: changelog symbols enriched with the official docs lane,
  * then overlaid with the binary lane when `binary` observations are supplied,
- * then retired per the curated changelog-removal list. The binary overlay is
+ * then retired per the changelog-removal lane (the curated list plus the
+ * announced removals that the binary corroborates). The binary overlay is
  * optional so the changelog+docs contract (and its tests) stays exercisable on
  * its own; production always supplies it. Removals apply last so a confirmed
  * retirement wins over whatever lane last touched the record's `removed_in`.
@@ -1982,7 +1988,10 @@ export function buildEnrichedSnapshots(
         binaryDescriptions
       )
     : enriched;
-  const withRemovals = applyChangelogRemovals(withBinary);
+  const withRemovals = applyChangelogRemovals(
+    withBinary,
+    changelogRemovals(removalCandidatesFromBlocks(blocks), binary)
+  );
   const withDeprecations = applyChangelogDeprecations(withRemovals);
   const frozen = freeze(withDeprecations);
   const snapshots = assembleSnapshots(

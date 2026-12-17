@@ -42,20 +42,121 @@ export interface ConfirmedRemoval {
  * announced and corroborated by the binary lane (last observed 2.1.91, i.e. gone at
  * 2.1.92). `/less-permission-prompts` is a rename: 2.1.111 and 2.1.112 register it,
  * and 2.1.113 registers `/fewer-permission-prompts` with the same description.
- * Judgment calls left out pending review: the `/agents`
- * command (only its wizard was removed — still in the 2.1.201 binary), the
- * `CLAUDE_CODE_OPUS_4_6_FAST_MODE_OVERRIDE` no-op stub (changelog "Removed" at
- * 2.1.160 but the binary still carries the inert var), and `/output-style`
- * (changelog only "Deprecated" it).
+ * `--sandbox` and `--no-sandbox` are announced at 2.1.300 ("Removed the `--sandbox`
+ * and `--no-sandbox` flags from `claude remote-control`"). Their only scope is
+ * `remote-control`, and from 2.1.300 passing either one exits with an error. The
+ * binary lane cannot corroborate them: a hand-written argv loop parses them, and
+ * the extractor does not read that loop. An announced removal that the binary DOES
+ * corroborate needs no entry here (see corroboratedRemovals). Announced removals
+ * that are not applied are in DECLINED_REMOVALS.
  */
 export const CONFIRMED_REMOVALS: readonly ConfirmedRemoval[] = [
   { type: 'command', symbol: '/vim', removed_in: '2.1.92' },
   { type: 'command', symbol: '/tag', removed_in: '2.1.92' },
   { type: 'command', symbol: '/less-permission-prompts', removed_in: '2.1.113' },
+  { type: 'cli_flag', symbol: '--sandbox', removed_in: '2.1.300' },
+  { type: 'cli_flag', symbol: '--no-sandbox', removed_in: '2.1.300' },
 ];
 
+/** A changelog "Removed" bullet that a maintainer decided not to apply, and why. */
+export interface DeclinedRemoval {
+  symbol: string;
+  /** The version whose changelog bullet proposes the removal. */
+  version: string;
+  reason: string;
+}
+
 /**
- * Overlays the confirmed retirements onto the finalized records: a matching
+ * Removal candidates that stay unapplied, so that the bot does not hold back every
+ * update on them. Each one is a judgment call: the changelog says "Removed", but the
+ * binary still carries the name and something still reads it.
+ */
+export const DECLINED_REMOVALS: readonly DeclinedRemoval[] = [
+  {
+    symbol: 'CLAUDE_CODE_OPUS_4_6_FAST_MODE_OVERRIDE',
+    version: '2.1.160',
+    reason: 'a no-op stub that the binary still carries; it stays deprecated',
+  },
+  {
+    symbol: '/agents',
+    version: '2.1.198',
+    reason: 'only the wizard was removed; the command is still in the binary',
+  },
+  {
+    symbol: 'subagentStatusLine',
+    version: '2.1.323',
+    reason: 'settings files that hold the key still load, and the binary still reads it',
+  },
+];
+
+/** True when `candidate` is a removal that a maintainer declined. */
+export function isDeclinedRemoval(candidate: { symbol: string; version: string }): boolean {
+  return DECLINED_REMOVALS.some(
+    (d) => d.symbol === candidate.symbol && d.version === candidate.version
+  );
+}
+
+/** The part of the binary observations that corroboratedRemovals reads. */
+export interface RemovalEvidence {
+  observedVersions: readonly string[];
+  symbols: ReadonlyArray<{ type: string; symbol: string; last_seen: string }>;
+}
+
+/**
+ * The announced removals that the binary lane proves on its own, with no list entry.
+ * A "Removed" candidate counts when the binary observed the same name up to the
+ * release just before the announcing one, and not in the announcing release: the
+ * next observed version after its `last_seen` must be the announced version. Two
+ * sources then agree on the event and its date. A release missing from the
+ * observations breaks that agreement, so the candidate stays for a human.
+ *
+ * The binary's own text rule cannot do this for a changelog or docs record: the
+ * changelog is the removal authority for those (see enrichWithBinary), and a dead
+ * command's name often lives on in other messages (2.1.349 still prints "run
+ * /design-login" after removing the command).
+ */
+export function corroboratedRemovals(
+  candidates: readonly RemovalCandidate[],
+  binary: RemovalEvidence
+): ConfirmedRemoval[] {
+  const versions = [...binary.observedVersions].sort(compareVersionsAsc);
+  const nextAfter = (version: string) => versions.find((v) => compareVersionsAsc(v, version) > 0);
+  const out = new Map<string, ConfirmedRemoval>();
+  for (const candidate of candidates) {
+    if (candidate.verb !== 'Removed' || isDeclinedRemoval(candidate)) continue;
+    for (const obs of binary.symbols) {
+      if (obs.symbol !== candidate.symbol) continue;
+      if (nextAfter(obs.last_seen) !== candidate.version) continue;
+      const key = `${obs.type}:${obs.symbol}`;
+      const prior = out.get(key);
+      if (!prior || compareVersionsAsc(candidate.version, prior.removed_in) < 0) {
+        out.set(key, {
+          type: obs.type as ExtractedSymbolType,
+          symbol: obs.symbol,
+          removed_in: candidate.version,
+        });
+      }
+    }
+  }
+  return [...out.values()];
+}
+
+/**
+ * Every removal to apply: the confirmed list plus the corroborated candidates. The
+ * scrape and the coverage gate both call this, so they agree on what was removed.
+ */
+export function changelogRemovals(
+  candidates: readonly RemovalCandidate[],
+  binary: RemovalEvidence | undefined
+): ConfirmedRemoval[] {
+  return binary
+    ? [...CONFIRMED_REMOVALS, ...corroboratedRemovals(candidates, binary)]
+    : [...CONFIRMED_REMOVALS];
+}
+
+/**
+ * Overlays the retirements (by default the confirmed list) onto the finalized
+ * records: a matching
  * symbol gets `removed_in` set (earliest removal wins if another lane already set
  * one), which drops it from snapshots at/after that version. Everything else is
  * returned untouched. Never changes `status` — a removed symbol simply stops
@@ -63,8 +164,13 @@ export const CONFIRMED_REMOVALS: readonly ConfirmedRemoval[] = [
  */
 export function applyChangelogRemovals<
   T extends { type: string; symbol: string; removed_in: string | null },
->(records: readonly T[]): T[] {
-  const byKey = new Map(CONFIRMED_REMOVALS.map((r) => [`${r.type}:${r.symbol}`, r]));
+>(records: readonly T[], removals: readonly ConfirmedRemoval[] = CONFIRMED_REMOVALS): T[] {
+  const byKey = new Map<string, ConfirmedRemoval>();
+  for (const r of removals) {
+    const key = `${r.type}:${r.symbol}`;
+    const prior = byKey.get(key);
+    if (!prior || compareVersionsAsc(r.removed_in, prior.removed_in) < 0) byKey.set(key, r);
+  }
   return records.map((record) => {
     const removal = byKey.get(`${record.type}:${record.symbol}`);
     if (!removal) return record;
@@ -131,6 +237,32 @@ export interface RemovalCandidate {
   text: string;
 }
 
+/** The opening of a retirement bullet: the verb, filler words, then the first object. */
+const REMOVAL_BULLET =
+  /^[-*]\s+(Removed|Deprecated)(?:\s+(?:the|a|an|old|new|stale|legacy|unused|deprecated|support|for|use|of|to))*\s+`([^`]+)`/;
+
+/**
+ * A further object in the same list: "Removed `/a`, `/b` and `/c`", "Removed the
+ * `--x` and `--y` flags". Only a comma or "and" may sit between two objects, so a
+ * symbol after any other word ("Removed `/a` — use `/b`") is not taken.
+ */
+const NEXT_OBJECT = /^(?:\s*,\s*(?:and\s+)?|\s+and\s+)`([^`]+)`/;
+
+/** The candidates of one bullet, in order. A bullet that does not match gives none. */
+export function removalCandidatesInBullet(version: string, line: string): RemovalCandidate[] {
+  const text = line.trim();
+  const match = text.match(REMOVAL_BULLET);
+  if (!match) return [];
+  const verb = match[1] as RemovalCandidate['verb'];
+  const out: RemovalCandidate[] = [{ version, verb, symbol: match[2] as string, text }];
+  let rest = text.slice(match[0].length);
+  for (let next = rest.match(NEXT_OBJECT); next; next = rest.match(NEXT_OBJECT)) {
+    out.push({ version, verb, symbol: next[1] as string, text });
+    rest = rest.slice(next[0].length);
+  }
+  return out;
+}
+
 /**
  * Tight-grammar candidate extractor (the "propose" half of the hybrid). Matches a
  * changelog bullet that BEGINS with Removed/Deprecated and whose first backticked
@@ -139,13 +271,13 @@ export interface RemovalCandidate {
  * "Removed `/vim`" and "Removed support for `--foo`" match, while the symbol being
  * merely referenced later past a clause break stays rejected ("Removed the startup
  * warning — see `/doctor`" — "warning" is not in the whitelist, so the run stops
- * before the backtick). It does not decide truth; a maintainer confirms real
- * retirements into CONFIRMED_REMOVALS. Callers typically filter to symbols the
- * dataset knows and drop already-confirmed ones.
+ * before the backtick). Further objects joined by a comma or "and" are candidates
+ * too (see NEXT_OBJECT). It does not decide truth; a maintainer confirms real
+ * retirements into CONFIRMED_REMOVALS, or the binary corroborates them
+ * (corroboratedRemovals). Callers typically filter to symbols the dataset knows and
+ * drop already-confirmed ones.
  */
 export function extractRemovalCandidates(markdown: string): RemovalCandidate[] {
-  const bullet =
-    /^[-*]\s+(Removed|Deprecated)(?:\s+(?:the|a|an|old|new|stale|legacy|unused|deprecated|support|for|use|of|to))*\s+`([^`]+)`/;
   const out: RemovalCandidate[] = [];
   let version: string | null = null;
   for (const line of markdown.split('\n')) {
@@ -154,15 +286,16 @@ export function extractRemovalCandidates(markdown: string): RemovalCandidate[] {
       version = header[1] as string;
       continue;
     }
-    const match = line.trim().match(bullet);
-    if (match && version) {
-      out.push({
-        version,
-        verb: match[1] as RemovalCandidate['verb'],
-        symbol: match[2] as string,
-        text: line.trim(),
-      });
-    }
+    if (version) out.push(...removalCandidatesInBullet(version, line));
   }
   return out;
+}
+
+/** extractRemovalCandidates over parsed changelog blocks. */
+export function removalCandidatesFromBlocks(
+  blocks: ReadonlyArray<{ version: string; bullets: readonly string[] }>
+): RemovalCandidate[] {
+  return blocks.flatMap((block) =>
+    block.bullets.flatMap((bullet) => removalCandidatesInBullet(block.version, bullet))
+  );
 }

@@ -16,6 +16,20 @@ change instead. Check this file, not `schema-version.json`, to find out what is 
 
 ---
 
+## 2026-12-16
+
+### Fixed
+
+- **Removed names that the changelog announced.** If nobody confirmed the removal of
+  a changelog record, the record stayed active. That happened to these three:
+  - `/design-login`, removed in 2.1.349
+  - `--sandbox` and `--no-sandbox` of `claude remote-control`, removed in 2.1.300
+
+  Each one now has `removed_in` and is absent from the snapshots of its removal
+  release and later. If the binary agrees with an announced removal, the removal now
+  applies with no confirmation. The binary agrees when the name is in the release
+  before the announcement and is not in the announcing release.
+
 ## 2026-12-12
 
 ### Added

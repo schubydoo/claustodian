@@ -56,6 +56,7 @@ async function evidenceArgs(
     JSON.stringify({
       $generated_by: 'scripts/backfill-binary.ts',
       source: 'binary',
+      observedVersions: [],
       symbols: [...symbols, filler],
     }),
     'utf-8'
