@@ -61,6 +61,12 @@
         "description": "Specify an agent for the current session (overrides the `agent` setting)"
       }
     ],
+    "cli_flag:--agent-proxy-url": [
+      {
+        "from": "2.1.353",
+        "description": "The `https://` URL of a self-hosted Agent Proxy, with no user name or password. Can't be combined with `--proxy-authorization-command` or `--proxy-authorization-file`. See Point runners at the Agent Proxy."
+      }
+    ],
     "cli_flag:--agents": [
       {
         "from": "2.1.201",
@@ -1107,6 +1113,12 @@
       {
         "from": "2.1.348",
         "description": "Maximum model calls per session through `--nested-model-access`. The limit counts calls and doesn't cap spend. The count restarts with the runner, and when the session moves to another runner."
+      }
+    ],
+    "cli_flag:--no-agent-proxy-session-tokens": [
+      {
+        "from": "2.1.353",
+        "description": "Register directly, so the runner and its sessions hold tokens that also work without the self-hosted Agent Proxy."
       }
     ],
     "cli_flag:--no-chrome": [
@@ -7837,6 +7849,10 @@
       {
         "from": "2.1.337",
         "description": "Controls whether Claude Code asks the server to review auto mode actions. Set to `0` to stop asking the server. On a direct connection to the Anthropic API, requires v2.1.281 or later. The linked section lists which sessions ask the server when the variable is unset, and from which version. Requires Claude Code v2.1.271 or later. If your self-hosted runners run PR Steward, see what PR Steward needs from them"
+      },
+      {
+        "from": "2.1.353",
+        "description": "Controls whether Claude Code asks the server to review auto mode actions. Set to `0` to stop asking the server. On a direct connection to the Anthropic API, requires v2.1.281 or later. From February 16, 2027, v2.1.345 or later ignores the `0` outside cloud sessions. Requires Claude Code v2.1.271 or later. If your self-hosted runners run PR Steward, see what PR Steward needs from them"
       }
     ],
     "env_var:CLAUDE_CODE_AWS_CHAIN_RESOLVE_TIMEOUT_MS": [
@@ -9825,6 +9841,10 @@
       {
         "from": "2.1.314",
         "description": "The session JWT, prefixed `sk-ant-cc-`. Its `act` claim identifies the session creator, with the creator's email when the creating surface recorded it. The value is the token at spawn time; refreshes arrive over the child's stdin, so a wrapper sees only the initial value. See Verify session identity."
+      },
+      {
+        "from": "2.1.353",
+        "description": "The session JWT, prefixed `sk-ant-cc-`. Its `act` claim identifies the session creator, with the creator's email when the creating surface recorded it. The value is the token at spawn time; refreshes arrive over the child's stdin, so a wrapper sees only the initial value. See Verify session identity. Behind a self-hosted Agent Proxy, it's a token that works only through the proxy instead, unless the runner registers directly."
       }
     ],
     "env_var:CLAUDE_CODE_SESSION_ID": [
@@ -11701,6 +11721,12 @@
         "description": "Span batch export interval in milliseconds (default: 5000)"
       }
     ],
+    "env_var:SELF_HOSTED_RUNNER_AGENT_PROXY_URL": [
+      {
+        "from": "2.1.353",
+        "description": "The `https://` URL of a self-hosted Agent Proxy, with no user name or password. Can't be combined with `--proxy-authorization-command` or `--proxy-authorization-file`. See Point runners at the Agent Proxy."
+      }
+    ],
     "env_var:SELF_HOSTED_RUNNER_BASE_DIR": [
       {
         "from": "2.1.306",
@@ -11861,6 +11887,12 @@
         "description": "Maximum model calls per session through `--nested-model-access`. The limit counts calls and doesn't cap spend. The count restarts with the runner, and when the session moves to another runner."
       }
     ],
+    "env_var:SELF_HOSTED_RUNNER_NO_AGENT_PROXY_SESSION_TOKENS": [
+      {
+        "from": "2.1.353",
+        "description": "Register directly, so the runner and its sessions hold tokens that also work without the self-hosted Agent Proxy."
+      }
+    ],
     "env_var:SELF_HOSTED_RUNNER_POST_SESSION_HOOK_TIMEOUT_MS": [
       {
         "from": "2.1.306",
@@ -11939,6 +11971,12 @@
       {
         "from": "2.1.306",
         "description": "How long the runner waits for the OS to deliver `SIGKILL` to a child stuck in uninterruptible I/O before exiting itself. Floored at `--post-session-hook-timeout-sec` plus 15 seconds, and 30 more when `--push-outcome-on-release` is set, so the effective minimum is 75 seconds at defaults."
+      }
+    ],
+    "env_var:SELF_HOSTED_RUNNER_SKIP_AGENT_PROXY_CHECK": [
+      {
+        "from": "2.1.353",
+        "description": "When `1`, the runner starts sessions without checking that it can reach the self-hosted Agent Proxy. The runner also registers directly, so it needs direct access to the Anthropic API. Set the variable only when your `--exec-path` program gives sessions a route to the proxy, or trust in its listener certificate, that the runner lacks. Sessions still need the proxy, as do HTTPS clones without `--use-anthropic-git-proxy`."
       }
     ],
     "env_var:SELF_HOSTED_RUNNER_STARTUP_TIMEOUT_MS": [

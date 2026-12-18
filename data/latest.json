@@ -1,5 +1,5 @@
 {
-  "claudeCodeVersion": "2.1.352",
+  "claudeCodeVersion": "2.1.353",
   "schemaVersion": "1.0.0",
   "symbols": [
     {
@@ -193,6 +193,19 @@
       "provenance": "binary",
       "confidence": "medium",
       "description": "dangerous_tool_use_classifier_tool_calls",
+      "source_url": null,
+      "category": "betas",
+      "description_source": "binary"
+    },
+    {
+      "symbol": "eager-harp-2026-12-17",
+      "type": "beta_header",
+      "first_seen": "2.1.353",
+      "removed_in": null,
+      "status": "active",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "eager_harp",
       "source_url": null,
       "category": "betas",
       "description_source": "binary"
@@ -840,12 +853,17 @@
       "type": "cli_flag",
       "first_seen": "2.1.307",
       "removed_in": null,
-      "status": "needs_review",
-      "provenance": "binary",
-      "confidence": "medium",
-      "description": "",
-      "source_url": null,
+      "status": "active",
+      "provenance": "docs",
+      "confidence": "high",
+      "description": "The `https://` URL of a self-hosted Agent Proxy, with no user name or password. Can't be combined with `--proxy-authorization-command` or `--proxy-authorization-file`. See Point runners at the Agent Proxy.",
+      "description_source": "docs",
+      "source_url": "https://code.claude.com/docs/en/self-hosted-environments-reference.md",
       "category": "cli",
+      "scope_descriptions": {
+        "self-hosted-runner": "The `https://` URL of a self-hosted Agent Proxy, with no user name or password. Can't be combined with `--proxy-authorization-command` or `--proxy-authorization-file`. See Point runners at the Agent Proxy.",
+        "self-hosted-runner orchestrator": "Self-hosted Agent Proxy URL for the runners that your `spawn-runner` hook starts. Takes precedence over `SELF_HOSTED_RUNNER_AGENT_PROXY_URL` in the orchestrator's environment. The orchestrator exits at start on an unusable URL. Your hook receives the URL in that variable and must set it on each runner it starts."
+      },
       "scopes": [
         "self-hosted-runner",
         "self-hosted-runner orchestrator"
@@ -2579,6 +2597,21 @@
       "category": "cli"
     },
     {
+      "symbol": "--hide-token-from-sandbox",
+      "type": "cli_flag",
+      "first_seen": "2.1.353",
+      "removed_in": null,
+      "status": "active",
+      "provenance": "changelog",
+      "confidence": "high",
+      "description": "",
+      "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
+      "category": "cli",
+      "scopes": [
+        "self-hosted-runner"
+      ]
+    },
+    {
       "symbol": "--history",
       "type": "cli_flag",
       "first_seen": "2.1.337",
@@ -3580,12 +3613,17 @@
       "type": "cli_flag",
       "first_seen": "2.1.335",
       "removed_in": null,
-      "status": "needs_review",
-      "provenance": "binary",
-      "confidence": "medium",
-      "description": "",
-      "source_url": null,
+      "status": "active",
+      "provenance": "docs",
+      "confidence": "high",
+      "description": "Register directly, so the runner and its sessions hold tokens that also work without the self-hosted Agent Proxy.",
+      "description_source": "docs",
+      "source_url": "https://code.claude.com/docs/en/self-hosted-environments-reference.md",
       "category": "cli",
+      "scope_descriptions": {
+        "self-hosted-runner": "Register directly, so the runner and its sessions hold tokens that also work without the self-hosted Agent Proxy.",
+        "self-hosted-runner orchestrator": "Have the runners that your hook starts register directly. Your hook receives the setting as `SELF_HOSTED_RUNNER_NO_AGENT_PROXY_SESSION_TOKENS` and must set it on each runner it starts."
+      },
       "scopes": [
         "self-hosted-runner",
         "self-hosted-runner orchestrator"
@@ -7363,11 +7401,11 @@
       "first_seen": "2.1.145",
       "removed_in": null,
       "status": "active",
-      "provenance": "docs",
+      "provenance": "changelog",
       "confidence": "high",
       "description": "**Skill.** Teach `/run` and `/verify` how to build, launch, and drive your project's app from a clean environment by writing a per-project skill",
       "description_source": "docs",
-      "source_url": "https://code.claude.com/docs/en/commands.md",
+      "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "command"
     },
     {
@@ -7771,6 +7809,19 @@
       "description_source": "docs",
       "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "command"
+    },
+    {
+      "symbol": "/threads",
+      "type": "command",
+      "first_seen": "2.1.353",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "Talk to teammates and Claude in channels and threads",
+      "source_url": null,
+      "category": "command",
+      "description_source": "binary"
     },
     {
       "symbol": "/todos",
@@ -11374,7 +11425,7 @@
       "status": "needs_review",
       "provenance": "binary",
       "confidence": "medium",
-      "description": "Windows only: how sandboxed commands are confined. There is no default: until it is set, sandboxed commands are refused. \"sandboxuser\" runs them as the dedicated sandbox account that the sandbox set-up creates. \"mxc\" runs them in a Microsoft eXecution Container (BaseContainer) through the MXC SDK, with no install step; experimental. Managed settings decide over --settings, and --settings over user settings. On \"mxc\" only the PowerShell tool is enabled and Bash commands are refused (MXC cannot run Git Bash yet); network.allowLocalBinding does not apply, and sandboxed commands are refused while network.tlsTerminate is set, or while managed settings lock reads (filesystem.allowManagedReadPathsOnly) without picking \"mxc\" themselves. Read from user, managed/policy or --settings settings only; a value in project settings (.claude/settings.json and .claude/settings.local.json) is ignored.",
+      "description": "Windows only: how sandboxed commands are confined. There is no default: until it is set, sandboxed commands are refused. \"sandboxuser\" runs them as the dedicated sandbox account that the sandbox set-up creates. \"mxc\" runs them in a Microsoft eXecution Container (BaseContainer) through the MXC SDK, with no install step; experimental. Managed settings decide over --settings, and --settings over user settings. On \"mxc\" only the PowerShell tool is enabled and Bash commands are refused (MXC cannot run Git Bash yet); network.allowLocalBinding does not apply, and sandboxed commands are refused while network.tlsTerminate is set (beside a network.covers of everything, only if a network rule or masked variable applies), or while managed settings lock reads (filesystem.allowManagedReadPathsOnly) without picking \"mxc\" themselves. Read from user, managed/policy or --settings settings only; a value in project settings (.claude/settings.json and .claude/settings.local.json) is ignored.",
       "source_url": null,
       "category": "settings",
       "description_source": "binary"
@@ -11387,8 +11438,8 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "Command patterns (Bash permission-rule syntax) for commands to run outside the sandbox. An entry takes a call out of the sandbox only when every command in the call matches an entry: in a Bash pipe or a chain such as `a && b`, each part needs its own match. Some calls stay sandboxed whatever the entries, such as one with a `cd`, a command substitution, or a redirect other than a file-descriptor duplication like `2>&1`, a heredoc included. A convenience, not a security boundary: excluded commands still go through the permission flow. Merged across settings sources. When managed settings or a --settings file set allowUnsandboxedCommands: false, or managed settings set network.allowManagedDomainsOnly: true, values from project settings (.claude/settings.json and .claude/settings.local.json) are ignored. With allowManagedExcludedCommandsOnly, only managed settings supply it. With network.appliesTo: \"everything\", an entry lifts only the file and credential limits of a Bash command, which stays behind the network filter.",
-      "description_source": "binary",
+      "description": "Name commands that Claude Code runs outside the sandbox, such as tools that don't work under it. Each entry uses the same syntax as the content of a `Bash(...)` permission rule: an exact command, a prefix such as `docker *`, or a wildcard pattern. A pattern with no wildcard is an exact match, so `docker` matches only `docker` with no arguments.",
+      "description_source": "docs",
       "source_url": "https://code.claude.com/docs/en/settings-reference.md",
       "category": "settings"
     },
@@ -11416,6 +11467,43 @@
       "description": "Control which paths sandboxed commands can read and write. By default they can read most of the filesystem, including credential files that aren't hidden by default, and write to paths such as these:",
       "description_source": "docs",
       "source_url": "https://code.claude.com/docs/en/settings-reference.md",
+      "category": "settings"
+    },
+    {
+      "symbol": "sandbox.filesystem.allow",
+      "type": "config_key",
+      "first_seen": "2.1.353",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "Paths that sandboxed commands may write, each a path or { \"path\": … }. The same as allowWrite. It has no access, because files can be read unless a deny covers them. It opens nothing that a deny covers: only allowRead does, for reads.",
+      "source_url": null,
+      "category": "settings",
+      "description_source": "binary"
+    },
+    {
+      "symbol": "sandbox.filesystem.allow.path",
+      "type": "config_key",
+      "first_seen": "2.1.353",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "settings"
+    },
+    {
+      "symbol": "sandbox.filesystem.allow.scope",
+      "type": "config_key",
+      "first_seen": "2.1.353",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
       "category": "settings"
     },
     {
@@ -11461,6 +11549,43 @@
       "symbol": "sandbox.filesystem.default",
       "type": "config_key",
       "first_seen": "2.1.352",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "settings"
+    },
+    {
+      "symbol": "sandbox.filesystem.deny",
+      "type": "config_key",
+      "first_seen": "2.1.353",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "Paths that sandboxed commands may not read or write, each a path or { \"path\": …, \"access\": \"write\" }, which leaves reads alone. Like denyRead and denyWrite, but on Linux nothing that may be written inside such a path can be read either.",
+      "source_url": null,
+      "category": "settings",
+      "description_source": "binary"
+    },
+    {
+      "symbol": "sandbox.filesystem.deny.access",
+      "type": "config_key",
+      "first_seen": "2.1.353",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "settings"
+    },
+    {
+      "symbol": "sandbox.filesystem.deny.path",
+      "type": "config_key",
+      "first_seen": "2.1.353",
       "removed_in": null,
       "status": "needs_review",
       "provenance": "binary",
@@ -11522,6 +11647,18 @@
       "category": "settings"
     },
     {
+      "symbol": "sandbox.limits",
+      "type": "config_key",
+      "first_seen": "2.1.353",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "settings"
+    },
+    {
       "symbol": "sandbox.network",
       "type": "config_key",
       "first_seen": "1.0.110",
@@ -11542,9 +11679,10 @@
       "status": "needs_review",
       "provenance": "binary",
       "confidence": "medium",
-      "description": "",
+      "description": "What sandboxed commands may reach without a prompt: whole domains and parts of one. Other requests to a domain that only narrower entries name are asked about, even if allowedDomains has it. It opens nothing on this computer. macOS only: on Linux and Windows only a deny of a whole domain counts, so use allowedDomains there. Each entry is a domain, or an object with a domain and what it covers there. A read is a GET or HEAD request with no body, and anything else is a write. A deny beats an ask, and an ask beats an allow, in any order and from any settings. A rule on some requests needs network.tlsTerminate from the start of the session: without it, or where tlsTerminate.excludeDomains covers the domain, the whole domain is refused. If it is set mid-session, an ask rule may prompt for the whole domain until a restart. A connection to such a domain that can't be read, such as SSH, is asked about, or refused where a deny rule names the domain. For git, see network.trustGitOverSsh. A value in project settings (.claude/settings.json and .claude/settings.local.json) counts only on macOS where those files set enabled to true and network.covers to everything, from the next start in a trusted folder whose hooks may run, and not where managed, --settings or user settings set up or lock the sandbox. With network.allowManagedDomainsOnly, only managed settings supply it.",
       "source_url": null,
-      "category": "settings"
+      "category": "settings",
+      "description_source": "binary"
     },
     {
       "symbol": "sandbox.network.allowAllUnixSockets",
@@ -11567,8 +11705,8 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "macOS only: If true, sandboxed commands can bind to localhost ports. When managed settings or a --settings file set allowUnsandboxedCommands: false, or managed settings set network.allowManagedDomainsOnly: true, true from project settings (.claude/settings.json and .claude/settings.local.json) is ignored (false there still applies).",
-      "description_source": "binary",
+      "description": "Let sandboxed commands on macOS listen on network ports, for example to start a dev server, and connect to any port on localhost. A command that listens on a non-loopback address accepts connections from other machines. A localhost service with no authentication, such as a debugger, can act for the command outside the sandbox.",
+      "description_source": "docs",
       "source_url": "https://code.claude.com/docs/en/settings-reference.md",
       "category": "settings"
     },
@@ -11580,7 +11718,7 @@
       "status": "needs_review",
       "provenance": "binary",
       "confidence": "medium",
-      "description": "macOS only: localhost TCP ports that sandboxed commands can connect to directly. The sandbox does not filter what the program on that port does for them. A local address in network.deniedDomains closes the port. Read from user, managed/policy or --settings settings only, and from managed settings alone under strictAllowlist, allowManagedDomainsOnly or a managed allowLocalBinding of false; a value in project settings (.claude/settings.json and .claude/settings.local.json) is ignored.",
+      "description": "macOS only: localhost TCP ports that sandboxed commands can connect to directly. The sandbox does not filter what the program on that port does for them. A local address in network.deniedDomains closes the port. Read from managed settings alone under strictAllowlist, allowManagedDomainsOnly or a managed allowLocalBinding of false. A value in project settings (.claude/settings.json and .claude/settings.local.json) counts only on macOS where those files set enabled to true and network.covers to everything, from the next start in a trusted folder whose hooks may run, and not where managed, --settings or user settings set up or lock the sandbox.",
       "source_url": null,
       "category": "settings",
       "description_source": "binary"
@@ -11674,6 +11812,18 @@
       "category": "settings"
     },
     {
+      "symbol": "sandbox.network.ask",
+      "type": "config_key",
+      "first_seen": "2.1.353",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "settings"
+    },
+    {
       "symbol": "sandbox.network.askRead",
       "type": "config_key",
       "first_seen": "2.1.352",
@@ -11689,6 +11839,18 @@
       "symbol": "sandbox.network.askWrite",
       "type": "config_key",
       "first_seen": "2.1.352",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "settings"
+    },
+    {
+      "symbol": "sandbox.network.covers",
+      "type": "config_key",
+      "first_seen": "2.1.353",
       "removed_in": null,
       "status": "needs_review",
       "provenance": "binary",
@@ -11767,8 +11929,8 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "Local TCP port of your own HTTP proxy for sandboxed traffic, used instead of the proxy Claude Code runs. When managed settings or a --settings file set allowUnsandboxedCommands: false, network.deniedDomains, a network request rule or a WebFetch(domain:…) deny rule, when managed settings set network.allowManagedDomainsOnly: true, or when managed, --settings or user settings set network.strictAllowlist: true, values from project settings (.claude/settings.json and .claude/settings.local.json) are ignored. With network.allowManagedDomainsOnly, only managed settings may set it.",
-      "description_source": "binary",
+      "description": "Point the sandbox at your own HTTP proxy instead of the one Claude Code runs. Organizations do this to inspect HTTPS traffic, apply their own filtering rules, or log requests. Your proxy takes over filtering, and Claude Code stops applying its domain lists and network prompts to traffic sent there. When unset, Claude Code starts its own proxy for HTTP traffic.",
+      "description_source": "docs",
       "source_url": "https://code.claude.com/docs/en/settings-reference.md",
       "category": "settings"
     },
@@ -11780,8 +11942,8 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "Local TCP port of your own SOCKS5 proxy for sandboxed traffic, used instead of the proxy Claude Code runs. When managed settings or a --settings file set allowUnsandboxedCommands: false, network.deniedDomains, a network request rule or a WebFetch(domain:…) deny rule, when managed settings set network.allowManagedDomainsOnly: true, or when managed, --settings or user settings set network.strictAllowlist: true, values from project settings (.claude/settings.json and .claude/settings.local.json) are ignored. With network.allowManagedDomainsOnly, only managed settings may set it.",
-      "description_source": "binary",
+      "description": "Point the sandbox at your own SOCKS5 proxy instead of the one Claude Code runs. Your proxy takes over filtering, and Claude Code stops applying its domain lists and network prompts to traffic sent there. When unset, Claude Code starts its own proxy for SOCKS traffic.",
+      "description_source": "docs",
       "source_url": "https://code.claude.com/docs/en/settings-reference.md",
       "category": "settings"
     },
@@ -11793,8 +11955,8 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "When true, the sandbox runtime deterministically denies hosts not in allowedDomains instead of prompting. Enforced for sandboxed commands only — in-process tools such as WebFetch are not gated by this setting. Only honored from user, managed/policy, or CLI (--settings) settings — project settings (.claude/settings.json and .claude/settings.local.json) are ignored, and while it is on their allowedDomains and WebFetch(domain:…) allow rules are left out of the allowlist.",
-      "description_source": "binary",
+      "description": "Deny sandboxed commands access to hosts outside the allowlist instead of prompting for approval. The allowlist is `allowedDomains` plus domains from `WebFetch(domain:...)` allow rules in your settings, or only the managed settings entries when `allowManagedDomainsOnly` is set. With this key on, Claude Code ignores a repository's allowlist entries and auto mode's per-command allowed domains.",
+      "description_source": "docs",
       "source_url": "https://code.claude.com/docs/en/settings-reference.md",
       "category": "settings"
     },
@@ -11806,8 +11968,8 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "[EXPERIMENTAL] Enable in-process TLS termination so the per-request filter can see HTTPS request bodies. Provide a CA cert+key, or omit both to have sandbox-runtime generate an ephemeral one for the session. On native Windows an ephemeral CA cannot pass the sandbox trust check, so omitting the paths uses a persistent CA managed by the sandbox runtime (set up and trusted via /sandbox install); configured paths are passed to the sandbox runtime verbatim, which rejects a bad or incomplete pair at sandbox initialization. Only honored from user, managed/policy, or CLI (`--settings`) settings — project settings (.claude/settings.json and .claude/settings.local.json) are ignored.",
-      "description_source": "binary",
+      "description": "Make the sandbox proxy terminate TLS so it can read the contents of HTTPS requests. This is experimental, and `mask` credential substitution requires it. TLS termination doesn't add content filtering. Set `{}` to generate an ephemeral certificate authority for the session, or set `caCertPath` and `caKeyPath` to use your own.",
+      "description_source": "docs",
       "source_url": "https://code.claude.com/docs/en/settings-reference.md",
       "category": "settings"
     },
@@ -11869,7 +12031,7 @@
       "status": "needs_review",
       "provenance": "binary",
       "confidence": "medium",
-      "description": "Inspect HTTPS only where a network rule has to read or ask about requests (denyWrite on a whole host too), or a masked credential can be sent (with no injectHosts, all of allowedDomains). Other allowed hosts pass through, so WebSockets and programs with their own certificate authorities work there. Their Host header is not checked, so a command can reach another host on the same servers, even one with rules. Programs that use the sandbox certificate bundle need any private certificate authority of those hosts in extraCaCertPaths. On macOS this setting has programs built with Go 1.27 or later use that bundle in place of the keychain. Where managed settings set sandbox.network, only they can turn this on. Default: false. Ignored on native Windows.",
+      "description": "Inspect HTTPS only where a network rule has to read or ask about requests (denyWrite on a whole host too), or a masked credential can be sent (with no injectHosts, all of allowedDomains). Other allowed hosts pass through, so WebSockets and programs with their own certificate authorities work there. Their Host header is not checked, so a command can reach another host on the same servers, even one with rules. Programs that use the sandbox certificate bundle need any private certificate authority of those hosts in extraCaCertPaths. On macOS this setting has programs built with Go 1.27 or later use that bundle in place of the keychain. Where managed settings set sandbox.network, only they can turn this on (or project settings, where their tlsTerminate counts). Default: false. Ignored on native Windows.",
       "source_url": null,
       "category": "settings",
       "description_source": "binary"
@@ -11882,7 +12044,7 @@
       "status": "needs_review",
       "provenance": "binary",
       "confidence": "medium",
-      "description": "macOS only: git hosts, each an exact host and port such as \"github.com:22\", where the network rules judge git over SSH by repository. It allows no host by itself. A fetch counts as one POST to git-upload-pack under the repository's path, and a push or a Git LFS upload as one to git-receive-pack. The sandbox runs ssh itself, with only the git command that it checked. Where it cannot, such as behind another proxy or for a rule that reads headers, the connection is asked about. A deny rule on the host and port still refuses all SSH there. List only a host where a repository has the same path over SSH, with or without a leading slash, as over HTTPS: GitHub and GitLab.com do, and Bitbucket Data Center and a plain SSH server don't. An entry counts only if each settings source with rules on that host lists it too, or is overridden by one that does. Values from project settings (.claude/settings.json and .claude/settings.local.json) are ignored.",
+      "description": "macOS only: git hosts, each an exact host and port such as \"github.com:22\", where the network rules judge git over SSH by repository. It allows no host by itself. A fetch counts as one POST to git-upload-pack under the repository's path, and a push or a Git LFS upload as one to git-receive-pack. The sandbox runs ssh itself, with only the git command that it checked. Where it cannot, such as behind another proxy or for a rule that reads headers, the connection is asked about. A deny rule on the host and port still refuses all SSH there. List only a host where a repository has the same path over SSH, with or without a leading slash, as over HTTPS: GitHub and GitLab.com do, and Bitbucket Data Center and a plain SSH server don't. An entry counts only if each settings source with rules on that host lists it too, or is overridden by one that does. A value in project settings (.claude/settings.json and .claude/settings.local.json) counts only on macOS where those files set enabled to true and network.covers to everything, from the next start in a trusted folder whose hooks may run, and not where managed, --settings or user settings set up or lock the sandbox.",
       "source_url": null,
       "category": "settings",
       "description_source": "binary"
@@ -12699,6 +12861,19 @@
       "description_source": "docs",
       "source_url": "https://code.claude.com/docs/en/settings-reference.md",
       "category": "settings"
+    },
+    {
+      "symbol": "threads",
+      "type": "config_key",
+      "first_seen": "2.1.353",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "@internal Settings for /threads.",
+      "source_url": null,
+      "category": "settings-internal",
+      "description_source": "binary"
     },
     {
       "symbol": "timeFormat",
@@ -13885,7 +14060,7 @@
       "status": "active",
       "provenance": "binary",
       "confidence": "high",
-      "description": "Invokes an MCP tool via the subprocess MCP client without a model turn. No permission check (control channel is trusted, same as other subtypes) unless check_permissions is set. In a cloud session, tools on the user's own computer or browser are rejected. SDK-type MCP servers (config.type === \"sdk\") are rejected — they are caller-provided, so the caller can invoke them directly without the subprocess round-trip. Result content passes through the same processing as model-turn MCP calls, unless result_not_for_model is set. Session expiry is not retried automatically; callers can mcp_reconnect and retry. UrlElicitationRequired (-32042) tries Elicitation hooks; if no hook resolves, the call errors with the URL in the message — open it out-of-band, then retry mcp_call. STAGED calls (input_files/output_files declared) additionally stage lane rows in/out around the call — see the input_files describe. Staged failures come back as a success-subtype response whose staging field carries a typed error_code; subtype:error is emitted only when the call could not be attempted at all (server not connected, kill switch, dispatch failure) and means nothing ran. A target server that is not yet connected is brought up on demand: dispatch runs the deferred plugin/MCP startup resolution (the work a first model turn would have done) and waits up to 30s — shortened by expires_at when that is sooner — for the server to connect before answering \"MCP server not connected\", so a dispatch that races plugin startup (e.g. after an idle-wake reattach) succeeds instead of failing until a turn runs. Standard RPC semantics: a redelivered request_id supersedes the in-flight run (it is aborted and its response suppressed — exactly one response per request_id); conversion is idempotent, so re-running is safe. Cancellable via control_cancel_request.",
+      "description": "Invokes an MCP tool via the subprocess MCP client without a model turn. No permission check (control channel is trusted, same as other subtypes) unless check_permissions is set. Deny rules apply to Anthropic's Artifacts server either way. In a cloud session, tools on the user's own computer or browser are rejected. SDK-type MCP servers (config.type === \"sdk\") are rejected — they are caller-provided, so the caller can invoke them directly without the subprocess round-trip. Result content passes through the same processing as model-turn MCP calls, unless result_not_for_model is set. Session expiry is not retried automatically; callers can mcp_reconnect and retry. UrlElicitationRequired (-32042) tries Elicitation hooks; if no hook resolves, the call errors with the URL in the message — open it out-of-band, then retry mcp_call. STAGED calls (input_files/output_files declared) additionally stage lane rows in/out around the call — see the input_files describe. Staged failures come back as a success-subtype response whose staging field carries a typed error_code; subtype:error is emitted only when the call could not be attempted at all (server not connected, kill switch, dispatch failure) and means nothing ran. A target server that is not yet connected is brought up on demand: dispatch runs the deferred plugin/MCP startup resolution (the work a first model turn would have done) and waits up to 30s — shortened by expires_at when that is sooner — for the server to connect before answering \"MCP server not connected\", so a dispatch that races plugin startup (e.g. after an idle-wake reattach) succeeds instead of failing until a turn runs. Standard RPC semantics: a redelivered request_id supersedes the in-flight run (it is aborted and its response suppressed — exactly one response per request_id); conversion is idempotent, so re-running is safe. Cancellable via control_cancel_request.",
       "description_source": "binary",
       "source_url": null,
       "category": "control-protocol",
@@ -14410,7 +14585,7 @@
       "removed_in": null,
       "status": "active",
       "provenance": "binary",
-      "confidence": "low",
+      "confidence": "medium",
       "description": "",
       "source_url": null,
       "category": "control-protocol",
@@ -14426,6 +14601,21 @@
       "provenance": "binary",
       "confidence": "high",
       "description": "Rewinds file changes made since a specific user message.",
+      "description_source": "binary",
+      "source_url": null,
+      "category": "control-protocol",
+      "family": "control_request",
+      "direction": "host_to_cli"
+    },
+    {
+      "symbol": "sandbox_host_command",
+      "type": "control_message",
+      "first_seen": "2.1.353",
+      "removed_in": null,
+      "status": "active",
+      "provenance": "binary",
+      "confidence": "high",
+      "description": "@internal Asks how the host is to start a command of Claude's, so that the session's network filter holds it. Nothing waits for a card. Sent only to a CLI that lists sandbox_host_command_v1 in its capabilities.",
       "description_source": "binary",
       "source_url": null,
       "category": "control-protocol",
@@ -18348,7 +18538,7 @@
       "status": "active",
       "provenance": "changelog",
       "confidence": "high",
-      "description": "Controls whether Claude Code asks the server to review auto mode actions. Set to `0` to stop asking the server. On a direct connection to the Anthropic API, requires v2.1.281 or later. The linked section lists which sessions ask the server when the variable is unset, and from which version. Requires Claude Code v2.1.271 or later. If your self-hosted runners run PR Steward, see what PR Steward needs from them",
+      "description": "Controls whether Claude Code asks the server to review auto mode actions. Set to `0` to stop asking the server. On a direct connection to the Anthropic API, requires v2.1.281 or later. From February 16, 2027, v2.1.345 or later ignores the `0` outside cloud sessions. Requires Claude Code v2.1.271 or later. If your self-hosted runners run PR Steward, see what PR Steward needs from them",
       "description_source": "docs",
       "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "claude-code"
@@ -18660,6 +18850,18 @@
       "symbol": "CLAUDE_CODE_BRIDGE_PROMPT_SHA256",
       "type": "env_var",
       "first_seen": "2.1.239",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
+      "symbol": "CLAUDE_CODE_BRIDGE_SERVED_DIR",
+      "type": "env_var",
+      "first_seen": "2.1.353",
       "removed_in": null,
       "status": "needs_review",
       "provenance": "binary",
@@ -19730,11 +19932,11 @@
       "first_seen": "2.1.346",
       "removed_in": null,
       "status": "active",
-      "provenance": "docs",
+      "provenance": "changelog",
       "confidence": "high",
       "description": "Set to `0` to keep the conversation at full brightness behind command dialogs such as `/model` in fullscreen rendering, or `1` to dim it unless `CLAUDE_CODE_ACCESSIBILITY` is `1`. Requires Claude Code v2.1.346 or later",
       "description_source": "docs",
-      "source_url": "https://code.claude.com/docs/en/env-vars.md",
+      "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "claude-code"
     },
     {
@@ -20120,6 +20322,18 @@
       "category": "claude-code"
     },
     {
+      "symbol": "CLAUDE_CODE_DISABLE_CURRENT_DATE",
+      "type": "env_var",
+      "first_seen": "2.1.353",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
       "symbol": "CLAUDE_CODE_DISABLE_DANGEROUS_RM_TIMEOUT",
       "type": "env_var",
       "first_seen": "2.1.281",
@@ -20174,6 +20388,18 @@
       "symbol": "CLAUDE_CODE_DISABLE_EMPTY_CLASSIC_DISPATCH_SKIP",
       "type": "env_var",
       "first_seen": "2.1.311",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
+      "symbol": "CLAUDE_CODE_DISABLE_ENVIRONMENT_INFO",
+      "type": "env_var",
+      "first_seen": "2.1.353",
       "removed_in": null,
       "status": "needs_review",
       "provenance": "binary",
@@ -21555,6 +21781,18 @@
       "category": "claude-code"
     },
     {
+      "symbol": "CLAUDE_CODE_ENABLE_DEPRECATED_ADVISOR",
+      "type": "env_var",
+      "first_seen": "2.1.353",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
       "symbol": "CLAUDE_CODE_ENABLE_DESIGN_SYNC",
       "type": "env_var",
       "first_seen": "2.1.166",
@@ -22788,6 +23026,18 @@
       "category": "claude-code"
     },
     {
+      "symbol": "CLAUDE_CODE_HAD_REPO_FILTER",
+      "type": "env_var",
+      "first_seen": "2.1.353",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
       "symbol": "CLAUDE_CODE_HARBOR_KITE",
       "type": "env_var",
       "first_seen": "2.1.224",
@@ -23089,6 +23339,18 @@
       "category": "claude-code"
     },
     {
+      "symbol": "CLAUDE_CODE_HOST_DROPS_OLD_LIMITS",
+      "type": "env_var",
+      "first_seen": "2.1.353",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
       "symbol": "CLAUDE_CODE_HOST_FIRST_TURN_PLUGIN_FETCH_TIMEOUT_MS",
       "type": "env_var",
       "first_seen": "2.1.333",
@@ -23308,6 +23570,18 @@
       "symbol": "CLAUDE_CODE_HOST_READS_NO_BASH_EDIT_DIFF",
       "type": "env_var",
       "first_seen": "2.1.330",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
+      "symbol": "CLAUDE_CODE_HOST_ROUTES_TO_PROVIDER",
+      "type": "env_var",
+      "first_seen": "2.1.353",
       "removed_in": null,
       "status": "needs_review",
       "provenance": "binary",
@@ -23590,11 +23864,11 @@
       "first_seen": "2.1.346",
       "removed_in": null,
       "status": "active",
-      "provenance": "docs",
+      "provenance": "changelog",
       "confidence": "high",
       "description": "Set to `0` to hide image thumbnails in fullscreen rendering in Ghostty and Kitty, or `1` to show them. Requires Claude Code v2.1.346 or later",
       "description_source": "docs",
-      "source_url": "https://code.claude.com/docs/en/env-vars.md",
+      "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "claude-code"
     },
     {
@@ -23661,6 +23935,18 @@
       "symbol": "CLAUDE_CODE_INTERACTIVE_INIT",
       "type": "env_var",
       "first_seen": "2.1.352",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
+      "symbol": "CLAUDE_CODE_IN_CLAUDES_TERMINAL",
+      "type": "env_var",
+      "first_seen": "2.1.353",
       "removed_in": null,
       "status": "needs_review",
       "provenance": "binary",
@@ -24439,6 +24725,18 @@
       "description": "How long in milliseconds the first turn of a non-interactive session waits for MCP servers that are still connecting, in place of the default first-turn wait. In a self-hosted environment, it changes only how long the wait lasts. Some servers keep a wait of their own regardless of the value; Connection timing lists them. Set to `0` to skip the wait for every other server. Requires Claude Code v2.1.274 or later",
       "description_source": "docs",
       "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
+      "category": "claude-code"
+    },
+    {
+      "symbol": "CLAUDE_CODE_MCP_START_AFTER_RESUME_LOAD",
+      "type": "env_var",
+      "first_seen": "2.1.353",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
       "category": "claude-code"
     },
     {
@@ -27205,7 +27503,7 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "The session JWT, prefixed `sk-ant-cc-`. Its `act` claim identifies the session creator, with the creator's email when the creating surface recorded it. The value is the token at spawn time; refreshes arrive over the child's stdin, so a wrapper sees only the initial value. See Verify session identity.",
+      "description": "The session JWT, prefixed `sk-ant-cc-`. Its `act` claim identifies the session creator, with the creator's email when the creating surface recorded it. The value is the token at spawn time; refreshes arrive over the child's stdin, so a wrapper sees only the initial value. See Verify session identity. Behind a self-hosted Agent Proxy, it's a token that works only through the proxy instead, unless the runner registers directly.",
       "description_source": "docs",
       "source_url": "https://code.claude.com/docs/en/self-hosted-environments-configuration.md",
       "category": "claude-code"
@@ -27399,11 +27697,11 @@
       "first_seen": "2.1.326",
       "removed_in": null,
       "status": "active",
-      "provenance": "docs",
+      "provenance": "changelog",
       "confidence": "high",
       "description": "Set to `1` to show invisible characters in Claude's replies and command output as codes such as `<U+200B>`, or `0` to leave them invisible. Requires Claude Code v2.1.326 or later",
       "description_source": "docs",
-      "source_url": "https://code.claude.com/docs/en/env-vars.md",
+      "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "claude-code"
     },
     {
@@ -32702,6 +33000,19 @@
       "category": "claude-code"
     },
     {
+      "symbol": "SELF_HOSTED_RUNNER_AGENT_PROXY_URL",
+      "type": "env_var",
+      "first_seen": "2.1.307",
+      "removed_in": null,
+      "status": "active",
+      "provenance": "docs",
+      "confidence": "high",
+      "description": "The `https://` URL of a self-hosted Agent Proxy, with no user name or password. Can't be combined with `--proxy-authorization-command` or `--proxy-authorization-file`. See Point runners at the Agent Proxy.",
+      "description_source": "docs",
+      "source_url": "https://code.claude.com/docs/en/self-hosted-environments-reference.md",
+      "category": "other"
+    },
+    {
       "symbol": "SELF_HOSTED_RUNNER_BASE_DIR",
       "type": "env_var",
       "first_seen": "2.1.224",
@@ -33040,6 +33351,19 @@
       "category": "other"
     },
     {
+      "symbol": "SELF_HOSTED_RUNNER_NO_AGENT_PROXY_SESSION_TOKENS",
+      "type": "env_var",
+      "first_seen": "2.1.335",
+      "removed_in": null,
+      "status": "active",
+      "provenance": "docs",
+      "confidence": "high",
+      "description": "Register directly, so the runner and its sessions hold tokens that also work without the self-hosted Agent Proxy.",
+      "description_source": "docs",
+      "source_url": "https://code.claude.com/docs/en/self-hosted-environments-reference.md",
+      "category": "other"
+    },
+    {
       "symbol": "SELF_HOSTED_RUNNER_POST_SESSION_HOOK_TIMEOUT_MS",
       "type": "env_var",
       "first_seen": "2.1.224",
@@ -33191,6 +33515,19 @@
       "provenance": "docs",
       "confidence": "high",
       "description": "How long the runner waits for the OS to deliver `SIGKILL` to a child stuck in uninterruptible I/O before exiting itself. Floored at `--post-session-hook-timeout-sec` plus 15 seconds, and 30 more when `--push-outcome-on-release` is set, so the effective minimum is 75 seconds at defaults.",
+      "description_source": "docs",
+      "source_url": "https://code.claude.com/docs/en/self-hosted-environments-reference.md",
+      "category": "other"
+    },
+    {
+      "symbol": "SELF_HOSTED_RUNNER_SKIP_AGENT_PROXY_CHECK",
+      "type": "env_var",
+      "first_seen": "2.1.329",
+      "removed_in": null,
+      "status": "active",
+      "provenance": "docs",
+      "confidence": "high",
+      "description": "When `1`, the runner starts sessions without checking that it can reach the self-hosted Agent Proxy. The runner also registers directly, so it needs direct access to the Anthropic API. Set the variable only when your `--exec-path` program gives sessions a route to the proxy, or trust in its listener certificate, that the runner lacks. Sessions still need the proxy, as do HTTPS clones without `--use-anthropic-git-proxy`.",
       "description_source": "docs",
       "source_url": "https://code.claude.com/docs/en/self-hosted-environments-reference.md",
       "category": "other"
@@ -35394,10 +35731,10 @@
       "first_seen": "2.1.269",
       "removed_in": null,
       "status": "active",
-      "provenance": "docs",
+      "provenance": "changelog",
       "confidence": "high",
       "description": "",
-      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
+      "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "mods"
     },
     {
@@ -35406,10 +35743,10 @@
       "first_seen": "2.1.269",
       "removed_in": null,
       "status": "active",
-      "provenance": "docs",
+      "provenance": "changelog",
       "confidence": "high",
       "description": "",
-      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
+      "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "mods"
     },
     {
