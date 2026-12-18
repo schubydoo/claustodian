@@ -1747,6 +1747,30 @@
       "category": "settings"
     },
     {
+      "symbol": "sandbox.network.allow",
+      "type": "config_key",
+      "first_seen": "1.0.110",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "settings"
+    },
+    {
+      "symbol": "sandbox.network.deny",
+      "type": "config_key",
+      "first_seen": "1.0.110",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "settings"
+    },
+    {
       "symbol": "sandbox.unsandboxedCommands",
       "type": "config_key",
       "first_seen": "1.0.125",
