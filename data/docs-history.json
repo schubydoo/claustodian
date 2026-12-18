@@ -2865,6 +2865,10 @@
       {
         "from": "2.1.352",
         "description": "Set the claude.ai Project for this session's usage reports. Requires Claude Code v2.1.345 or later and feature-flag fetching. Available in beta on Enterprise plans, depending on your organization's data and compliance setup. See Set the claude.ai Project for a session"
+      },
+      {
+        "from": "2.1.353",
+        "description": "Set the claude.ai Project for this session's usage reports. Requires Claude Code v2.1.345 or later and feature-flag fetching. Available on Enterprise plans, depending on your organization's data and compliance setup. See Set the claude.ai Project for a session"
       }
     ],
     "command:/radio": [
@@ -3295,6 +3299,10 @@
       {
         "from": "2.1.348",
         "description": "Choose up to five of your admin's tags for this session's usage reports. Run `/tags` alone to pick from a list. Available in beta on Enterprise plans, depending on your organization's data and compliance setup. Requires Claude Code v2.1.345 or later, a claude.ai sign-in, feature-flag fetching, and a tag with predefined values that's **Optional** or **Required** for **Chats and sessions**. Not available in cloud sessions"
+      },
+      {
+        "from": "2.1.353",
+        "description": "Choose up to five of your admin's tags for this session's usage reports. Run `/tags` alone to pick from a list. Available on Enterprise plans, depending on your organization's data and compliance setup. Requires Claude Code v2.1.345 or later, a claude.ai sign-in, feature-flag fetching, and a tag with predefined values that's **Optional** or **Required** for **Chats and sessions**. Not available in cloud sessions"
       }
     ],
     "command:/tasks": [
@@ -3817,6 +3825,10 @@
       {
         "from": "2.1.334",
         "description": "Set this key so that your organization's usage reports group your Claude Code usage under a claude.ai Project. Requires Claude Code v2.1.305 or later. Reporting usage by Project is available only for organizations with Project tags enabled; Project tags are the tags an organization sets on its claude.ai Projects."
+      },
+      {
+        "from": "2.1.353",
+        "description": "Set this key so that your organization's usage reports group your Claude Code usage under a claude.ai Project. Requires Claude Code v2.1.305 or later. To report usage by Project, your organization needs a Claude Enterprise plan and must be eligible for Project tags."
       }
     ],
     "config_key:attributionProjectPolicy": [
@@ -4455,6 +4467,10 @@
       {
         "from": "2.1.332",
         "description": "Turn skills from MCP servers on or off for your organization. This key covers every server except claude.ai connectors. For connectors, an Owner uses the **Skills over MCP** switch in **Organization settings > Connectors** instead. Skills from MCP servers require Claude Code v2.1.331 or later."
+      },
+      {
+        "from": "2.1.353",
+        "description": "Turn skills from MCP servers on or off for your organization. This key covers every server except claude.ai connectors. For connectors, an Owner uses the **Skills over MCP** switch in **Organization settings > Connectors** instead. Skills from MCP servers require Claude Code v2.1.331 or later, or v2.1.347 or later for connectors."
       }
     ],
     "config_key:disableMobileSimulatorTools": [

@@ -11176,6 +11176,18 @@
       "category": "settings"
     },
     {
+      "symbol": "sandbox.network.allow",
+      "type": "config_key",
+      "first_seen": "1.0.110",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "settings"
+    },
+    {
       "symbol": "sandbox.network.allowAllUnixSockets",
       "type": "config_key",
       "first_seen": "2.1.63",
@@ -11264,6 +11276,18 @@
       "description": "Block domains for outbound traffic from sandboxed commands, using the same wildcard, port, and IPv6 syntax as `allowedDomains`. A denied domain stays blocked even when an `allowedDomains` entry matches it too. A domain entry without a wildcard blocks only the exact host it names, so `bitbucket.org` doesn't block `ssh.bitbucket.org`, Bitbucket Cloud's SSH host. To block both and every other subdomain, list `bitbucket.org` and `*.bitbucket.org`.",
       "description_source": "docs",
       "source_url": "https://code.claude.com/docs/en/settings-reference.md",
+      "category": "settings"
+    },
+    {
+      "symbol": "sandbox.network.deny",
+      "type": "config_key",
+      "first_seen": "1.0.110",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
       "category": "settings"
     },
     {

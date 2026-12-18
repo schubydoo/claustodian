@@ -9503,6 +9503,18 @@
       "category": "settings"
     },
     {
+      "symbol": "sandbox.network.allow",
+      "type": "config_key",
+      "first_seen": "1.0.110",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "settings"
+    },
+    {
       "symbol": "sandbox.network.allowAllUnixSockets",
       "type": "config_key",
       "first_seen": "2.1.63",
@@ -9523,8 +9535,8 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "Let sandboxed commands on macOS listen on network ports, for example to start a dev server, and connect to any port on localhost. A command that listens on a non-loopback address accepts connections from other machines. A localhost service with no authentication, such as a debugger, can act for the command outside the sandbox.",
-      "description_source": "docs",
+      "description": "macOS only: If true, sandboxed commands can bind to localhost ports. When managed settings or a --settings file set allowUnsandboxedCommands: false, or managed settings set network.allowManagedDomainsOnly: true, true from project settings (.claude/settings.json and .claude/settings.local.json) is ignored (false there still applies).",
+      "description_source": "binary",
       "source_url": "https://code.claude.com/docs/en/settings-reference.md",
       "category": "settings"
     },
@@ -9594,6 +9606,18 @@
       "category": "settings"
     },
     {
+      "symbol": "sandbox.network.deny",
+      "type": "config_key",
+      "first_seen": "1.0.110",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "settings"
+    },
+    {
       "symbol": "sandbox.network.httpProxyPort",
       "type": "config_key",
       "first_seen": "2.1.63",
@@ -9627,8 +9651,8 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "Deny sandboxed commands access to hosts outside the allowlist instead of prompting for approval. The allowlist is `allowedDomains` plus domains from `WebFetch(domain:...)` allow rules in your settings, or only the managed settings entries when `allowManagedDomainsOnly` is set. With this key on, Claude Code ignores a repository's allowlist entries and auto mode's per-command allowed domains.",
-      "description_source": "docs",
+      "description": "When true, the sandbox runtime deterministically denies hosts not in allowedDomains instead of prompting. Enforced for sandboxed commands only — in-process tools such as WebFetch are not gated by this setting. Only honored from user, managed/policy, or CLI (--settings) settings — project settings (.claude/settings.json and .claude/settings.local.json) are ignored, and while it is on their allowedDomains and WebFetch(domain:…) allow rules are left out of the allowlist.",
+      "description_source": "binary",
       "source_url": "https://code.claude.com/docs/en/settings-reference.md",
       "category": "settings"
     },
