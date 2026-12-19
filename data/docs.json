@@ -65,6 +65,20 @@
       "doc_page": "cli-reference"
     },
     {
+      "symbol": "--agent-proxy-url",
+      "type": "cli_flag",
+      "description": "The `https://` URL of a self-hosted Agent Proxy, with no user name or password. Can't be combined with `--proxy-authorization-command` or `--proxy-authorization-file`. See Point runners at the Agent Proxy.",
+      "doc_min_version": null,
+      "doc_page": "self-hosted-environments-reference",
+      "doc_scopes": [
+        "self-hosted-runner"
+      ],
+      "scope_descriptions": {
+        "self-hosted-runner": "The `https://` URL of a self-hosted Agent Proxy, with no user name or password. Can't be combined with `--proxy-authorization-command` or `--proxy-authorization-file`. See Point runners at the Agent Proxy.",
+        "self-hosted-runner orchestrator": "Self-hosted Agent Proxy URL for the runners that your `spawn-runner` hook starts. Takes precedence over `SELF_HOSTED_RUNNER_AGENT_PROXY_URL` in the orchestrator's environment. The orchestrator exits at start on an unusable URL. Your hook receives the URL in that variable and must set it on each runner it starts."
+      }
+    },
+    {
       "symbol": "--agents",
       "type": "cli_flag",
       "description": "Define custom subagents dynamically via JSON. Accepts the fields listed for CLI-defined subagents. With `--print`, the value can instead be the path to a JSON file holding the object; the file form requires Claude Code v2.1.281 or later. Claude Code validates the value at startup and exits on an invalid one; see `Invalid --agents configuration` for the message and for the flags and environment variable that skip the validation. Validation requires Claude Code v2.1.242 or later",
@@ -984,6 +998,20 @@
       "doc_scopes": [
         "self-hosted-runner"
       ]
+    },
+    {
+      "symbol": "--no-agent-proxy-session-tokens",
+      "type": "cli_flag",
+      "description": "Register directly, so the runner and its sessions hold tokens that also work without the self-hosted Agent Proxy.",
+      "doc_min_version": null,
+      "doc_page": "self-hosted-environments-reference",
+      "doc_scopes": [
+        "self-hosted-runner"
+      ],
+      "scope_descriptions": {
+        "self-hosted-runner": "Register directly, so the runner and its sessions hold tokens that also work without the self-hosted Agent Proxy.",
+        "self-hosted-runner orchestrator": "Have the runners that your hook starts register directly. Your hook receives the setting as `SELF_HOSTED_RUNNER_NO_AGENT_PROXY_SESSION_TOKENS` and must set it on each runner it starts."
+      }
     },
     {
       "symbol": "--no-chrome",
@@ -4994,7 +5022,7 @@
     {
       "symbol": "CLAUDE_CODE_AUTO_MODE_SERVER",
       "type": "env_var",
-      "description": "Controls whether Claude Code asks the server to review auto mode actions. Set to `0` to stop asking the server. On a direct connection to the Anthropic API, requires v2.1.281 or later. The linked section lists which sessions ask the server when the variable is unset, and from which version. Requires Claude Code v2.1.271 or later. If your self-hosted runners run PR Steward, see what PR Steward needs from them",
+      "description": "Controls whether Claude Code asks the server to review auto mode actions. Set to `0` to stop asking the server. On a direct connection to the Anthropic API, requires v2.1.281 or later. From February 16, 2027, v2.1.345 or later ignores the `0` outside cloud sessions. Requires Claude Code v2.1.271 or later. If your self-hosted runners run PR Steward, see what PR Steward needs from them",
       "doc_min_version": "2.1.271",
       "doc_page": "env-vars"
     },
@@ -6464,7 +6492,7 @@
     {
       "symbol": "CLAUDE_CODE_SESSION_ACCESS_TOKEN",
       "type": "env_var",
-      "description": "The session JWT, prefixed `sk-ant-cc-`. Its `act` claim identifies the session creator, with the creator's email when the creating surface recorded it. The value is the token at spawn time; refreshes arrive over the child's stdin, so a wrapper sees only the initial value. See Verify session identity.",
+      "description": "The session JWT, prefixed `sk-ant-cc-`. Its `act` claim identifies the session creator, with the creator's email when the creating surface recorded it. The value is the token at spawn time; refreshes arrive over the child's stdin, so a wrapper sees only the initial value. See Verify session identity. Behind a self-hosted Agent Proxy, it's a token that works only through the proxy instead, unless the runner registers directly.",
       "doc_min_version": null,
       "doc_page": "self-hosted-environments-configuration"
     },
@@ -7813,6 +7841,13 @@
       "doc_page": "monitoring-usage"
     },
     {
+      "symbol": "SELF_HOSTED_RUNNER_AGENT_PROXY_URL",
+      "type": "env_var",
+      "description": "The `https://` URL of a self-hosted Agent Proxy, with no user name or password. Can't be combined with `--proxy-authorization-command` or `--proxy-authorization-file`. See Point runners at the Agent Proxy.",
+      "doc_min_version": null,
+      "doc_page": "self-hosted-environments-reference"
+    },
+    {
       "symbol": "SELF_HOSTED_RUNNER_BASE_DIR",
       "type": "env_var",
       "description": "Directory for repository checkouts and per-session working directories. The runner needs write access to this path or its parent. The runner creates the directory at startup and exits with `cannot create or write to base directory` when it can't create or write to it. Before v2.1.225, the runner created the directory when the first session started, so an unusable path failed sessions rather than startup. On Windows, which isn't a supported runner host, there is no default: the runner exits at startup unless you pass the flag or set the variable. Use the same value on every runner in an environment. See Keep the base directory and capacity identical across runners.",
@@ -7995,6 +8030,13 @@
       "doc_page": "self-hosted-environments-reference"
     },
     {
+      "symbol": "SELF_HOSTED_RUNNER_NO_AGENT_PROXY_SESSION_TOKENS",
+      "type": "env_var",
+      "description": "Register directly, so the runner and its sessions hold tokens that also work without the self-hosted Agent Proxy.",
+      "doc_min_version": null,
+      "doc_page": "self-hosted-environments-reference"
+    },
+    {
       "symbol": "SELF_HOSTED_RUNNER_POST_SESSION_HOOK_TIMEOUT_MS",
       "type": "env_var",
       "description": "Budget for the `post-session` hook on every session end, including runner shutdown",
@@ -8075,6 +8117,13 @@
       "symbol": "SELF_HOSTED_RUNNER_SIGKILL_GRACE_MS",
       "type": "env_var",
       "description": "How long the runner waits for the OS to deliver `SIGKILL` to a child stuck in uninterruptible I/O before exiting itself. Floored at `--post-session-hook-timeout-sec` plus 15 seconds, and 30 more when `--push-outcome-on-release` is set, so the effective minimum is 75 seconds at defaults.",
+      "doc_min_version": null,
+      "doc_page": "self-hosted-environments-reference"
+    },
+    {
+      "symbol": "SELF_HOSTED_RUNNER_SKIP_AGENT_PROXY_CHECK",
+      "type": "env_var",
+      "description": "When `1`, the runner starts sessions without checking that it can reach the self-hosted Agent Proxy. The runner also registers directly, so it needs direct access to the Anthropic API. Set the variable only when your `--exec-path` program gives sessions a route to the proxy, or trust in its listener certificate, that the runner lacks. Sessions still need the proxy, as do HTTPS clones without `--use-anthropic-git-proxy`.",
       "doc_min_version": null,
       "doc_page": "self-hosted-environments-reference"
     },

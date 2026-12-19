@@ -840,12 +840,17 @@
       "type": "cli_flag",
       "first_seen": "2.1.307",
       "removed_in": null,
-      "status": "needs_review",
-      "provenance": "binary",
-      "confidence": "medium",
-      "description": "",
-      "source_url": null,
+      "status": "active",
+      "provenance": "docs",
+      "confidence": "high",
+      "description": "The `https://` URL of a self-hosted Agent Proxy, with no user name or password. Can't be combined with `--proxy-authorization-command` or `--proxy-authorization-file`. See Point runners at the Agent Proxy.",
+      "description_source": "docs",
+      "source_url": "https://code.claude.com/docs/en/self-hosted-environments-reference.md",
       "category": "cli",
+      "scope_descriptions": {
+        "self-hosted-runner": "The `https://` URL of a self-hosted Agent Proxy, with no user name or password. Can't be combined with `--proxy-authorization-command` or `--proxy-authorization-file`. See Point runners at the Agent Proxy.",
+        "self-hosted-runner orchestrator": "Self-hosted Agent Proxy URL for the runners that your `spawn-runner` hook starts. Takes precedence over `SELF_HOSTED_RUNNER_AGENT_PROXY_URL` in the orchestrator's environment. The orchestrator exits at start on an unusable URL. Your hook receives the URL in that variable and must set it on each runner it starts."
+      },
       "scopes": [
         "self-hosted-runner",
         "self-hosted-runner orchestrator"
@@ -3580,12 +3585,17 @@
       "type": "cli_flag",
       "first_seen": "2.1.335",
       "removed_in": null,
-      "status": "needs_review",
-      "provenance": "binary",
-      "confidence": "medium",
-      "description": "",
-      "source_url": null,
+      "status": "active",
+      "provenance": "docs",
+      "confidence": "high",
+      "description": "Register directly, so the runner and its sessions hold tokens that also work without the self-hosted Agent Proxy.",
+      "description_source": "docs",
+      "source_url": "https://code.claude.com/docs/en/self-hosted-environments-reference.md",
       "category": "cli",
+      "scope_descriptions": {
+        "self-hosted-runner": "Register directly, so the runner and its sessions hold tokens that also work without the self-hosted Agent Proxy.",
+        "self-hosted-runner orchestrator": "Have the runners that your hook starts register directly. Your hook receives the setting as `SELF_HOSTED_RUNNER_NO_AGENT_PROXY_SESSION_TOKENS` and must set it on each runner it starts."
+      },
       "scopes": [
         "self-hosted-runner",
         "self-hosted-runner orchestrator"
@@ -7097,7 +7107,7 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "Set the claude.ai Project for this session's usage reports. Requires Claude Code v2.1.345 or later and feature-flag fetching. Available on Enterprise plans, depending on your organization's data and compliance setup. See Set the claude.ai Project for a session",
+      "description": "Set the claude.ai Project for this session's usage reports. Requires Claude Code v2.1.345 or later and feature-flag fetching. Available in beta on Enterprise plans, depending on your organization's data and compliance setup. See Set the claude.ai Project for a session",
       "description_source": "docs",
       "source_url": "https://code.claude.com/docs/en/commands.md",
       "category": "command"
@@ -7363,11 +7373,11 @@
       "first_seen": "2.1.145",
       "removed_in": null,
       "status": "active",
-      "provenance": "docs",
+      "provenance": "changelog",
       "confidence": "high",
       "description": "**Skill.** Teach `/run` and `/verify` how to build, launch, and drive your project's app from a clean environment by writing a per-project skill",
       "description_source": "docs",
-      "source_url": "https://code.claude.com/docs/en/commands.md",
+      "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "command"
     },
     {
@@ -7702,7 +7712,7 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "Choose up to five of your admin's tags for this session's usage reports. Run `/tags` alone to pick from a list. Available on Enterprise plans, depending on your organization's data and compliance setup. Requires Claude Code v2.1.345 or later, a claude.ai sign-in, feature-flag fetching, and a tag with predefined values that's **Optional** or **Required** for **Chats and sessions**. Not available in cloud sessions",
+      "description": "Choose up to five of your admin's tags for this session's usage reports. Run `/tags` alone to pick from a list. Available in beta on Enterprise plans, depending on your organization's data and compliance setup. Requires Claude Code v2.1.345 or later, a claude.ai sign-in, feature-flag fetching, and a tag with predefined values that's **Optional** or **Required** for **Chats and sessions**. Not available in cloud sessions",
       "description_source": "docs",
       "source_url": "https://code.claude.com/docs/en/commands.md",
       "category": "command"
@@ -11567,8 +11577,8 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "macOS only: If true, sandboxed commands can bind to localhost ports. When managed settings or a --settings file set allowUnsandboxedCommands: false, or managed settings set network.allowManagedDomainsOnly: true, true from project settings (.claude/settings.json and .claude/settings.local.json) is ignored (false there still applies).",
-      "description_source": "binary",
+      "description": "Let sandboxed commands on macOS listen on network ports, for example to start a dev server, and connect to any port on localhost. A command that listens on a non-loopback address accepts connections from other machines. A localhost service with no authentication, such as a debugger, can act for the command outside the sandbox.",
+      "description_source": "docs",
       "source_url": "https://code.claude.com/docs/en/settings-reference.md",
       "category": "settings"
     },
@@ -11793,8 +11803,8 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "When true, the sandbox runtime deterministically denies hosts not in allowedDomains instead of prompting. Enforced for sandboxed commands only — in-process tools such as WebFetch are not gated by this setting. Only honored from user, managed/policy, or CLI (--settings) settings — project settings (.claude/settings.json and .claude/settings.local.json) are ignored, and while it is on their allowedDomains and WebFetch(domain:…) allow rules are left out of the allowlist.",
-      "description_source": "binary",
+      "description": "Deny sandboxed commands access to hosts outside the allowlist instead of prompting for approval. The allowlist is `allowedDomains` plus domains from `WebFetch(domain:...)` allow rules in your settings, or only the managed settings entries when `allowManagedDomainsOnly` is set. With this key on, Claude Code ignores a repository's allowlist entries and auto mode's per-command allowed domains.",
+      "description_source": "docs",
       "source_url": "https://code.claude.com/docs/en/settings-reference.md",
       "category": "settings"
     },
@@ -11806,8 +11816,8 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "[EXPERIMENTAL] Enable in-process TLS termination so the per-request filter can see HTTPS request bodies. Provide a CA cert+key, or omit both to have sandbox-runtime generate an ephemeral one for the session. On native Windows an ephemeral CA cannot pass the sandbox trust check, so omitting the paths uses a persistent CA managed by the sandbox runtime (set up and trusted via /sandbox install); configured paths are passed to the sandbox runtime verbatim, which rejects a bad or incomplete pair at sandbox initialization. Only honored from user, managed/policy, or CLI (`--settings`) settings — project settings (.claude/settings.json and .claude/settings.local.json) are ignored.",
-      "description_source": "binary",
+      "description": "Make the sandbox proxy terminate TLS so it can read the contents of HTTPS requests. This is experimental, and `mask` credential substitution requires it. TLS termination doesn't add content filtering. Set `{}` to generate an ephemeral certificate authority for the session, or set `caCertPath` and `caKeyPath` to use your own.",
+      "description_source": "docs",
       "source_url": "https://code.claude.com/docs/en/settings-reference.md",
       "category": "settings"
     },
@@ -18348,7 +18358,7 @@
       "status": "active",
       "provenance": "changelog",
       "confidence": "high",
-      "description": "Controls whether Claude Code asks the server to review auto mode actions. Set to `0` to stop asking the server. On a direct connection to the Anthropic API, requires v2.1.281 or later. The linked section lists which sessions ask the server when the variable is unset, and from which version. Requires Claude Code v2.1.271 or later. If your self-hosted runners run PR Steward, see what PR Steward needs from them",
+      "description": "Controls whether Claude Code asks the server to review auto mode actions. Set to `0` to stop asking the server. On a direct connection to the Anthropic API, requires v2.1.281 or later. From February 16, 2027, v2.1.345 or later ignores the `0` outside cloud sessions. Requires Claude Code v2.1.271 or later. If your self-hosted runners run PR Steward, see what PR Steward needs from them",
       "description_source": "docs",
       "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "claude-code"
@@ -19730,11 +19740,11 @@
       "first_seen": "2.1.346",
       "removed_in": null,
       "status": "active",
-      "provenance": "docs",
+      "provenance": "changelog",
       "confidence": "high",
       "description": "Set to `0` to keep the conversation at full brightness behind command dialogs such as `/model` in fullscreen rendering, or `1` to dim it unless `CLAUDE_CODE_ACCESSIBILITY` is `1`. Requires Claude Code v2.1.346 or later",
       "description_source": "docs",
-      "source_url": "https://code.claude.com/docs/en/env-vars.md",
+      "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "claude-code"
     },
     {
@@ -23590,11 +23600,11 @@
       "first_seen": "2.1.346",
       "removed_in": null,
       "status": "active",
-      "provenance": "docs",
+      "provenance": "changelog",
       "confidence": "high",
       "description": "Set to `0` to hide image thumbnails in fullscreen rendering in Ghostty and Kitty, or `1` to show them. Requires Claude Code v2.1.346 or later",
       "description_source": "docs",
-      "source_url": "https://code.claude.com/docs/en/env-vars.md",
+      "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "claude-code"
     },
     {
@@ -27399,11 +27409,11 @@
       "first_seen": "2.1.326",
       "removed_in": null,
       "status": "active",
-      "provenance": "docs",
+      "provenance": "changelog",
       "confidence": "high",
       "description": "Set to `1` to show invisible characters in Claude's replies and command output as codes such as `<U+200B>`, or `0` to leave them invisible. Requires Claude Code v2.1.326 or later",
       "description_source": "docs",
-      "source_url": "https://code.claude.com/docs/en/env-vars.md",
+      "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "claude-code"
     },
     {
@@ -32702,6 +32712,19 @@
       "category": "claude-code"
     },
     {
+      "symbol": "SELF_HOSTED_RUNNER_AGENT_PROXY_URL",
+      "type": "env_var",
+      "first_seen": "2.1.307",
+      "removed_in": null,
+      "status": "active",
+      "provenance": "docs",
+      "confidence": "high",
+      "description": "The `https://` URL of a self-hosted Agent Proxy, with no user name or password. Can't be combined with `--proxy-authorization-command` or `--proxy-authorization-file`. See Point runners at the Agent Proxy.",
+      "description_source": "docs",
+      "source_url": "https://code.claude.com/docs/en/self-hosted-environments-reference.md",
+      "category": "other"
+    },
+    {
       "symbol": "SELF_HOSTED_RUNNER_BASE_DIR",
       "type": "env_var",
       "first_seen": "2.1.224",
@@ -33040,6 +33063,19 @@
       "category": "other"
     },
     {
+      "symbol": "SELF_HOSTED_RUNNER_NO_AGENT_PROXY_SESSION_TOKENS",
+      "type": "env_var",
+      "first_seen": "2.1.335",
+      "removed_in": null,
+      "status": "active",
+      "provenance": "docs",
+      "confidence": "high",
+      "description": "Register directly, so the runner and its sessions hold tokens that also work without the self-hosted Agent Proxy.",
+      "description_source": "docs",
+      "source_url": "https://code.claude.com/docs/en/self-hosted-environments-reference.md",
+      "category": "other"
+    },
+    {
       "symbol": "SELF_HOSTED_RUNNER_POST_SESSION_HOOK_TIMEOUT_MS",
       "type": "env_var",
       "first_seen": "2.1.224",
@@ -33191,6 +33227,19 @@
       "provenance": "docs",
       "confidence": "high",
       "description": "How long the runner waits for the OS to deliver `SIGKILL` to a child stuck in uninterruptible I/O before exiting itself. Floored at `--post-session-hook-timeout-sec` plus 15 seconds, and 30 more when `--push-outcome-on-release` is set, so the effective minimum is 75 seconds at defaults.",
+      "description_source": "docs",
+      "source_url": "https://code.claude.com/docs/en/self-hosted-environments-reference.md",
+      "category": "other"
+    },
+    {
+      "symbol": "SELF_HOSTED_RUNNER_SKIP_AGENT_PROXY_CHECK",
+      "type": "env_var",
+      "first_seen": "2.1.329",
+      "removed_in": null,
+      "status": "active",
+      "provenance": "docs",
+      "confidence": "high",
+      "description": "When `1`, the runner starts sessions without checking that it can reach the self-hosted Agent Proxy. The runner also registers directly, so it needs direct access to the Anthropic API. Set the variable only when your `--exec-path` program gives sessions a route to the proxy, or trust in its listener certificate, that the runner lacks. Sessions still need the proxy, as do HTTPS clones without `--use-anthropic-git-proxy`.",
       "description_source": "docs",
       "source_url": "https://code.claude.com/docs/en/self-hosted-environments-reference.md",
       "category": "other"
@@ -35394,10 +35443,10 @@
       "first_seen": "2.1.269",
       "removed_in": null,
       "status": "active",
-      "provenance": "docs",
+      "provenance": "changelog",
       "confidence": "high",
       "description": "",
-      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
+      "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "mods"
     },
     {
@@ -35406,10 +35455,10 @@
       "first_seen": "2.1.269",
       "removed_in": null,
       "status": "active",
-      "provenance": "docs",
+      "provenance": "changelog",
       "confidence": "high",
       "description": "",
-      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
+      "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "mods"
     },
     {

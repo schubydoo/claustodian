@@ -759,12 +759,17 @@
       "type": "cli_flag",
       "first_seen": "2.1.307",
       "removed_in": null,
-      "status": "needs_review",
-      "provenance": "binary",
-      "confidence": "medium",
-      "description": "",
-      "source_url": null,
+      "status": "active",
+      "provenance": "docs",
+      "confidence": "high",
+      "description": "The `https://` URL of a self-hosted Agent Proxy, with no user name or password. Can't be combined with `--proxy-authorization-command` or `--proxy-authorization-file`. See Point runners at the Agent Proxy.",
+      "description_source": "docs",
+      "source_url": "https://code.claude.com/docs/en/self-hosted-environments-reference.md",
       "category": "cli",
+      "scope_descriptions": {
+        "self-hosted-runner": "The `https://` URL of a self-hosted Agent Proxy, with no user name or password. Can't be combined with `--proxy-authorization-command` or `--proxy-authorization-file`. See Point runners at the Agent Proxy.",
+        "self-hosted-runner orchestrator": "Self-hosted Agent Proxy URL for the runners that your `spawn-runner` hook starts. Takes precedence over `SELF_HOSTED_RUNNER_AGENT_PROXY_URL` in the orchestrator's environment. The orchestrator exits at start on an unusable URL. Your hook receives the URL in that variable and must set it on each runner it starts."
+      },
       "scopes": [
         "self-hosted-runner",
         "self-hosted-runner orchestrator"
@@ -6864,11 +6869,11 @@
       "first_seen": "2.1.145",
       "removed_in": null,
       "status": "active",
-      "provenance": "docs",
+      "provenance": "changelog",
       "confidence": "high",
       "description": "**Skill.** Teach `/run` and `/verify` how to build, launch, and drive your project's app from a clean environment by writing a per-project skill",
       "description_source": "docs",
-      "source_url": "https://code.claude.com/docs/en/commands.md",
+      "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "command"
     },
     {
@@ -24854,11 +24859,11 @@
       "first_seen": "2.1.326",
       "removed_in": null,
       "status": "active",
-      "provenance": "docs",
+      "provenance": "changelog",
       "confidence": "high",
       "description": "Set to `1` to show invisible characters in Claude's replies and command output as codes such as `<U+200B>`, or `0` to leave them invisible. Requires Claude Code v2.1.326 or later",
       "description_source": "docs",
-      "source_url": "https://code.claude.com/docs/en/env-vars.md",
+      "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "claude-code"
     },
     {
@@ -29659,6 +29664,19 @@
       "category": "claude-code"
     },
     {
+      "symbol": "SELF_HOSTED_RUNNER_AGENT_PROXY_URL",
+      "type": "env_var",
+      "first_seen": "2.1.307",
+      "removed_in": null,
+      "status": "active",
+      "provenance": "docs",
+      "confidence": "high",
+      "description": "The `https://` URL of a self-hosted Agent Proxy, with no user name or password. Can't be combined with `--proxy-authorization-command` or `--proxy-authorization-file`. See Point runners at the Agent Proxy.",
+      "description_source": "docs",
+      "source_url": "https://code.claude.com/docs/en/self-hosted-environments-reference.md",
+      "category": "other"
+    },
+    {
       "symbol": "SELF_HOSTED_RUNNER_BASE_DIR",
       "type": "env_var",
       "first_seen": "2.1.224",
@@ -30148,6 +30166,19 @@
       "provenance": "docs",
       "confidence": "high",
       "description": "How long the runner waits for the OS to deliver `SIGKILL` to a child stuck in uninterruptible I/O before exiting itself. Floored at `--post-session-hook-timeout-sec` plus 15 seconds, and 30 more when `--push-outcome-on-release` is set, so the effective minimum is 75 seconds at defaults.",
+      "description_source": "docs",
+      "source_url": "https://code.claude.com/docs/en/self-hosted-environments-reference.md",
+      "category": "other"
+    },
+    {
+      "symbol": "SELF_HOSTED_RUNNER_SKIP_AGENT_PROXY_CHECK",
+      "type": "env_var",
+      "first_seen": "2.1.329",
+      "removed_in": null,
+      "status": "active",
+      "provenance": "docs",
+      "confidence": "high",
+      "description": "When `1`, the runner starts sessions without checking that it can reach the self-hosted Agent Proxy. The runner also registers directly, so it needs direct access to the Anthropic API. Set the variable only when your `--exec-path` program gives sessions a route to the proxy, or trust in its listener certificate, that the runner lacks. Sessions still need the proxy, as do HTTPS clones without `--use-anthropic-git-proxy`.",
       "description_source": "docs",
       "source_url": "https://code.claude.com/docs/en/self-hosted-environments-reference.md",
       "category": "other"
@@ -32224,10 +32255,10 @@
       "first_seen": "2.1.269",
       "removed_in": null,
       "status": "active",
-      "provenance": "docs",
+      "provenance": "changelog",
       "confidence": "high",
       "description": "",
-      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
+      "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "mods"
     },
     {
@@ -32236,10 +32267,10 @@
       "first_seen": "2.1.269",
       "removed_in": null,
       "status": "active",
-      "provenance": "docs",
+      "provenance": "changelog",
       "confidence": "high",
       "description": "",
-      "source_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts",
+      "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "mods"
     },
     {
