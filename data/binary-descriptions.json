@@ -123,6 +123,12 @@
         "description": "evaluate_safeguards"
       }
     ],
+    "beta_header:evaluate-safeguards-tool-host-2026-12-17": [
+      {
+        "from": "2.1.354",
+        "description": "evaluate_safeguards_tool_host"
+      }
+    ],
     "beta_header:extended-cache-ttl-2025-04-11": [
       {
         "from": "2.1.129",
@@ -3139,6 +3145,12 @@
         "description": "Authenticate with MCP servers that require authentication"
       }
     ],
+    "command:/mellow-spindle": [
+      {
+        "from": "2.1.354",
+        "description": "Toggle"
+      }
+    ],
     "command:/memory": [
       {
         "from": "0.2.54",
@@ -4801,6 +4813,10 @@
       {
         "from": "2.1.319",
         "description": "Windows only. Set to true to keep every Bash command in a single argument to bash, so that endpoint security tools that match text in process command lines see it whole. Otherwise Claude Code may split a long command over several arguments. With true, a command of about 7,000 characters or more, or fewer if it is full of quotes, may reach bash cut short, and then usually fails with a syntax error. Only honored from managed settings; ignored in user, project, local and --settings sources."
+      },
+      {
+        "from": "2.1.354",
+        "description": "Windows only. Set to true to keep every Bash command in a single argument to bash, so that endpoint security tools that match text in process command lines see it whole. Otherwise Claude Code may split a long command over several arguments, and a very long one over several bash processes, of which the last runs it. With true, a command of about 7,000 characters or more, or fewer if it is full of quotes, may reach bash cut short, and then usually fails with a syntax error. Only honored from managed settings; ignored in user, project, local and --settings sources."
       }
     ],
     "config_key:disableWorkflows": [
@@ -4927,6 +4943,10 @@
       {
         "from": "2.1.175",
         "description": "When true and availableModels is a non-empty array, the Default model selection is also constrained: if the default model for the user tier is not in availableModels, Default resolves to the first allowed availableModels entry instead. Has no effect when availableModels is unset or an empty array. Typically set in managed settings by enterprise administrators."
+      },
+      {
+        "from": "2.1.354",
+        "description": "When true and availableModels is a non-empty array, the Default model selection is also constrained: if the default model for the user tier is not in availableModels, Default resolves to the model it replaced as default if that is allowed, or else to the first allowed availableModels entry. Has no effect when availableModels is unset or an empty array. Typically set in managed settings by enterprise administrators."
       }
     ],
     "config_key:env": [
@@ -5763,6 +5783,12 @@
         "description": "@internal In managed settings alone: whether `claude remote-control --only-plugins` may take --dangerously-skip-sandbox, and a person may allow scripts outside the sandbox there. Default: true."
       }
     ],
+    "config_key:remoteTools.chatTools": [
+      {
+        "from": "2.1.354",
+        "description": "@internal In user settings alone: which of Claude Code's own tools (Bash, Read, Write, Edit) the claude.ai chats and Projects that are linked to this computer may use here, beside its MCP tools. Default: none."
+      }
+    ],
     "config_key:requiredMaximumVersion": [
       {
         "from": "2.1.163",
@@ -5957,6 +5983,10 @@
       {
         "from": "2.1.353",
         "description": "Windows only: how sandboxed commands are confined. There is no default: until it is set, sandboxed commands are refused. \"sandboxuser\" runs them as the dedicated sandbox account that the sandbox set-up creates. \"mxc\" runs them in a Microsoft eXecution Container (BaseContainer) through the MXC SDK, with no install step; experimental. Managed settings decide over --settings, and --settings over user settings. On \"mxc\" only the PowerShell tool is enabled and Bash commands are refused (MXC cannot run Git Bash yet); network.allowLocalBinding does not apply, and sandboxed commands are refused while network.tlsTerminate is set (beside a network.covers of everything, only if a network rule or masked variable applies), or while managed settings lock reads (filesystem.allowManagedReadPathsOnly) without picking \"mxc\" themselves. Read from user, managed/policy or --settings settings only; a value in project settings (.claude/settings.json and .claude/settings.local.json) is ignored."
+      },
+      {
+        "from": "2.1.354",
+        "description": "Windows only: how sandboxed commands are confined. There is no default: until it is set, sandboxed commands are refused. \"sandboxuser\" runs them as the dedicated sandbox account that the sandbox set-up creates. \"mxc\" runs them in a Microsoft eXecution Container (BaseContainer) through the MXC SDK, with no install step; experimental. Managed settings decide over --settings, and --settings over user settings. Only an \"mxc\" merged in from a lower managed source comes after both. On \"mxc\" only the PowerShell tool is enabled and Bash commands are refused (MXC cannot run Git Bash yet); network.allowLocalBinding does not apply, and sandboxed commands are refused while network.tlsTerminate is set (beside a network.covers of everything, only if a network rule or masked variable applies), or while managed settings lock reads (filesystem.allowManagedReadPathsOnly) without picking \"mxc\" themselves. Read from user, managed/policy or --settings settings only; a value in project settings (.claude/settings.json and .claude/settings.local.json) is ignored."
       }
     ],
     "config_key:sandbox.excludedCommands": [
@@ -6051,6 +6081,12 @@
         "description": "Additional directories where writes are allowed (e.g., [\"~/projects\", \"./output\"])"
       }
     ],
+    "config_key:sandbox.filesystem.ask": [
+      {
+        "from": "2.1.354",
+        "description": "Paths that stay closed to sandboxed commands until you allow them on a prompt, written as in deny. The prompt comes after a command failed on the path and its words or its error name it. Otherwise, on Windows, or where nobody can be asked, the path stays closed. A yes opens the path for reading and writing, but one to a project's entry lasts for the session and opens no more than would be open without the entry. A deny beats an ask, and an ask beats an allow."
+      }
+    ],
     "config_key:sandbox.filesystem.deny": [
       {
         "from": "2.1.353",
@@ -6085,6 +6121,10 @@
       {
         "from": "2.1.341",
         "description": "macOS and Linux/WSL only: skip filesystem isolation entirely while keeping network and seccomp isolation. Ignored on native Windows, where the sandboxed process runs as a separate user with no inherent rights, so skipping the filesystem rules would withhold every access grant rather than loosen them — filesystem isolation stays on there. Sandboxed commands get unrestricted read/write access to the host filesystem; network egress is still confined to network.allowedDomains. Intended for deployments whose goal is egress control rather than filesystem containment. Does not change Bash prompting: sandbox.autoAllowBashIfSandboxed is independent and still defaults to false, so sandboxed commands keep going through the permission flow unless it is set to true. Drops the read protection from filesystem.denyRead and credentials.files deny entries for sandboxed commands, since both are enforced by the filesystem layer this turns off; credentials.files mask entries (sentinel binds) and credentials.envVars deny/mask are unaffected. Only honored from user, managed/policy, or CLI (`--settings`) settings — project settings (.claude/settings.json and .claude/settings.local.json) are ignored. If managed settings configure sandbox.filesystem at all, list any sandbox.credentials.files deny entry, or set sandbox.credentials.preset to \"standard\", only managed settings can set this: an admin who deployed filesystem restrictions must not have them switched off by a user-writable file. (sandbox.credentials.envVars and credentials.files mask entries do not pin it — env scrubbing and sentinel binds are independent of the filesystem layer and survive this setting.) When unset, filesystem isolation stays on."
+      },
+      {
+        "from": "2.1.354",
+        "description": "macOS and Linux/WSL only: skip filesystem isolation entirely while keeping network and seccomp isolation. Ignored on native Windows, where the sandboxed process runs as a separate user with no inherent rights, so skipping the filesystem rules would withhold every access grant rather than loosen them — filesystem isolation stays on there. Sandboxed commands get unrestricted read/write access to the host filesystem (under network.covers \"everything\", with the exceptions that limits \"network\" has); network egress is still confined to network.allowedDomains. Intended for deployments whose goal is egress control rather than filesystem containment. Does not change Bash prompting: sandbox.autoAllowBashIfSandboxed is independent and still defaults to false, so sandboxed commands keep going through the permission flow unless it is set to true. Drops the read protection from filesystem.denyRead and credentials.files deny entries for sandboxed commands, since both are enforced by the filesystem layer this turns off; credentials.files mask entries (sentinel binds) and credentials.envVars deny/mask are unaffected. Only honored from user, managed/policy, or CLI (`--settings`) settings — project settings (.claude/settings.json and .claude/settings.local.json) are ignored. If managed settings configure sandbox.filesystem at all, list any sandbox.credentials.files deny entry, or set sandbox.credentials.preset to \"standard\", only managed settings can set this: an admin who deployed filesystem restrictions must not have them switched off by a user-writable file. (sandbox.credentials.envVars and credentials.files mask entries do not pin it — env scrubbing and sentinel binds are independent of the filesystem layer and survive this setting.) When unset, filesystem isolation stays on."
       }
     ],
     "config_key:sandbox.filesystem.read": [
@@ -7031,6 +7071,12 @@
         "description": "Opus 5.5"
       }
     ],
+    "model:claude-opus-5-6": [
+      {
+        "from": "2.1.354",
+        "description": "Opus 5.6"
+      }
+    ],
     "model:claude-sonnet-4-20250514": [
       {
         "from": "2.1.195",
@@ -7059,6 +7105,12 @@
       {
         "from": "2.1.284",
         "description": "Sonnet 5.5"
+      }
+    ],
+    "model:claude-sonnet-5-6": [
+      {
+        "from": "2.1.354",
+        "description": "Sonnet 5.6"
       }
     ]
   }

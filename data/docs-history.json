@@ -1267,6 +1267,12 @@
         "description": "Print response without interactive mode (see Agent SDK documentation for programmatic usage details). For `--resume` on a background session that is still running, see Resume a running background session"
       }
     ],
+    "cli_flag:--profile": [
+      {
+        "from": "2.1.354",
+        "description": "Fail the run when the checks against Anthropic's directory find a problem that would get a submission refused. Requires Claude Code v2.1.305 or later"
+      }
+    ],
     "cli_flag:--prompt-suggestions": [
       {
         "from": "2.1.201",
@@ -4055,6 +4061,10 @@
       {
         "from": "2.1.239",
         "description": "Run your own command that prints AWS credentials as JSON, so Claude Code can call Amazon Bedrock with credentials that don't live in your `.aws` directory. Claude Code accepts the `aws sts` output shape and the flat `aws configure export-credentials` shape, and scopes the credentials to its own Bedrock client, so the shell commands Claude runs still see your ambient credentials."
+      },
+      {
+        "from": "2.1.354",
+        "description": "Run your own command that prints AWS credentials as JSON, so Claude Code can call Amazon Bedrock with credentials that don't live in your `.aws` directory. Claude Code accepts the `aws sts` output shape and the flat `aws configure export-credentials` shape, and scopes the credentials to its own Bedrock client. The shell commands Claude runs can still see your ambient credentials."
       }
     ],
     "config_key:axScreenReader": [
@@ -11379,6 +11389,10 @@
       {
         "from": "2.1.293",
         "description": "Fixed token budget for extended thinking. Claude Code caps it at one token below the request's max output tokens and never below 1,024. See `CLAUDE_CODE_MAX_OUTPUT_TOKENS` for how that limit is set. When unset and thinking is enabled, models with adaptive reasoning choose their own thinking depth, and other models use the cap. Set to `0` to disable thinking on the Anthropic API, except on Opus 5.5, Sonnet 5.5, Haiku 5.5, and the Fable models, which can't have thinking turned off. On third-party providers, `0` omits the `thinking` parameter instead. With thinking turned off on the Anthropic API, Claude Code sends effort `high` instead of a higher level to models it knows don't accept that combination, such as Opus 5. For a positive value, Claude Code ignores the number itself on adaptive reasoning models, except when `CLAUDE_CODE_DISABLE_ADAPTIVE_THINKING` turns adaptive reasoning off"
+      },
+      {
+        "from": "2.1.354",
+        "description": "Fixed token budget for extended thinking on models that aren't using adaptive reasoning. Claude Code keeps the budget between 1,024 and one token below the request's max output tokens, and uses that upper limit when you leave this unset. See `CLAUDE_CODE_MAX_OUTPUT_TOKENS` for how max output tokens are set. Set to `0` to turn thinking off on the Anthropic API for models that allow it"
       }
     ],
     "env_var:MCP_CLIENT_SECRET": [
@@ -12237,6 +12251,18 @@
       {
         "from": "2.1.285",
         "description": "Override region for Claude Sonnet 5.5 when using Google Cloud's Agent Platform. Added in v2.1.284"
+      }
+    ],
+    "env_var:VERTEX_REGION_CLAUDE_5_6_OPUS": [
+      {
+        "from": "2.1.354",
+        "description": "Override region for Claude Opus 5.6 when using Google Cloud's Agent Platform. When unset, `VERTEX_REGION_CLAUDE_5_5_OPUS` applies, unless it's global and you set `CLOUD_ML_REGION`. Added in v2.1.354"
+      }
+    ],
+    "env_var:VERTEX_REGION_CLAUDE_5_6_SONNET": [
+      {
+        "from": "2.1.354",
+        "description": "Override region for Claude Sonnet 5.6 when using Google Cloud's Agent Platform. When unset, `VERTEX_REGION_CLAUDE_5_5_SONNET` applies, unless it's global and you set `CLOUD_ML_REGION`. Added in v2.1.354"
       }
     ],
     "env_var:VERTEX_REGION_CLAUDE_5_OPUS": [
