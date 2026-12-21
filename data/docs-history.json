@@ -53,6 +53,10 @@
       {
         "from": "2.1.257",
         "description": "Enable the server-side advisor tool for this session with a model alias, `fable`, `opus`, or `sonnet`, or a full model ID. Takes precedence over the `advisorModel` setting for the session. `fable` requires Fable access"
+      },
+      {
+        "from": "2.1.353",
+        "description": "The advisor is deprecated and turns off starting in January 2027. Enable the server-side advisor tool for this session with a model alias, `fable`, `opus`, or `sonnet`, or a full model ID. Takes precedence over the `advisorModel` setting for the session. `fable` requires Fable access"
       }
     ],
     "cli_flag:--agent": [
@@ -1865,6 +1869,10 @@
       {
         "from": "2.1.267",
         "description": "Enable or disable the advisor tool, which consults a second model for guidance at key moments during a task. Accepts `fable`, `opus`, `sonnet`, or a full model ID. `fable` requires Fable access. Without an argument, opens a picker. In a session without an interactive terminal, or over Remote Control, pass the model or `off` as an argument; with no argument there, the command prints the current advisor as text. These forms require Claude Code v2.1.260 or later"
+      },
+      {
+        "from": "2.1.353",
+        "description": "The advisor is deprecated and turns off starting in January 2027. Enable or disable the advisor tool, which consults a second model for guidance at key moments during a task. Accepts `fable`, `opus`, `sonnet`, or a full model ID. `fable` requires Fable access"
       }
     ],
     "command:/agents": [
@@ -2557,6 +2565,10 @@
       {
         "from": "2.1.235",
         "description": "Set a goal: Claude keeps working across turns until the condition is met or the goal clears for another reason. With no argument, shows the current or most recently achieved goal. `clear`, `stop`, `off`, `reset`, `none`, or `cancel` removes an active goal early"
+      },
+      {
+        "from": "2.1.353",
+        "description": "Set a goal: Claude keeps working across turns until the condition is met or the goal clears for another reason. With no argument, shows the current or most recently met goal. `clear`, `stop`, `off`, `reset`, `none`, or `cancel` removes an active goal early"
       }
     ],
     "command:/heapdump": [
@@ -3563,6 +3575,10 @@
       {
         "from": "2.1.270",
         "description": "Pick which model answers when Claude calls the server-side advisor tool. Unset it to turn the advisor off. The advisor must be at least as capable as your main model. See Choose an advisor model for the accepted pairings and what happens when you pick one that isn't accepted."
+      },
+      {
+        "from": "2.1.353",
+        "description": "The advisor is deprecated and turns off starting in January 2027. Pick which model answers when Claude calls the server-side advisor tool. Unset it to turn the advisor off. The advisor must be at least as capable as your main model. See Choose an advisor model for the accepted pairings and what happens when you pick one that isn't accepted."
       }
     ],
     "config_key:agent": [
@@ -3999,6 +4015,10 @@
       {
         "from": "2.1.282",
         "description": "Restrict which models people can select for the main session, subagents, skills, and the advisor. A managed list constrains `/model`, `--model`, and the `model` key in a developer's own files; a model outside it can't be selected. With the default prefix matching, this doesn't touch the Default option on its own; pair it with `enforceAvailableModels` for that."
+      },
+      {
+        "from": "2.1.353",
+        "description": "Restrict which models people can select for the main session, subagents, skills, and the advisor. A managed list constrains `/model`, `--model`, and the `model` key in a developer's own files. With the default prefix matching, the Default option can still resolve to a model outside the list. To restrict the Default option too, see `enforceAvailableModels`."
       }
     ],
     "config_key:availableModelsMatch": [
@@ -4259,6 +4279,10 @@
       {
         "from": "2.1.337",
         "description": "Choose where the desktop app checks the MCP servers people add to it against your managed `allowedMcpServers` and `deniedMcpServers` lists. Requires Claude Desktop v6.28899.2 or later."
+      },
+      {
+        "from": "2.1.353",
+        "description": "Choose where the desktop app checks the MCP servers that users add to it against your managed `allowedMcpServers` and `deniedMcpServers` lists. Requires Claude Desktop v6.28899.2 or later."
       }
     ],
     "config_key:desktopSessionCleanupPeriodDays": [
@@ -4699,6 +4723,10 @@
       {
         "from": "2.1.285",
         "description": "The `/model` picker has a **Default** option, and `default` model setting describes the model it resolves to. An `availableModels` allowlist limits the models you can name, but with the default prefix matching it doesn't remap your account type's default, so **Default** can still resolve to a model outside the list. This key closes that gap. Requires Claude Code v2.1.175 or later."
+      },
+      {
+        "from": "2.1.353",
+        "description": "The `/model` picker has a **Default** option, and `default` model setting describes the model it resolves to. An `availableModels` allowlist limits the models you can name, but with the default prefix matching, **Default** can still resolve to a model outside the list. To restrict **Default** too, set this key to `true`."
       }
     ],
     "config_key:env": [
@@ -4755,6 +4783,10 @@
       {
         "from": "2.1.352",
         "description": "Name backup models for Claude Code to try, in order, when your primary model is overloaded or unavailable. Claude Code switches to the next available backup model for the rest of the turn and shows a notice."
+      },
+      {
+        "from": "2.1.353",
+        "description": "Name backup models for Claude Code to try, in order, when your primary model is overloaded or unavailable. Claude Code switches to the next available backup model for the rest of the turn."
       }
     ],
     "config_key:fastMode": [
@@ -6313,6 +6345,10 @@
       {
         "from": "2.1.239",
         "description": "Skip the one-time notice describing auto mode that Claude Code shows when you first enter auto mode yourself, for example through your own settings or the mode selector, rather than when the built-in default starts a session in it. Claude Code shows that notice once and then records that it was shown, so this key only matters where the notice hasn't appeared yet."
+      },
+      {
+        "from": "2.1.353",
+        "description": "The `skipAutoPermissionPrompt` setting does nothing in v2.1.353 and later. Claude Code still accepts the key, so you can leave it in your settings file."
       }
     ],
     "config_key:skipDangerousModePermissionPrompt": [
@@ -6969,6 +7005,10 @@
       {
         "from": "2.1.305",
         "description": "Override the API endpoint to route requests through a proxy or gateway. For what happens when that gateway rejects MCP tool search, see Tool search through an LLM gateway. As of v2.1.196, Remote Control is disabled when this points at a host other than `api.anthropic.com`, matching its behavior on Amazon Bedrock, Google Cloud's Agent Platform, and Microsoft Foundry"
+      },
+      {
+        "from": "2.1.353",
+        "description": "Override the API endpoint to route requests through a proxy or gateway. For what happens when that gateway rejects MCP tool search, see Tool search through an LLM gateway. Remote Control is disabled when this points at a host other than `api.anthropic.com`, matching its behavior on Amazon Bedrock, Google Cloud's Agent Platform, and Microsoft Foundry"
       }
     ],
     "env_var:ANTHROPIC_BEDROCK_BASE_URL": [
@@ -7283,6 +7323,10 @@
       {
         "from": "2.1.205",
         "description": "Bearer token for Microsoft Foundry authentication, such as a Microsoft Entra access token. Claude Code sends it as the `Authorization: Bearer` header. Takes precedence over `ANTHROPIC_FOUNDRY_API_KEY` and over the Azure default credential chain. See Microsoft Foundry. Requires Claude Code v2.1.203 or later"
+      },
+      {
+        "from": "2.1.353",
+        "description": "Bearer token for Microsoft Foundry authentication, such as a Microsoft Entra access token. Claude Code sends it as the `Authorization: Bearer` header. Takes precedence over `ANTHROPIC_FOUNDRY_API_KEY` and over the Azure default credential chain. See Microsoft Foundry"
       }
     ],
     "env_var:ANTHROPIC_FOUNDRY_BASE_URL": [
@@ -7651,6 +7695,10 @@
       {
         "from": "2.1.251",
         "description": "Timeout in milliseconds for the byte-level streaming idle watchdog; when set, it takes precedence over `CLAUDE_STREAM_IDLE_TIMEOUT_MS` for that watchdog and leaves the event-level watchdog unchanged. Claude Code clamps this variable to between 10 seconds and 30 minutes. Requires Claude Code v2.1.210 or later"
+      },
+      {
+        "from": "2.1.353",
+        "description": "Timeout in milliseconds for the byte-level streaming idle watchdog; when set, it takes precedence over `CLAUDE_STREAM_IDLE_TIMEOUT_MS` for that watchdog and leaves the event-level watchdog unchanged. Claude Code clamps this variable to between 10 seconds and 30 minutes"
       }
     ],
     "env_var:CLAUDE_CLIENT_PRESENCE_FILE": [
@@ -8319,6 +8367,12 @@
         "description": "Set to `1` to stop Claude Code from reading scripts passed to a shell with `-c`, such as `bash -c 'rm -rf ~'`, for critical-path removals. Claude Code still checks the shell variable and positional parameter targets in those scripts, and the other critical-path checks keep running. Set it in the environment that launches Claude Code, since Claude Code ignores a copy delivered through a settings `env` block. Requires Claude Code v2.1.288 or later"
       }
     ],
+    "env_var:CLAUDE_CODE_DISABLE_IN_PROCESS_SHELL_READS": [
+      {
+        "from": "2.1.353",
+        "description": "Set to `1` to run read-only Bash commands on Windows in Git Bash rather than inside Claude Code. Requires Claude Code v2.1.333 or later"
+      }
+    ],
     "env_var:CLAUDE_CODE_DISABLE_LEGACY_MODEL_REMAP": [
       {
         "from": "2.1.201",
@@ -8721,6 +8775,12 @@
         "description": "Set to `1` to start a CLI session with Chrome integration on, or `0` to start with it off. Takes precedence over the `claudeInChromeDefaultEnabled` setting. The `--chrome` and `--no-chrome` flags take precedence over both. Claude Code ignores `1` in project and local settings"
       }
     ],
+    "env_var:CLAUDE_CODE_ENABLE_DEPRECATED_ADVISOR": [
+      {
+        "from": "2.1.353",
+        "description": "Set to `1` in your shell, user settings, or managed settings to keep using the deprecated advisor tool after it turns off. Ignored in project and local settings. Requires Claude Code v2.1.353 or later"
+      }
+    ],
     "env_var:CLAUDE_CODE_ENABLE_FEEDBACK_SURVEY_FOR_OTEL": [
       {
         "from": "2.1.201",
@@ -8761,6 +8821,10 @@
       {
         "from": "2.1.304",
         "description": "Set to `false` to turn off prompt suggestions, the grayed-out predictions that appear in your prompt input. Takes precedence over the `promptSuggestionEnabled` setting, which is what the **Prompt suggestions** toggle in `/config` writes. Claude Code also pauses suggestions while your account is close to or at its usage limit. Set to `true` to keep that pause from applying until you reach the limit. Requires Claude Code v2.1.238 or later. See Prompt suggestions"
+      },
+      {
+        "from": "2.1.353",
+        "description": "Set to `false` to turn off prompt suggestions, the grayed-out predictions that appear in your prompt input. Takes precedence over the `promptSuggestionEnabled` setting, which is what the **Prompt suggestions** toggle in `/config` writes. Claude Code also pauses suggestions while your account is close to or at its usage limit. Set to `true` to keep that pause from applying until you reach the limit. See Prompt suggestions"
       }
     ],
     "env_var:CLAUDE_CODE_ENABLE_SHARE_BUNDLE": [
@@ -9077,6 +9141,10 @@
       {
         "from": "2.1.334",
         "description": "How many subagents can be running in one session before the Agent tool refuses to spawn another (default: at least 20). Accepts a positive whole number in plain digits; anything else is ignored, so the variable can adjust the cap but can't disable it. Requires Claude Code v2.1.217 or later"
+      },
+      {
+        "from": "2.1.353",
+        "description": "How many subagents can be running in one session before the Agent tool refuses to spawn another. The default on your machine is 64, or 32 with 4 GB of memory or less. Before v2.1.349, it could be as low as 20. Accepts a positive whole number in plain digits and ignores anything else. Requires Claude Code v2.1.217 or later"
       }
     ],
     "env_var:CLAUDE_CODE_MAX_CONTEXT_TOKENS": [
@@ -9091,6 +9159,10 @@
       {
         "from": "2.1.351",
         "description": "Override the context window size Claude Code assumes for the active model. As of v2.1.193, how it applies depends on how Claude Code resolves the model ID; see Correct the window for a gateway or custom model ID"
+      },
+      {
+        "from": "2.1.353",
+        "description": "Override the context window size Claude Code assumes for the active model. How it applies depends on how Claude Code resolves the model ID; see Correct the window for a gateway or custom model ID"
       }
     ],
     "env_var:CLAUDE_CODE_MAX_MCP_DESCRIPTION_LENGTH": [
@@ -9773,6 +9845,10 @@
       {
         "from": "2.1.296",
         "description": "Maximum time in milliseconds that each API request spends waiting out `429` and `529` errors when `CLAUDE_CODE_RETRY_WATCHDOG` is set. Once that time is spent, the next such error ends the request. Give a positive whole number in plain digits, such as `1800000` for 30 minutes. When unset, the wait has no limit. Requires Claude Code v2.1.295 or later"
+      },
+      {
+        "from": "2.1.353",
+        "description": "Maximum time in milliseconds that each API request spends waiting out `429` and `529` capacity errors when `CLAUDE_CODE_RETRY_WATCHDOG` is set. Once that time is spent, the next such error ends the request. Give a positive whole number in plain digits, such as `1800000` for 30 minutes. When unset, the wait has no limit. Requires Claude Code v2.1.295 or later"
       }
     ],
     "env_var:CLAUDE_CODE_RETRY_WATCHDOG_USAGE_LIMIT_RECHECK_MS": [
@@ -9919,6 +9995,10 @@
       {
         "from": "2.1.209",
         "description": "Set to `1` to turn off the in-process cache of credentials resolved from the AWS default credential provider chain, so Claude Code resolves the chain on every API request. With the cache off, an SSO-backed profile requests credentials from IAM Identity Center on every request. See credential caching and resolution timeout. Requires Claude Code v2.1.207 or later"
+      },
+      {
+        "from": "2.1.353",
+        "description": "Set to `1` to turn off the in-process cache of credentials resolved from the AWS default credential provider chain, so Claude Code resolves the chain on every API request. With the cache off, an SSO-backed profile requests credentials from IAM Identity Center on every request. See credential caching and resolution timeout"
       }
     ],
     "env_var:CLAUDE_CODE_SKIP_BEDROCK_AUTH": [
@@ -11405,6 +11485,10 @@
       {
         "from": "2.1.319",
         "description": "On the v2 MCP client runtime only, controls whether Claude Code probes servers for MCP protocol revision 2026-07-28. Set `legacy` to keep every server on the earlier handshake, or `auto` to probe the server kinds that support it. Unset, Claude Code probes them but can skip some servers. Any other value is ignored with a warning in the debug log. Requires Claude Code v2.1.221 or later"
+      },
+      {
+        "from": "2.1.353",
+        "description": "On the v2 MCP client runtime outside compatibility mode, controls whether Claude Code probes servers for MCP protocol revision 2026-07-28. Set `legacy` to turn the probe off, or `auto` to probe the server kinds that support it. Unset, Claude Code probes them but can skip some servers"
       }
     ],
     "env_var:MCP_REMOTE_SERVER_CONNECTION_BATCH_SIZE": [
@@ -11425,6 +11509,10 @@
       {
         "from": "2.1.276",
         "description": "Pin which MCP client runtime this process connects to MCP servers with: `v1`, built on MCP TypeScript SDK 1.x, or `v2`, built on MCP TypeScript SDK 2.0. Without the variable, Claude Code uses v2, starting with the versions listed in that section. On Claude Code v2.1.221 or later, the v2 runtime checks the issuer an MCP OAuth server returns in its authorization response and fails the sign-in with an error that begins `Issuer mismatch in authorization response` when it doesn't match. The v1 runtime doesn't run this check. If you set an unrecognized value, Claude Code ignores it and writes a warning to the debug log. Claude Code reads the value once per process. Requires Claude Code v2.1.218 or later"
+      },
+      {
+        "from": "2.1.353",
+        "description": "Set `v1` to keep every MCP server on the earlier handshake, without MCP tasks and with weaker MCP OAuth sign-in checks. See compatibility mode. Claude Code reads the value once per process"
       }
     ],
     "env_var:MCP_SERVER_CONNECTION_BATCH_SIZE": [
@@ -11567,6 +11655,10 @@
       {
         "from": "2.1.282",
         "description": "Set to `1` to include the model's response text on `assistant_response` OpenTelemetry log events. When unset, Claude Code uses the value of `OTEL_LOG_USER_PROMPTS` instead. Set to `0` to keep responses redacted even when `OTEL_LOG_USER_PROMPTS` is set. Set it in your shell, user settings, or managed settings. Ignored in project and local settings. Requires Claude Code v2.1.193 or later. See Monitoring"
+      },
+      {
+        "from": "2.1.353",
+        "description": "Set to `1` to include the model's response text on `assistant_response` OpenTelemetry log events. When unset, Claude Code uses the value of `OTEL_LOG_USER_PROMPTS` instead. Set to `0` to keep responses redacted even when `OTEL_LOG_USER_PROMPTS` is set. Set it in your shell, user settings, or managed settings. Ignored in project and local settings. See Monitoring"
       }
     ],
     "env_var:OTEL_LOG_MANAGED_SETTINGS": [
@@ -11663,6 +11755,10 @@
       {
         "from": "2.1.322",
         "description": "Set to `true` to include the session entrypoint in metric and event attributes (default: excluded). Added in v2.1.152. See Monitoring"
+      },
+      {
+        "from": "2.1.353",
+        "description": "Set to `true` to include the session entrypoint in metric and event attributes (default: excluded). See Monitoring"
       }
     ],
     "env_var:OTEL_METRICS_INCLUDE_REPOSITORY": [
@@ -11675,6 +11771,10 @@
       {
         "from": "2.1.201",
         "description": "As of v2.1.161, Claude Code attaches `OTEL_RESOURCE_ATTRIBUTES` keys to metric datapoint labels. Set to `false` to exclude them (default: included). See Monitoring"
+      },
+      {
+        "from": "2.1.353",
+        "description": "Claude Code attaches `OTEL_RESOURCE_ATTRIBUTES` keys to metric datapoint labels. Set to `false` to exclude them (default: included). See Monitoring"
       }
     ],
     "env_var:OTEL_METRICS_INCLUDE_SESSION_ID": [
