@@ -51,8 +51,12 @@ export interface ConfirmedRemoval {
  * `CLAUDE_CODE_OPUS_4_6_FAST_MODE_OVERRIDE` is announced at 2.1.160 ("Removed …; the
  * environment variable is now a no-op"). The binary read it up to 2.1.211, so the two
  * dates do not agree and the binary cannot corroborate it. As with `--sandbox`, the
- * announcing release is the date. Announced removals that are not applied are in
- * DECLINED_REMOVALS.
+ * announcing release is the date. `--xaa` and `xaaIdp` are announced at 2.1.352
+ * ("Removed the experimental `CLAUDE_CODE_ENABLE_XAA` sign-in for MCP servers (…)"),
+ * and the binary last registers them and the `xaaIdp` subkeys in 2.1.351. The bullet
+ * names them in parentheses or not at all, so the grammar does not propose them; it does
+ * propose the env var, which the binary corroborates. Announced removals that are not
+ * applied are in DECLINED_REMOVALS.
  */
 export const CONFIRMED_REMOVALS: readonly ConfirmedRemoval[] = [
   { type: 'command', symbol: '/vim', removed_in: '2.1.92' },
@@ -61,6 +65,11 @@ export const CONFIRMED_REMOVALS: readonly ConfirmedRemoval[] = [
   { type: 'cli_flag', symbol: '--sandbox', removed_in: '2.1.300' },
   { type: 'cli_flag', symbol: '--no-sandbox', removed_in: '2.1.300' },
   { type: 'env_var', symbol: 'CLAUDE_CODE_OPUS_4_6_FAST_MODE_OVERRIDE', removed_in: '2.1.160' },
+  { type: 'cli_flag', symbol: '--xaa', removed_in: '2.1.352' },
+  { type: 'config_key', symbol: 'xaaIdp', removed_in: '2.1.352' },
+  { type: 'config_key', symbol: 'xaaIdp.callbackPort', removed_in: '2.1.352' },
+  { type: 'config_key', symbol: 'xaaIdp.clientId', removed_in: '2.1.352' },
+  { type: 'config_key', symbol: 'xaaIdp.issuer', removed_in: '2.1.352' },
 ];
 
 /** A changelog "Removed" bullet that a maintainer decided not to apply, and why. */
@@ -249,7 +258,7 @@ export interface RemovalCandidate {
 
 /** The opening of a retirement bullet: the verb, filler words, then the first object. */
 const REMOVAL_BULLET =
-  /^[-*]\s+(Removed|Deprecated)(?:\s+(?:the|a|an|old|new|stale|legacy|unused|deprecated|support|for|use|of|to))*\s+`([^`]+)`/;
+  /^[-*]\s+(Removed|Deprecated)(?:\s+(?:the|a|an|old|new|stale|legacy|unused|deprecated|experimental|support|for|use|of|to))*\s+`([^`]+)`/;
 
 /**
  * A further object in the same list: "Removed `/a`, `/b` and `/c`", "Removed the

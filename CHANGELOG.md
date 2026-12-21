@@ -16,6 +16,19 @@ change instead. Check this file, not `schema-version.json`, to find out what is 
 
 ---
 
+## 2026-12-21
+
+### Fixed
+
+- **Removed names of the XAA sign-in for MCP servers.** The changelog announced this
+  removal in 2.1.352, but these six names stayed in the later snapshots:
+  - `--xaa` of `claude mcp add`
+  - `CLAUDE_CODE_ENABLE_XAA`
+  - `xaaIdp`, `xaaIdp.callbackPort`, `xaaIdp.clientId` and `xaaIdp.issuer`
+
+  Each one now has `removed_in: 2.1.352` and is absent from the snapshots of 2.1.352
+  and later.
+
 ## 2026-12-16
 
 ### Fixed

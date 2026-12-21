@@ -186,6 +186,22 @@ describe('extractRemovalCandidates', () => {
     expect(names).toContain('LEGACY_ENV');
   });
 
+  it('reaches the object across "experimental", and the binary then proves the removal', () => {
+    // The 2.1.352 bullet. The names in parentheses are not objects of "Removed", so
+    // CONFIRMED_REMOVALS holds them.
+    const found = extractRemovalCandidates(
+      '## 2.1.352\n- Removed the experimental `CLAUDE_CODE_ENABLE_XAA` sign-in for MCP servers (`claude mcp xaa`, `--xaa`, `oauth.xaa`, `xaaIdp`); these servers now use normal OAuth sign-in in `/mcp`\n'
+    );
+    expect(found.map((c) => c.symbol)).toEqual(['CLAUDE_CODE_ENABLE_XAA']);
+    const binary = {
+      observedVersions: ['2.1.351', '2.1.352'],
+      symbols: [{ type: 'env_var', symbol: 'CLAUDE_CODE_ENABLE_XAA', last_seen: '2.1.351' }],
+    };
+    expect(corroboratedRemovals(found, binary)).toEqual([
+      { type: 'env_var', symbol: 'CLAUDE_CODE_ENABLE_XAA', removed_in: '2.1.352' },
+    ]);
+  });
+
   it('still rejects a symbol past a clause break, not the object', () => {
     const wide = extractRemovalCandidates(
       '## 2.1.5\n- Removed the confusing banner — run `/status` to see it\n'
