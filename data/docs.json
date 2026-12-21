@@ -1138,6 +1138,13 @@
       "doc_page": "cli-reference"
     },
     {
+      "symbol": "--profile",
+      "type": "cli_flag",
+      "description": "Fail the run when the checks against Anthropic's directory find a problem that would get a submission refused. Requires Claude Code v2.1.305 or later",
+      "doc_min_version": "2.1.305",
+      "doc_page": "plugins/cli-reference"
+    },
+    {
       "symbol": "--prompt-suggestions",
       "type": "cli_flag",
       "description": "Emit a `prompt_suggestion` message with a predicted next user prompt after each turn that generates one; very short conversations can produce none. Requires `--print`, `--output-format stream-json`, and `--verbose`. See Prompt suggestions",
@@ -2838,7 +2845,7 @@
     {
       "symbol": "awsCredentialExport",
       "type": "config_key",
-      "description": "Run your own command that prints AWS credentials as JSON, so Claude Code can call Amazon Bedrock with credentials that don't live in your `.aws` directory. Claude Code accepts the `aws sts` output shape and the flat `aws configure export-credentials` shape, and scopes the credentials to its own Bedrock client, so the shell commands Claude runs still see your ambient credentials.",
+      "description": "Run your own command that prints AWS credentials as JSON, so Claude Code can call Amazon Bedrock with credentials that don't live in your `.aws` directory. Claude Code accepts the `aws sts` output shape and the flat `aws configure export-credentials` shape, and scopes the credentials to its own Bedrock client. The shell commands Claude runs can still see your ambient credentials.",
       "doc_min_version": null,
       "doc_page": "settings-reference"
     },
@@ -7518,7 +7525,7 @@
     {
       "symbol": "MAX_THINKING_TOKENS",
       "type": "env_var",
-      "description": "Fixed token budget for extended thinking. Claude Code caps it at one token below the request's max output tokens and never below 1,024. See `CLAUDE_CODE_MAX_OUTPUT_TOKENS` for how that limit is set. When unset and thinking is enabled, models with adaptive reasoning choose their own thinking depth, and other models use the cap. Set to `0` to disable thinking on the Anthropic API, except on Opus 5.5, Sonnet 5.5, Haiku 5.5, and the Fable models, which can't have thinking turned off. On third-party providers, `0` omits the `thinking` parameter instead. With thinking turned off on the Anthropic API, Claude Code sends effort `high` instead of a higher level to models it knows don't accept that combination, such as Opus 5. For a positive value, Claude Code ignores the number itself on adaptive reasoning models, except when `CLAUDE_CODE_DISABLE_ADAPTIVE_THINKING` turns adaptive reasoning off",
+      "description": "Fixed token budget for extended thinking on models that aren't using adaptive reasoning. Claude Code keeps the budget between 1,024 and one token below the request's max output tokens, and uses that upper limit when you leave this unset. See `CLAUDE_CODE_MAX_OUTPUT_TOKENS` for how max output tokens are set. Set to `0` to turn thinking off on the Anthropic API for models that allow it",
       "doc_min_version": null,
       "doc_page": "env-vars"
     },
@@ -8282,6 +8289,20 @@
       "symbol": "VERTEX_REGION_CLAUDE_5_5_SONNET",
       "type": "env_var",
       "description": "Override region for Claude Sonnet 5.5 when using Google Cloud's Agent Platform. Added in v2.1.284",
+      "doc_min_version": null,
+      "doc_page": "env-vars"
+    },
+    {
+      "symbol": "VERTEX_REGION_CLAUDE_5_6_OPUS",
+      "type": "env_var",
+      "description": "Override region for Claude Opus 5.6 when using Google Cloud's Agent Platform. When unset, `VERTEX_REGION_CLAUDE_5_5_OPUS` applies, unless it's global and you set `CLOUD_ML_REGION`. Added in v2.1.354",
+      "doc_min_version": null,
+      "doc_page": "env-vars"
+    },
+    {
+      "symbol": "VERTEX_REGION_CLAUDE_5_6_SONNET",
+      "type": "env_var",
+      "description": "Override region for Claude Sonnet 5.6 when using Google Cloud's Agent Platform. When unset, `VERTEX_REGION_CLAUDE_5_5_SONNET` applies, unless it's global and you set `CLOUD_ML_REGION`. Added in v2.1.354",
       "doc_min_version": null,
       "doc_page": "env-vars"
     },

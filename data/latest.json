@@ -1,5 +1,5 @@
 {
-  "claudeCodeVersion": "2.1.353",
+  "claudeCodeVersion": "2.1.354",
   "schemaVersion": "1.0.0",
   "symbols": [
     {
@@ -245,6 +245,19 @@
       "provenance": "binary",
       "confidence": "medium",
       "description": "evaluate_safeguards",
+      "source_url": null,
+      "category": "betas",
+      "description_source": "binary"
+    },
+    {
+      "symbol": "evaluate-safeguards-tool-host-2026-12-17",
+      "type": "beta_header",
+      "first_seen": "2.1.354",
+      "removed_in": null,
+      "status": "active",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "evaluate_safeguards_tool_host",
       "source_url": null,
       "category": "betas",
       "description_source": "binary"
@@ -2779,22 +2792,6 @@
       "description_source": "binary"
     },
     {
-      "symbol": "--id-token",
-      "type": "cli_flag",
-      "first_seen": "2.1.83",
-      "removed_in": null,
-      "status": "needs_review",
-      "provenance": "binary",
-      "confidence": "medium",
-      "description": "Write this pre-obtained id_token directly to cache, skipping the OIDC browser login",
-      "source_url": null,
-      "category": "cli",
-      "description_source": "binary",
-      "scopes": [
-        "mcp xaa login"
-      ]
-    },
-    {
       "symbol": "--ide",
       "type": "cli_flag",
       "first_seen": "1.0.35",
@@ -2983,21 +2980,6 @@
       "category": "cli-internal",
       "scopes": [
         "plugin eval init"
-      ]
-    },
-    {
-      "symbol": "--issuer",
-      "type": "cli_flag",
-      "first_seen": "2.1.83",
-      "removed_in": null,
-      "status": "needs_review",
-      "provenance": "binary",
-      "confidence": "medium",
-      "description": "",
-      "source_url": null,
-      "category": "cli",
-      "scopes": [
-        "mcp xaa setup"
       ]
     },
     {
@@ -4108,13 +4090,13 @@
       "type": "cli_flag",
       "first_seen": "2.1.305",
       "removed_in": null,
-      "status": "needs_review",
-      "provenance": "binary",
-      "confidence": "medium",
-      "description": "Also exit 1 when the plugin directory (the catalog that plugins are submitted to) would refuse a submission of the plugin on a check this command runs, such as a missing README, or when such a check could not be made: plugin.json lists more than 16 files for MCP servers or for hooks (16 of each are checked), or an MCP or hooks file is one these checks cannot use, such as one that is not valid JSON. With --strict, also fail on its warnings. The directory runs more checks.",
-      "source_url": null,
+      "status": "active",
+      "provenance": "docs",
+      "confidence": "high",
+      "description": "Fail the run when the checks against Anthropic's directory find a problem that would get a submission refused. Requires Claude Code v2.1.305 or later",
+      "description_source": "docs",
+      "source_url": "https://code.claude.com/docs/en/plugins/cli-reference.md",
       "category": "cli",
-      "description_source": "binary",
       "scopes": [
         "plugin validate"
       ]
@@ -6772,6 +6754,19 @@
       "category": "command"
     },
     {
+      "symbol": "/mellow-spindle",
+      "type": "command",
+      "first_seen": "2.1.354",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "Toggle",
+      "source_url": null,
+      "category": "command",
+      "description_source": "binary"
+    },
+    {
       "symbol": "/memory",
       "type": "command",
       "first_seen": "0.2.54",
@@ -8896,7 +8891,7 @@
       "status": "active",
       "provenance": "docs",
       "confidence": "high",
-      "description": "Run your own command that prints AWS credentials as JSON, so Claude Code can call Amazon Bedrock with credentials that don't live in your `.aws` directory. Claude Code accepts the `aws sts` output shape and the flat `aws configure export-credentials` shape, and scopes the credentials to its own Bedrock client, so the shell commands Claude runs still see your ambient credentials.",
+      "description": "Run your own command that prints AWS credentials as JSON, so Claude Code can call Amazon Bedrock with credentials that don't live in your `.aws` directory. Claude Code accepts the `aws sts` output shape and the flat `aws configure export-credentials` shape, and scopes the credentials to its own Bedrock client. The shell commands Claude runs can still see your ambient credentials.",
       "description_source": "docs",
       "source_url": "https://code.claude.com/docs/en/settings-reference.md",
       "category": "settings"
@@ -11109,6 +11104,19 @@
       "description_source": "binary"
     },
     {
+      "symbol": "remoteTools.chatTools",
+      "type": "config_key",
+      "first_seen": "2.1.354",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "@internal In user settings alone: which of Claude Code's own tools (Bash, Read, Write, Edit) the claude.ai chats and Projects that are linked to this computer may use here, beside its MCP tools. Default: none.",
+      "source_url": null,
+      "category": "settings-internal",
+      "description_source": "binary"
+    },
+    {
       "symbol": "requiredMaximumVersion",
       "type": "config_key",
       "first_seen": "2.1.163",
@@ -11427,7 +11435,7 @@
       "status": "needs_review",
       "provenance": "binary",
       "confidence": "medium",
-      "description": "Windows only: how sandboxed commands are confined. There is no default: until it is set, sandboxed commands are refused. \"sandboxuser\" runs them as the dedicated sandbox account that the sandbox set-up creates. \"mxc\" runs them in a Microsoft eXecution Container (BaseContainer) through the MXC SDK, with no install step; experimental. Managed settings decide over --settings, and --settings over user settings. On \"mxc\" only the PowerShell tool is enabled and Bash commands are refused (MXC cannot run Git Bash yet); network.allowLocalBinding does not apply, and sandboxed commands are refused while network.tlsTerminate is set (beside a network.covers of everything, only if a network rule or masked variable applies), or while managed settings lock reads (filesystem.allowManagedReadPathsOnly) without picking \"mxc\" themselves. Read from user, managed/policy or --settings settings only; a value in project settings (.claude/settings.json and .claude/settings.local.json) is ignored.",
+      "description": "Windows only: how sandboxed commands are confined. There is no default: until it is set, sandboxed commands are refused. \"sandboxuser\" runs them as the dedicated sandbox account that the sandbox set-up creates. \"mxc\" runs them in a Microsoft eXecution Container (BaseContainer) through the MXC SDK, with no install step; experimental. Managed settings decide over --settings, and --settings over user settings. Only an \"mxc\" merged in from a lower managed source comes after both. On \"mxc\" only the PowerShell tool is enabled and Bash commands are refused (MXC cannot run Git Bash yet); network.allowLocalBinding does not apply, and sandboxed commands are refused while network.tlsTerminate is set (beside a network.covers of everything, only if a network rule or masked variable applies), or while managed settings lock reads (filesystem.allowManagedReadPathsOnly) without picking \"mxc\" themselves. Read from user, managed/policy or --settings settings only; a value in project settings (.claude/settings.json and .claude/settings.local.json) is ignored.",
       "source_url": null,
       "category": "settings",
       "description_source": "binary"
@@ -11546,6 +11554,19 @@
       "description_source": "docs",
       "source_url": "https://code.claude.com/docs/en/settings-reference.md",
       "category": "settings"
+    },
+    {
+      "symbol": "sandbox.filesystem.ask",
+      "type": "config_key",
+      "first_seen": "2.1.354",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "Paths that stay closed to sandboxed commands until you allow them on a prompt, written as in deny. The prompt comes after a command failed on the path and its words or its error name it. Otherwise, on Windows, or where nobody can be asked, the path stays closed. A yes opens the path for reading and writing, but one to a project's entry lasts for the session and opens no more than would be open without the entry. A deny beats an ask, and an ask beats an allow.",
+      "source_url": null,
+      "category": "settings",
+      "description_source": "binary"
     },
     {
       "symbol": "sandbox.filesystem.default",
@@ -18321,6 +18342,18 @@
       "category": "claude-code"
     },
     {
+      "symbol": "CLAUDE_CODE_ASK_AGAIN_WHEN_NOT_CONNECTED",
+      "type": "env_var",
+      "first_seen": "2.1.354",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
       "symbol": "CLAUDE_CODE_ASK_BEFORE_CLOUD_UPLOAD",
       "type": "env_var",
       "first_seen": "2.1.352",
@@ -19545,18 +19578,6 @@
       "symbol": "CLAUDE_CODE_COWORK_LABELS_TYPED_WORDS",
       "type": "env_var",
       "first_seen": "2.1.352",
-      "removed_in": null,
-      "status": "needs_review",
-      "provenance": "binary",
-      "confidence": "medium",
-      "description": "",
-      "source_url": null,
-      "category": "claude-code"
-    },
-    {
-      "symbol": "CLAUDE_CODE_COWORK_MARKS_DISPATCH_SENDS",
-      "type": "env_var",
-      "first_seen": "2.1.337",
       "removed_in": null,
       "status": "needs_review",
       "provenance": "binary",
@@ -23203,11 +23224,12 @@
       "type": "env_var",
       "first_seen": "2.1.346",
       "removed_in": null,
-      "status": "needs_review",
-      "provenance": "binary",
-      "confidence": "medium",
-      "description": "",
-      "source_url": null,
+      "status": "active",
+      "provenance": "changelog",
+      "confidence": "high",
+      "description": "Added horizontal scrolling with the mouse for wide tables and code blocks in fullscreen, except on third-party providers; set `CLAUDE_CODE_HORIZONTAL_SCROLL=0` to wrap them instead",
+      "description_source": "changelog",
+      "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "claude-code"
     },
     {
@@ -23514,6 +23536,18 @@
       "symbol": "CLAUDE_CODE_HOST_NARROWS_SERVED_SETTINGS",
       "type": "env_var",
       "first_seen": "2.1.334",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
+      "symbol": "CLAUDE_CODE_HOST_OPENED_FOLDER",
+      "type": "env_var",
+      "first_seen": "2.1.354",
       "removed_in": null,
       "status": "needs_review",
       "provenance": "binary",
@@ -26642,6 +26676,18 @@
       "category": "claude-code"
     },
     {
+      "symbol": "CLAUDE_CODE_REMOTE_TOOLS_CHAT_TOOLS",
+      "type": "env_var",
+      "first_seen": "2.1.354",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
       "symbol": "CLAUDE_CODE_REMOTE_TOOLS_DESKTOP_APP_HOST",
       "type": "env_var",
       "first_seen": "2.1.327",
@@ -27610,6 +27656,18 @@
       "category": "claude-code"
     },
     {
+      "symbol": "CLAUDE_CODE_SESSION_NAMED_BY_PERSON",
+      "type": "env_var",
+      "first_seen": "2.1.354",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
       "symbol": "CLAUDE_CODE_SESSION_ORIGIN",
       "type": "env_var",
       "first_seen": "2.1.259",
@@ -27656,6 +27714,18 @@
       "description": "Set the shell Claude Code uses to run Bash tool commands. Accepts a path to a `bash` or `zsh` binary, for example `/opt/homebrew/bin/bash`. Other shells such as `fish` are not supported. If the value is not a working `bash` or `zsh` path, Claude Code ignores it and falls back to auto-detection. Auto-detection uses your `$SHELL` when it points to `bash` or `zsh`, otherwise it picks the first working `zsh` then `bash` found on your `PATH` and standard install locations",
       "description_source": "docs",
       "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
+      "category": "claude-code"
+    },
+    {
+      "symbol": "CLAUDE_CODE_SHELL_NEEDS_VERDICT",
+      "type": "env_var",
+      "first_seen": "2.1.354",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
       "category": "claude-code"
     },
     {
@@ -28085,11 +28155,11 @@
       "first_seen": "2.0.70",
       "removed_in": null,
       "status": "active",
-      "provenance": "docs",
+      "provenance": "changelog",
       "confidence": "high",
       "description": "Set to `1` to skip writing prompt history and session transcripts to disk in an interactive, `-p`, or Agent SDK session. Useful for ephemeral scripted sessions",
       "description_source": "docs",
-      "source_url": "https://code.claude.com/docs/en/env-vars.md",
+      "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "claude-code"
     },
     {
@@ -28313,6 +28383,18 @@
       "symbol": "CLAUDE_CODE_STARTER_READS_FOLDER_SETTINGS",
       "type": "env_var",
       "first_seen": "2.1.337",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
+      "symbol": "CLAUDE_CODE_STARTER_RETRY_SAVINGS",
+      "type": "env_var",
+      "first_seen": "2.1.354",
       "removed_in": null,
       "status": "needs_review",
       "provenance": "binary",
@@ -29046,6 +29128,18 @@
       "category": "claude-code"
     },
     {
+      "symbol": "CLAUDE_CODE_TIMED_MODEL_HASHES",
+      "type": "env_var",
+      "first_seen": "2.1.354",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
+      "category": "claude-code"
+    },
+    {
       "symbol": "CLAUDE_CODE_TMPDIR",
       "type": "env_var",
       "first_seen": "2.1.5",
@@ -29594,6 +29688,18 @@
       "confidence": "high",
       "description": "",
       "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
+      "category": "claude-code"
+    },
+    {
+      "symbol": "CLAUDE_CODE_USE_GATEWAY_AUTH",
+      "type": "env_var",
+      "first_seen": "2.1.354",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "",
+      "source_url": null,
       "category": "claude-code"
     },
     {
@@ -31758,11 +31864,11 @@
       "first_seen": "0.2.9",
       "removed_in": null,
       "status": "active",
-      "provenance": "docs",
+      "provenance": "changelog",
       "confidence": "high",
       "description": "Set to `1` to disable prompt caching for all models (takes precedence over per-model settings)",
       "description_source": "docs",
-      "source_url": "https://code.claude.com/docs/en/env-vars.md",
+      "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "other"
     },
     {
@@ -32215,7 +32321,7 @@
       "status": "active",
       "provenance": "changelog",
       "confidence": "high",
-      "description": "Fixed token budget for extended thinking. Claude Code caps it at one token below the request's max output tokens and never below 1,024. See `CLAUDE_CODE_MAX_OUTPUT_TOKENS` for how that limit is set. When unset and thinking is enabled, models with adaptive reasoning choose their own thinking depth, and other models use the cap. Set to `0` to disable thinking on the Anthropic API, except on Opus 5.5, Sonnet 5.5, Haiku 5.5, and the Fable models, which can't have thinking turned off. On third-party providers, `0` omits the `thinking` parameter instead. With thinking turned off on the Anthropic API, Claude Code sends effort `high` instead of a higher level to models it knows don't accept that combination, such as Opus 5. For a positive value, Claude Code ignores the number itself on adaptive reasoning models, except when `CLAUDE_CODE_DISABLE_ADAPTIVE_THINKING` turns adaptive reasoning off",
+      "description": "Fixed token budget for extended thinking on models that aren't using adaptive reasoning. Claude Code keeps the budget between 1,024 and one token below the request's max output tokens, and uses that upper limit when you leave this unset. See `CLAUDE_CODE_MAX_OUTPUT_TOKENS` for how max output tokens are set. Set to `0` to turn thinking off on the Anthropic API for models that allow it",
       "description_source": "docs",
       "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "other"
@@ -33907,6 +34013,34 @@
       "provenance": "changelog",
       "confidence": "medium",
       "description": "Override region for Claude Sonnet 5.5 when using Google Cloud's Agent Platform. Added in v2.1.284",
+      "description_source": "docs",
+      "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
+      "category": "other"
+    },
+    {
+      "symbol": "VERTEX_REGION_CLAUDE_5_6_OPUS",
+      "type": "env_var",
+      "first_seen": "2.1.354",
+      "first_seen_estimated": true,
+      "removed_in": null,
+      "status": "active",
+      "provenance": "changelog",
+      "confidence": "medium",
+      "description": "Override region for Claude Opus 5.6 when using Google Cloud's Agent Platform. When unset, `VERTEX_REGION_CLAUDE_5_5_OPUS` applies, unless it's global and you set `CLOUD_ML_REGION`. Added in v2.1.354",
+      "description_source": "docs",
+      "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
+      "category": "other"
+    },
+    {
+      "symbol": "VERTEX_REGION_CLAUDE_5_6_SONNET",
+      "type": "env_var",
+      "first_seen": "2.1.354",
+      "first_seen_estimated": true,
+      "removed_in": null,
+      "status": "active",
+      "provenance": "changelog",
+      "confidence": "medium",
+      "description": "Override region for Claude Sonnet 5.6 when using Google Cloud's Agent Platform. When unset, `VERTEX_REGION_CLAUDE_5_5_SONNET` applies, unless it's global and you set `CLOUD_ML_REGION`. Added in v2.1.354",
       "description_source": "docs",
       "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "other"
@@ -37744,6 +37878,19 @@
       "description_source": "binary"
     },
     {
+      "symbol": "claude-opus-5-6",
+      "type": "model",
+      "first_seen": "2.1.354",
+      "removed_in": null,
+      "status": "active",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "Opus 5.6",
+      "source_url": null,
+      "category": "models",
+      "description_source": "binary"
+    },
+    {
       "symbol": "claude-sonnet-4-20250514",
       "type": "model",
       "first_seen": "1.0.0",
@@ -37804,6 +37951,19 @@
       "provenance": "binary",
       "confidence": "medium",
       "description": "Sonnet 5.5",
+      "source_url": null,
+      "category": "models",
+      "description_source": "binary"
+    },
+    {
+      "symbol": "claude-sonnet-5-6",
+      "type": "model",
+      "first_seen": "2.1.354",
+      "removed_in": null,
+      "status": "active",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "Sonnet 5.6",
       "source_url": null,
       "category": "models",
       "description_source": "binary"
