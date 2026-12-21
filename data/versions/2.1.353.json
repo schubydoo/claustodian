@@ -5547,22 +5547,6 @@
       "category": "cli"
     },
     {
-      "symbol": "--xaa",
-      "type": "cli_flag",
-      "first_seen": "2.1.86",
-      "removed_in": null,
-      "status": "active",
-      "provenance": "changelog",
-      "confidence": "high",
-      "description": "Enable XAA (SEP-990) for this server. Requires 'claude mcp xaa setup' first. Also requires --client-id and --client-secret (for the MCP server's AS).",
-      "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
-      "category": "cli",
-      "description_source": "binary",
-      "scopes": [
-        "mcp add"
-      ]
-    },
-    {
       "symbol": "--yes",
       "type": "cli_flag",
       "first_seen": "2.1.121",
@@ -5827,13 +5811,13 @@
       "type": "command",
       "first_seen": "2.1.337",
       "removed_in": null,
-      "status": "needs_review",
-      "provenance": "binary",
-      "confidence": "medium",
+      "status": "active",
+      "provenance": "docs",
+      "confidence": "high",
       "description": "Find the big jobs that could make or save you the most money",
-      "source_url": null,
-      "category": "command",
-      "description_source": "binary"
+      "description_source": "binary",
+      "source_url": "https://code.claude.com/docs/en/commands.md",
+      "category": "command"
     },
     {
       "symbol": "/branch",
@@ -13195,58 +13179,6 @@
       "description_source": "docs",
       "source_url": "https://code.claude.com/docs/en/settings-reference.md",
       "category": "settings"
-    },
-    {
-      "symbol": "xaaIdp",
-      "type": "config_key",
-      "first_seen": "2.1.83",
-      "removed_in": null,
-      "status": "needs_review",
-      "provenance": "binary",
-      "confidence": "medium",
-      "description": "XAA (SEP-990) IdP connection. Configure once; all XAA-enabled MCP servers reuse this.",
-      "source_url": null,
-      "category": "settings",
-      "description_source": "binary"
-    },
-    {
-      "symbol": "xaaIdp.callbackPort",
-      "type": "config_key",
-      "first_seen": "2.1.83",
-      "removed_in": null,
-      "status": "needs_review",
-      "provenance": "binary",
-      "confidence": "medium",
-      "description": "Fixed loopback callback port for the IdP OIDC login. Only needed if the IdP does not honor RFC 8252 port-any matching.",
-      "source_url": null,
-      "category": "settings",
-      "description_source": "binary"
-    },
-    {
-      "symbol": "xaaIdp.clientId",
-      "type": "config_key",
-      "first_seen": "2.1.83",
-      "removed_in": null,
-      "status": "needs_review",
-      "provenance": "binary",
-      "confidence": "medium",
-      "description": "Claude Code's client_id registered at the IdP",
-      "source_url": null,
-      "category": "settings",
-      "description_source": "binary"
-    },
-    {
-      "symbol": "xaaIdp.issuer",
-      "type": "config_key",
-      "first_seen": "2.1.83",
-      "removed_in": null,
-      "status": "needs_review",
-      "provenance": "binary",
-      "confidence": "medium",
-      "description": "IdP issuer URL for OIDC discovery",
-      "source_url": null,
-      "category": "settings",
-      "description_source": "binary"
     },
     {
       "symbol": "add_directory",
@@ -22000,18 +21932,6 @@
       "confidence": "medium",
       "description": "",
       "source_url": null,
-      "category": "claude-code"
-    },
-    {
-      "symbol": "CLAUDE_CODE_ENABLE_XAA",
-      "type": "env_var",
-      "first_seen": "2.1.83",
-      "removed_in": null,
-      "status": "active",
-      "provenance": "changelog",
-      "confidence": "high",
-      "description": "",
-      "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "category": "claude-code"
     },
     {

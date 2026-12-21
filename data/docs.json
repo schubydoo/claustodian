@@ -1728,6 +1728,13 @@
       "doc_page": "commands"
     },
     {
+      "symbol": "/big-bets",
+      "type": "command",
+      "description": "Start a cloud session to find the work that could make or save you the most money. Rolling out gradually, so check whether your `/` menu lists it. Requires Claude Code v2.1.354 or later",
+      "doc_min_version": "2.1.354",
+      "doc_page": "commands"
+    },
+    {
       "symbol": "/branch",
       "type": "command",
       "description": "Create a branch of the current conversation at this point, so you can try a different direction without losing the conversation as it stands. Switches you into the branch and preserves the original, which you can return to with `/resume`. To run a copy as a separate background session instead of switching into it, use `/fork`; to hand a side task to a subagent that reports back into this conversation, use `/subtask`",
