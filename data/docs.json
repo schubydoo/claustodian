@@ -359,7 +359,7 @@
     {
       "symbol": "--dangerously-skip-permissions",
       "type": "cli_flag",
-      "description": "Skip permission prompts. Equivalent to `--permission-mode bypassPermissions`. See permission modes for what this does and does not skip. For sessions started with `--bg`, the mode persists when the supervisor restarts the session",
+      "description": "Skip permission prompts. Equivalent to `--permission-mode bypassPermissions`. See permission modes for what this skips and what still applies. For sessions started with `--bg`, the mode persists when the supervisor restarts the session",
       "doc_min_version": null,
       "doc_page": "cli-reference"
     },
@@ -424,7 +424,7 @@
     {
       "symbol": "--desktop",
       "type": "cli_flag",
-      "description": "Open the Claude Desktop app on the current directory and exit without starting a session in the terminal. Add `--continue`, or `--resume` with a session ID, to open that session in Desktop. Takes no prompt and no other flags except `--verbose` and the `--debug` flags. Requires Claude Code v2.1.285 or later and a Claude subscription. See the `/desktop` requirements for supported platforms and their minimum versions",
+      "description": "Open the Claude Desktop app on the current directory and exit without starting a session in the terminal. With a Claude subscription, add `--continue`, or `--resume` with a session ID, to open that session in Desktop. Takes no prompt and no other flags except `--verbose` and the `--debug` flags. Requires Claude Code v2.1.285 or later. See the `/desktop` requirements for supported platforms, sign-ins, and their minimum versions",
       "doc_min_version": "2.1.285",
       "doc_page": "cli-reference"
     },
@@ -1263,7 +1263,7 @@
     {
       "symbol": "--replay-user-messages",
       "type": "cli_flag",
-      "description": "Re-emit user messages from stdin back on stdout for acknowledgment. Requires `--input-format stream-json` and `--output-format stream-json`",
+      "description": "Re-emit most user messages from stdin back on stdout for acknowledgment. Requires `--input-format stream-json` and `--output-format stream-json`",
       "doc_min_version": null,
       "doc_page": "cli-reference"
     },
@@ -1905,7 +1905,7 @@
     {
       "symbol": "/desktop",
       "type": "command",
-      "description": "Continue the current session in the Claude Code Desktop app. Requires a Claude subscription. See the `/desktop` requirements for supported platforms and their minimum versions. Alias: `/app`",
+      "description": "Continue the current session in the Claude Code Desktop app. See the `/desktop` requirements for supported platforms, sign-ins, and their minimum versions. Alias: `/app`",
       "doc_min_version": null,
       "doc_page": "commands"
     },
@@ -2654,7 +2654,7 @@
     {
       "symbol": "allowManagedPermissionRulesOnly",
       "type": "config_key",
-      "description": "Make managed settings the only settings source of permission rules. Claude Code then ignores `allow`, `ask`, and `deny` rules in user, project, local, and `--settings` files, ignores `--allowedTools`, hides the always-allow choices in permission prompts, and stops saving new rules.",
+      "description": "Limit which permission rules apply from user, project, local, and `--settings` files and from `--allowedTools`. The key covers allow, ask, and deny rules, so move the ones you rely on into managed settings.",
       "doc_min_version": null,
       "doc_page": "settings-reference"
     },
@@ -3916,6 +3916,13 @@
       "doc_page": "settings-reference"
     },
     {
+      "symbol": "sandbox.filesystem.ask",
+      "type": "config_key",
+      "description": "List paths that you want to approve before sandboxed commands use them. If a blocked command's error names the path, you see a permission prompt after Claude finishes responding. Requires Claude Code v2.1.354 or later.",
+      "doc_min_version": "2.1.354",
+      "doc_page": "settings-reference"
+    },
+    {
       "symbol": "sandbox.filesystem.denyRead",
       "type": "config_key",
       "description": "Block sandboxed commands from reading specific paths, such as credential files that the default read policy would otherwise expose. To protect a credential file and keep it usable through the sandbox proxy, see `sandbox.credentials` instead.",
@@ -3981,7 +3988,7 @@
     {
       "symbol": "sandbox.network.allowManagedDomainsOnly",
       "type": "config_key",
-      "description": "Lock the network allowlist to what managed settings define. Claude Code then honors only `allowedDomains` and `WebFetch(domain:...)` allow rules from managed settings, ignores domains from user, project, local, and `--settings` settings, and blocks a non-allowed domain automatically instead of prompting.",
+      "description": "Lock the network allowlist to what managed settings define. The sandbox then honors only managed allow entries, such as `allowedDomains` and `WebFetch(domain:...)` allow rules, and blocks a non-allowed domain automatically.",
       "doc_min_version": null,
       "doc_page": "settings-reference"
     },
@@ -4884,6 +4891,13 @@
       "doc_page": "env-vars"
     },
     {
+      "symbol": "CLAUDE_AX_ANNOUNCEMENT_HOLD_MS",
+      "type": "env_var",
+      "description": "In screen reader mode, how many milliseconds the screen stops updating after you approve a plan. Default `1000`. Claude Code caps the hold at `10000`. Ignored in project and local settings. Requires Claude Code v2.1.288 or later",
+      "doc_min_version": "2.1.288",
+      "doc_page": "env-vars"
+    },
+    {
       "symbol": "CLAUDE_AX_PREPARK_MS",
       "type": "env_var",
       "description": "In screen reader mode, how many milliseconds Claude Code waits before it writes a new or changed line. Default `0`, so Claude Code doesn't wait. Before v2.1.287, the default was `50`. Claude Code caps the wait at `5000`. Ignored in project and local settings. Requires Claude Code v2.1.233 or later",
@@ -5341,7 +5355,7 @@
     {
       "symbol": "CLAUDE_CODE_DISABLE_EXPLORE_PLAN_AGENTS",
       "type": "env_var",
-      "description": "Set to `1` to disable the built-in Explore and Plan subagents. Claude explores with its search tools or the general-purpose subagent instead, and plan mode reads files directly rather than launching Explore and Plan agents. Custom subagents named `Explore` or `Plan` are unaffected. To remove every built-in subagent type in the Agent SDK or non-interactive mode, use `CLAUDE_AGENT_SDK_DISABLE_BUILTIN_AGENTS` instead. Requires Claude Code v2.1.198 or later",
+      "description": "Set to `1` to disable the built-in Explore and Plan subagents. Claude explores with its search tools or the general-purpose subagent instead. To remove every built-in subagent type in the Agent SDK or non-interactive mode, use `CLAUDE_AGENT_SDK_DISABLE_BUILTIN_AGENTS` instead. Requires Claude Code v2.1.198 or later",
       "doc_min_version": "2.1.198",
       "doc_page": "env-vars"
     },
@@ -5668,6 +5682,13 @@
       "doc_page": "env-vars"
     },
     {
+      "symbol": "CLAUDE_CODE_EMIT_STARTUP_TIMING",
+      "type": "env_var",
+      "description": "Set to `1` to add a `startup_timing` object with per-phase startup durations to the first `init` message. Requires either the Agent SDK or `--print`, `--output-format stream-json`, and `--verbose`. Requires Claude Code v2.1.274 or later",
+      "doc_min_version": "2.1.274",
+      "doc_page": "env-vars"
+    },
+    {
       "symbol": "CLAUDE_CODE_ENABLE_AUTO_MODE",
       "type": "env_var",
       "description": "Accepted for compatibility with older releases and has no effect. Auto mode is available by default on every provider, including Amazon Bedrock, Google Cloud's Agent Platform, Microsoft Foundry, and signed-in Claude apps gateway sessions. In v2.1.158 through v2.1.206, setting this to `1` was required to make auto mode available on those providers",
@@ -5719,7 +5740,7 @@
     {
       "symbol": "CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY",
       "type": "env_var",
-      "description": "Set to `1` to populate the `/model` picker from your gateway's `/v1/models` endpoint when `ANTHROPIC_BASE_URL` points at an Anthropic-compatible gateway such as LiteLLM, Kong, or an internal proxy. Off by default because gateways backed by a shared API key would otherwise show every user every model the key can access. Discovered models are still filtered by an `availableModels` allowlist the session receives; deliver the list through MDM or a managed settings file, since server-managed delivery is not available on gateway configurations",
+      "description": "Set to `1` to populate the `/model` picker from your gateway's `/v1/models` endpoint when `ANTHROPIC_BASE_URL` points at an Anthropic-compatible gateway. Off by default. Discovered models are still filtered by an `availableModels` allowlist the session receives. Deliver the list through MDM or a managed settings file. If you use server-managed settings, which can take precedence, set the list there too, after you check where it applies",
       "doc_min_version": null,
       "doc_page": "env-vars"
     },
@@ -5810,7 +5831,7 @@
     {
       "symbol": "CLAUDE_CODE_EXTRA_BODY",
       "type": "env_var",
-      "description": "JSON object to merge into the top level of model request bodies except on some requests outside the conversation, such as `/model` checks. Useful for passing provider-specific parameters that Claude Code doesn't expose directly. A value exported in your shell also applies to the background sessions you dispatch with `claude agents` or `--bg`. Before v2.1.206, background sessions ignored a shell-exported value and used whatever copy the background supervisor process inherited",
+      "description": "JSON object to merge into the top level of model request bodies except on some requests outside the conversation, such as `/model` checks. Useful for passing provider-specific parameters that Claude Code doesn't expose directly",
       "doc_min_version": null,
       "doc_page": "env-vars"
     },
