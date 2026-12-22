@@ -3129,6 +3129,12 @@
         "description": "Continue now at lower priority after reaching your 5-hour limit; run again to stop"
       }
     ],
+    "command:/majestic-gadget": [
+      {
+        "from": "2.1.356",
+        "description": "Choose"
+      }
+    ],
     "command:/mcp": [
       {
         "from": "0.2.41",
