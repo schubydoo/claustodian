@@ -1,5 +1,5 @@
 {
-  "claudeCodeVersion": "2.1.355",
+  "claudeCodeVersion": "2.1.356",
   "schemaVersion": "1.0.0",
   "symbols": [
     {
@@ -6708,6 +6708,19 @@
       "provenance": "binary",
       "confidence": "medium",
       "description": "List, create, and delete loops",
+      "source_url": null,
+      "category": "command",
+      "description_source": "binary"
+    },
+    {
+      "symbol": "/majestic-gadget",
+      "type": "command",
+      "first_seen": "2.1.356",
+      "removed_in": null,
+      "status": "needs_review",
+      "provenance": "binary",
+      "confidence": "medium",
+      "description": "Choose",
       "source_url": null,
       "category": "command",
       "description_source": "binary"
