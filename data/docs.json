@@ -1487,7 +1487,7 @@
     {
       "symbol": "--strict-mcp-config",
       "type": "cli_flag",
-      "description": "Skip the MCP servers configured in places such as `.mcp.json`, `~/.claude.json`, or a plugin, and load the ones you pass with `--mcp-config`. See Exclusive control with managed-mcp.json for what the flag does under a managed MCP file",
+      "description": "Skip the MCP servers configured in places such as `.mcp.json`, `~/.claude.json`, or a plugin, and load the ones you pass with `--mcp-config`. Claude Code can still load the built-in `claude-artifacts` server that Claude uses to publish artifacts, unless artifacts are turned off for the session. See Exclusive control with managed-mcp.json for what the flag does under a managed MCP file",
       "doc_min_version": null,
       "doc_page": "cli-reference"
     },
